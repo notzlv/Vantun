@@ -44,6 +44,16 @@
     <ApplicationDefinition Remove="updater-rs\**" />
   </ItemGroup>
 
+  <!-- Release documentation and the standalone configuration probe are not
+       part of the WinUI application; prevent SDK default recursive globs
+       from compiling the probe as a second entry point. -->
+  <ItemGroup>
+    <Compile Remove="release\**" />
+    <Content Remove="release\**" />
+    <None Remove="release\**" />
+    <Page Remove="release\**" />
+    <ApplicationDefinition Remove="release\**" />
+  </ItemGroup>
   <!-- The unit test project (XrayUI.Tests) nests inside this project's root;
        keep its sources out of the app's default globs the same way updater-rs is. -->
   <ItemGroup>
