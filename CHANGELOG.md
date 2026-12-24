@@ -8,6 +8,14 @@
 - Redesign site status chips for light and dark themes; never mark an anonymous Gemini HTML shell as confirmed chat access.
 - Add four persistent ping methods (proxy GET/HEAD, TCP and ICMP) with independent caches, plus selected-subscription refresh and a new ping action icon in the main toolbar.
 
+### Verification (2026-12-24, Windows x64)
+
+- 476 unit tests and 62 packaged regression checks passed. The installed 1.0.4-alpha application DLL matched the published build.
+- Live test on an existing real VPN server: all 10 expected HTTP(S) responses passed (five through the local proxy and five independently through the verified IPv4 TUN interface); TCP DNS through TUN returned a valid answer. Five DNS-over-HTTPS lookups through the local proxy also passed. No server or network setting was changed.
+- Manual UI: rechecked all nine service cards (six HTTP 200 without an explicit restriction, Claude and Reddit returned HTTP 403, Gemini returned HTTP 302; account access was not tested), opened all four ping methods, and exercised the individual server measurement in each mode. The GET result was restored from its separate cache after switching back. The existing successful subscription refresh status was visible; no additional real subscription refresh was initiated.
+- Known UI issues found: the detail latency caption stays `Via Proxy GET` in other modes, and a repeated latency measurement can reset site-check results on the same selected server. TCP/ICMP may report local-route times under TUN (1/0 ms in this test); they are not end-to-end VPN latency. Prefer proxy GET/HEAD for end-to-end checks.
+- Not covered: fresh-profile TUN startup/UAC, VPN connect/disconnect and node switching, sleep/recovery, IPv6, UDP/QUIC, DNS leak testing and account functionality. This is a live connectivity check, not a full security or stability audit.
+
 ## [1.0.3-alpha]
 
 - Added searchable settings and descriptions for network options, updates and recovery.
