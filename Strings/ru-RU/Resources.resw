@@ -1796,4 +1796,12 @@
   <data name="Dash_CountryHint" xml:space="preserve"><value>Страна определяется по названию сервера, а не по выходному IP.</value></data>
   <data name="Dash_QualityHint" xml:space="preserve"><value>Сбалансированная оценка из недавних замеров через прокси, от 0 до 100. Прочерк означает, что данных нет.</value></data>
   <data name="Dash_TimeHint" xml:space="preserve"><value>Длительность текущего сеанса, часы:минуты.</value></data>
+  <data name="ServerList_SortDescending.Text" xml:space="preserve"><value>По убыванию</value></data>
+  <data name="Usage_Title.Text" xml:space="preserve"><value>Локальная статистика сеансов</value></data>
+  <data name="Usage_Today" xml:space="preserve"><value>Сегодня (UTC): {0} · автовосстановлений: {1}</value></data>
+  <data name="Usage_Week" xml:space="preserve"><value>За 7 дней: {0} · автовосстановлений: {1}</value></data>
+  <data name="Usage_Help.Text" xml:space="preserve"><value>Приблизительное время наблюдаемого подключения (ч:мин:с), обновляется раз в минуту. Сохраняются только суточные итоги, без узлов, IP и сайтов. Сон и непроверенные интервалы не добавляются.</value></data>
+  <data name="Usage_Unavailable" xml:space="preserve"><value>Локальная статистика недоступна.</value></data>
+  <data name="SettingsMode_SectionUsage" xml:space="preserve"><value>Статистика сеансов</value></data>
+  <data name="Search_Usage" xml:space="preserve"><value>статистика время соединения сеанс длительность восстановление сутки неделя UTC local usage</value></data>
 </root>

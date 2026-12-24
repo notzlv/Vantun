@@ -124,7 +124,7 @@ namespace XrayUI.ViewModels
                 var prefs = settings.Preferences;
                 var group = SelectedChip == null ? prefs.Group : ChipKey(SelectedChip);
                 var sort = SortMode.ToString();
-                if (prefs.Group == group && prefs.Sort == sort && prefs.Probe == LatencyTestMode
+                if (prefs.Group == group && prefs.Sort == sort && prefs.SortDescending==SortDescending && prefs.Probe == LatencyTestMode
                     && prefs.SmartAutoEnabled == SmartAutoEnabled && prefs.QualityProfileIndex == QualityProfileIndex
                     && _qualityExclusions.SetEquals(prefs.QualityExcludedIds ?? [])) return;
                 prefs.SmartAutoEnabled = SmartAutoEnabled;
@@ -132,6 +132,7 @@ namespace XrayUI.ViewModels
                 prefs.QualityExcludedIds = _qualityExclusions.OrderBy(id=>id,StringComparer.Ordinal).ToArray();
                 prefs.Group = group;
                 prefs.Sort = sort;
+                prefs.SortDescending = SortDescending;
                 prefs.Probe = LatencyTestMode;
                 await _settings.SaveSettingsAsync(settings);
             }
@@ -161,7 +162,20 @@ namespace XrayUI.ViewModels
         private bool _scheduledRefreshRunning;
 
         public ObservableCollection<ServerGroupChip> GroupChips { get; } = new();
-        public ObservableCollection<ServerEntry>     VisibleServers { get; } = new();
+        private readonly ResetRangeCollection<ServerEntry> _visible = new();
+        public ObservableCollection<ServerEntry> VisibleServers => _visible;
+        internal bool IsResettingVisible { get; private set; }
+        internal event Action? VisibleResetStarting;
+        internal event Action<IReadOnlyList<ServerEntry>>? VisibleResetFinished;
+        // WinUI may write null to SelectedItem while it consumes a Reset. That internal
+        // rebind must not become a real server change or persist an intermediate deselection.
+        public ServerEntry? ListSelection
+        {
+            get => SelectedServer;
+            set { if (!IsResettingVisible) SelectedServer=value; }
+        }
+        private string? _suggestionQuery;
+        private IReadOnlyList<ServerEntry> _suggestionRows=Array.Empty<ServerEntry>();
 
         public ServerListViewModel(IDialogService dialogs, SettingsService settings, LatencyProbeService latencyProbe, RealLatencyProbeService realLatencyProbe)
         {
@@ -243,6 +257,7 @@ namespace XrayUI.ViewModels
 
         partial void OnSortModeChanged(ServerSortMode value)
         {
+            OnPropertyChanged(nameof(CanReverseSort));
             OnPropertyChanged(nameof(IsSortDefault));
             OnPropertyChanged(nameof(IsSortActive));
             _ = SavePreferencesAsync();
@@ -276,6 +291,15 @@ namespace XrayUI.ViewModels
         {
             get => SortMode == ServerSortMode.Protocol;
             set { if (value) SortMode = ServerSortMode.Protocol; }
+        }
+
+        [ObservableProperty]
+        public partial bool SortDescending { get; set; }
+        public bool CanReverseSort => SortMode is ServerSortMode.Latency or ServerSortMode.Protocol;
+        partial void OnSortDescendingChanged(bool value)
+        {
+            _ = SavePreferencesAsync();
+            if(CanReverseSort && !_rebuildAllInProgress) RebuildGroupedView();
         }
 
         public bool IsSortLatency
@@ -326,10 +350,14 @@ namespace XrayUI.ViewModels
 
         partial void OnSelectedServerChanged(ServerEntry? value)
         {
+            OnPropertyChanged(nameof(ListSelection));
             CheckQualityContext();
             SetSelectedServers(value is null
                 ? Array.Empty<ServerEntry>()
                 : new[] { value });
+#if ZLV_SMOKE_TEST
+            if (PerformanceFixture) return; // Synthetic selection benchmark does not persist any profile.
+#endif
             _persistSelectionChain = PersistSelectedServerIdAsync(_persistSelectionChain, value?.Id);
         }
 
@@ -424,6 +452,7 @@ namespace XrayUI.ViewModels
 
         public void SetSelectedServers(IReadOnlyList<ServerEntry> selectedServers)
         {
+            if (_selectedServers.Count==selectedServers.Count && _selectedServers.SequenceEqual(selectedServers)) return;
             foreach (var server in _selectedServers)
                 server.PropertyChanged -= OnSelectedItemPropertyChanged;
 
@@ -442,6 +471,7 @@ namespace XrayUI.ViewModels
 
         public IReadOnlyList<ServerEntry> SearchServers(string query)
         {
+            if (string.Equals(_suggestionQuery,query,StringComparison.Ordinal)) return _suggestionRows;
             return Servers
                 .Where(s => !string.IsNullOrEmpty(s.Name) &&
                             s.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
@@ -467,6 +497,7 @@ namespace XrayUI.ViewModels
             _latency = latencyTask.Result;
             LatencyTestMode = prefs.Probe;
             RestoreMeasurements(listTask.Result);
+            SortDescending = prefs.SortDescending;
             SortMode = Enum.TryParse<ServerSortMode>(prefs.Sort, out var sort) ? sort : ServerSortMode.Default;
             if (_settings.ServerReadFailed)
                 await _dialogs.ShowErrorAsync(Loc.GetString("StoredData_Title"), Loc.GetString("StoredData_ServerReadFailed"));
@@ -729,54 +760,50 @@ namespace XrayUI.ViewModels
 
         private void RebuildGroupedView()
         {
-            var previousSelection = SelectedServer;
-            VisibleServers.Clear();
-
-            var query = (SearchQuery ?? string.Empty).Trim();
-            bool MatchesSearch(ServerEntry s) =>
-                string.IsNullOrEmpty(query) ||
-                (!string.IsNullOrEmpty(s.Name) &&
-                 s.Name.Contains(query, StringComparison.OrdinalIgnoreCase));
-
-            IEnumerable<ServerEntry> candidates = SelectedChip?.Kind switch
+            var query=(SearchQuery??string.Empty).Trim();
+            bool searching=query.Length!=0;
+            var suggestions=new List<ServerEntry>(searching ? MaxSearchSuggestions : 0);
+            var filtered=new List<ServerEntry>(Servers.Count);
+            var kind=SelectedChip?.Kind; var subscriptionId=SelectedChip?.SubscriptionId??"";
+            foreach(var server in Servers)
             {
-                ServerGroupChip.ChipKind.Subscription =>
-                    Servers.Where(s => s.SubscriptionId == (SelectedChip.SubscriptionId ?? string.Empty)),
-                ServerGroupChip.ChipKind.Ungrouped =>
-                    Servers.Where(s => string.IsNullOrEmpty(s.SubscriptionId)),
-                ServerGroupChip.ChipKind.Favorites =>
-                    Servers.Where(s => s.IsFavorite),
-                _ => Servers,
-            };
-
-            var filtered = candidates.Where(MatchesSearch);
-            IEnumerable<ServerEntry> ordered = SortMode switch
-            {
-                ServerSortMode.Active when CanSortByActive =>
-                    filtered.OrderBy(s => s.IsActive ? 0 : 1),
-                ServerSortMode.Protocol =>
-                    filtered.OrderBy(s => s.Protocol ?? string.Empty, StringComparer.OrdinalIgnoreCase),
-                ServerSortMode.Latency =>
-                    // Ascending by measured ms; untested (null) and failed/timeout
-                    // (negative sentinel) are bucketed last, then kept stable by ms.
-                    filtered
-                        .OrderBy(s => LatencySortBucket(s.LatencyMs))
-                        .ThenBy(s => s.LatencyMs ?? int.MaxValue),
-                _ => filtered,
-            };
-
-            foreach (var server in ordered)
-                VisibleServers.Add(server);
-
-            // Clearing VisibleServers nulls SelectedServer through the ListView's TwoWay
-            // selection binding; put it back whenever the entry is still visible so no
-            // rebuild (search, chip switch, subscription edit/refresh) silently drops
-            // the selection.
-            if (previousSelection != null && SelectedServer == null &&
-                VisibleServers.Contains(previousSelection))
-            {
-                SelectedServer = previousSelection;
+                if(searching && (string.IsNullOrEmpty(server.Name) || !server.Name.Contains(query,StringComparison.OrdinalIgnoreCase))) continue;
+                if(searching && suggestions.Count<MaxSearchSuggestions) suggestions.Add(server); // global, stable source order
+                if(kind==ServerGroupChip.ChipKind.Subscription && server.SubscriptionId!=subscriptionId ||
+                    kind==ServerGroupChip.ChipKind.Ungrouped && !string.IsNullOrEmpty(server.SubscriptionId) ||
+                    kind==ServerGroupChip.ChipKind.Favorites && !server.IsFavorite) continue;
+                filtered.Add(server);
             }
+            _suggestionQuery=searching?query:null;
+            _suggestionRows=suggestions;
+            IReadOnlyList<ServerEntry> ordered=SortMode switch
+            {
+                ServerSortMode.Active when CanSortByActive => filtered.OrderBy(s=>s.IsActive?0:1).ToArray(),
+                ServerSortMode.Protocol when SortDescending => filtered.OrderByDescending(s=>s.Protocol??"",StringComparer.OrdinalIgnoreCase).ToArray(),
+                ServerSortMode.Protocol => filtered.OrderBy(s=>s.Protocol??"",StringComparer.OrdinalIgnoreCase).ToArray(),
+                // Keep failures and missing values after real measurements in BOTH directions;
+                // OrderBy/ThenBy remain stable for ties.
+                ServerSortMode.Latency => filtered.OrderBy(s=>LatencySortBucket(s.LatencyMs))
+                    .ThenBy(s=>SortDescending && s.LatencyMs is >=0 ? -(long)s.LatencyMs.Value : s.LatencyMs??int.MaxValue).ToArray(),
+                _ => filtered
+            };
+            var primary=SelectedServer;
+            IReadOnlyList<ServerEntry> selected=Array.Empty<ServerEntry>();
+            try
+            {
+                if(_visible.ReplaceWith(ordered,()=>
+                {
+                    selected=GetSelectedServersSnapshot();
+                    IsResettingVisible=true; VisibleResetStarting?.Invoke();
+                }))
+                {
+                    var keep=ResetRangeCollection<ServerEntry>.Restore(ordered,primary,selected,s=>s.Id);
+                    SelectedServer=keep.Primary;
+                    SetSelectedServers(keep.Selected);
+                    VisibleResetFinished?.Invoke(keep.Selected);
+                }
+            }
+            finally { IsResettingVisible=false; }
 
             OnPropertyChanged(nameof(CanToolbarPing));
             NotifyQualityCanRun();

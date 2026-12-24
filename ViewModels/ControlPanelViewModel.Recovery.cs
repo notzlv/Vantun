@@ -15,6 +15,7 @@ public partial class ControlPanelViewModel
     private string? _healthText;
     private volatile bool _exiting;
     public bool RecoveryEnabled { get; private set; }
+    internal event Action? AutomaticRecoveryConfirmed;
 
     internal void InitializeRecovery(bool enabled) => RecoveryEnabled = enabled;
 
@@ -92,6 +93,7 @@ public partial class ControlPanelViewModel
     {
         var ct = source.Token;
         var policy = new RecoveryPolicy();
+        var confirmation = new RecoveryConfirmation();
         bool Current() => !ct.IsCancellationRequested && !_exiting && IsRunning &&
             ReferenceEquals(server, _activeServer);
         try
@@ -108,6 +110,8 @@ public partial class ControlPanelViewModel
                 if (!Current() || IsReapplying) continue;
                 next = DateTimeOffset.UtcNow.AddSeconds(health == Health.Healthy ? 45 : 5);
                 HealthText(health == Health.Healthy ? null : Loc.GetString("Health_" + health));
+                if (confirmation.Observe(health == Health.Healthy && _xray.IsRunning))
+                    AutomaticRecoveryConfirmed?.Invoke();
                 var step = policy.Observe(health, RecoveryEnabled);
                 if (step == RecoveryStep.Wait) continue;
 
@@ -139,6 +143,7 @@ public partial class ControlPanelViewModel
 
                     policy.Attempted();
                     await RecoverCoreAsync(server, ct);
+                    if (Current() && _xray.IsRunning) confirmation.Restarted();
                     next = DateTimeOffset.UtcNow.AddSeconds(5);
                     HealthText(Loc.GetString("Health_Verify"));
                 }

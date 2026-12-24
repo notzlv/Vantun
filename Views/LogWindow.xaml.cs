@@ -35,7 +35,10 @@ namespace XrayUI.Views
         private readonly DispatcherQueueTimer _flushTimer;
 
         // Set from background thread when new lines arrive; consumed on UI thread.
-        private volatile bool _dirty;
+        private int _dirty;
+        private int _flushQueued;
+        private volatile bool _visibleForLog;
+        private bool _logClosed;
         private int _linesReceivedSinceFlush; // Background-thread increments; UI thread reads + clears.
         private int _prevBufferCount;
         private IReadOnlyList<string> _renderedLines = Array.Empty<string>();
@@ -104,9 +107,10 @@ namespace XrayUI.Views
 
             _flushTimer = _queue.CreateTimer();
             _flushTimer.Interval = FlushInterval;
-            _flushTimer.IsRepeating = true;
+            _flushTimer.IsRepeating = false;
             _flushTimer.Tick += OnFlushTick;
-            _flushTimer.Start();
+            AppWindow.Changed += OnLogWindowChanged;
+            SyncLogVisibility();
 
             this.Closed += OnClosed;
         }
@@ -115,10 +119,34 @@ namespace XrayUI.Views
 
         private void OnClosed(object sender, WindowEventArgs args)
         {
+            _logClosed=true;
+            _visibleForLog=false;
+            AppWindow.Changed-=OnLogWindowChanged;
             _flushTimer.Stop();
+            _flushTimer.Tick-=OnFlushTick;
             _xray.LogReceived    -= OnLogReceived;
             _xray.RunningChanged -= OnRunningChanged;
             WindowRoot.ActualThemeChanged -= OnActualThemeChanged;
+        }
+
+        private void OnLogWindowChanged(AppWindow sender, AppWindowChangedEventArgs args) => SyncLogVisibility();
+        private void SyncLogVisibility()
+        {
+            _visibleForLog=MotionPolicy.CanRender(AppWindow.IsVisible,
+                AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized }, _logClosed);
+            if (!_visibleForLog) { _flushTimer.Stop(); Interlocked.Exchange(ref _flushQueued,0); return; }
+            if (Volatile.Read(ref _dirty)!=0) ScheduleLogFlush();
+        }
+        // No idle polling. The first dirty event arms one coalesced 100 ms redraw; hidden
+        // windows still accumulate the Xray ring buffer without scheduling UI work.
+        private void ScheduleLogFlush()
+        {
+            if (!_visibleForLog || Interlocked.CompareExchange(ref _flushQueued,1,0)!=0) return;
+            if (!_queue.TryEnqueue(()=>
+            {
+                if (_visibleForLog) { if (!_flushTimer.IsRunning) _flushTimer.Start(); }
+                else Interlocked.Exchange(ref _flushQueued,0);
+            })) Interlocked.Exchange(ref _flushQueued,0);
         }
 
         private void OnLogReceived(object? sender, string line)
@@ -126,7 +154,8 @@ namespace XrayUI.Views
             // Called from background thread. Do NOT touch the UI here —
             // just mark dirty; the timer will re-render on the UI thread.
             Interlocked.Increment(ref _linesReceivedSinceFlush);
-            _dirty = true;
+            Interlocked.Exchange(ref _dirty,1);
+            ScheduleLogFlush();
         }
 
         private void OnActualThemeChanged(FrameworkElement sender, object args)
@@ -160,8 +189,8 @@ namespace XrayUI.Views
 
         private void OnFlushTick(DispatcherQueueTimer sender, object args)
         {
-            if (!_dirty) return;
-            _dirty = false;
+            Interlocked.Exchange(ref _flushQueued,0);
+            if (!_visibleForLog || Interlocked.Exchange(ref _dirty,0)==0) return;
 
             var autoScroll = AutoScrollToggle.IsChecked == true;
             var prevOffset = LogScrollViewer.VerticalOffset;

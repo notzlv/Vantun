@@ -70,11 +70,18 @@ public partial class App
             Check(empty.Visibility==Visibility.Visible && hint.Visibility==Visibility.Collapsed,"no matches");
             search.Text=""; await Settle();
             Check(Section("TunAdvanced").Visibility==Visibility.Visible && Section("Profile").Visibility==Visibility.Visible,"advanced index");
+            vm.SetLocalUsage(new UsageTotals(65,1,90000,2));
+            await Settle();
+            var usage=(TextBlock)view.FindName("SessionUsageSummary");
+            Check(Section("Usage").Visibility==Visibility.Visible && usage.Text.Contains("0:01:05") && usage.Text.Contains("25:00:00"),
+                "UTC aggregate day/week text, including over 24 hours");
+            File.AppendAllText(log,"PASS aggregate usage in Advanced settings; synthetic day/week fixture only.\n");
             reduce.IsOn=true; await Settle();
             Check(vm.ReduceMotion && settings.Preferences.ReduceMotion && !MotionPolicy.Allow(true),"reduced motion preference");
             picker.SelectedIndex=0; await Settle();
             Check(!vm.AdvancedSettings && !settings.Preferences.AdvancedSettings && Section("TunAdvanced").Visibility==Visibility.Collapsed,
                 "return to basic");
+            Check(Section("Usage").Visibility==Visibility.Collapsed,"aggregate belongs in Advanced only");
             var restored=new PersonalizeViewModel(null!,null!,null!);
             restored.LoadDisplayOptions(settings);
             Check(!restored.AdvancedSettings && restored.ReduceMotion,"mode and motion restored in fresh VM");

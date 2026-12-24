@@ -33,7 +33,6 @@ namespace XrayUI.Views
 
         private readonly IntPtr _hwnd;
         private readonly ActiveAcrylicBackdrop _backdrop = new();
-        private readonly UISettings _uiSettings = new();
         private readonly string _idleIconPath;
         private readonly string _runningIconPath;
         private ImageSource? _idleIcon;
@@ -298,7 +297,7 @@ namespace XrayUI.Views
         {
             StopSlide();
             var from = AppWindow.Position;
-            if (!_uiSettings.AnimationsEnabled)
+            if (!UiMotion.Allowed || !AppWindow.IsVisible)
             {
                 AppWindow.Move(new PointInt32(from.X, toY));
                 completed();
@@ -308,7 +307,7 @@ namespace XrayUI.Views
             var clock = Stopwatch.StartNew();
             _slideFrame = (_, _) =>
             {
-                var t = Math.Min(1.0, clock.Elapsed.TotalMilliseconds / durationMs);
+                var t = !UiMotion.Allowed || !AppWindow.IsVisible ? 1 : Math.Min(1.0, clock.Elapsed.TotalMilliseconds / durationMs);
                 // Cubic ease-out to arrive, ease-in to leave: the Fluent entrance and exit curves.
                 var eased = decelerates ? 1 - Math.Pow(1 - t, 3) : t * t * t;
                 AppWindow.Move(new PointInt32(from.X, (int)Math.Round(from.Y + (toY - from.Y) * eased)));

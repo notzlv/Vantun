@@ -3,6 +3,7 @@
 <UserControl x:Class="XrayUI.Views.ControlPanelControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:motion="using:XrayUI.Helpers"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:views="using:XrayUI.Views"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -76,11 +77,8 @@
                 <StackPanel Orientation="Horizontal"
                             VerticalAlignment="Center"
                             Spacing="6">
-                    <FontIcon Glyph="&#xECCC;" FontSize="14" Opacity="{x:Bind views:ControlPanelControl.StatusOpacity(ViewModel.IsRunning), Mode=OneWay}"
+                    <FontIcon x:Name="StatusGlyph" motion:MotionEffect.Kind="Status" Glyph="&#xECCC;" FontSize="14" Opacity="{x:Bind views:ControlPanelControl.StatusOpacity(ViewModel.IsRunning), Mode=OneWay}"
                               Foreground="{x:Bind ViewModel.IsRunning, Mode=OneWay, Converter={StaticResource RunningStatusBrushConverter}}">
-                        <FontIcon.OpacityTransition>
-                            <ScalarTransition Duration="0:0:0.18" />
-                        </FontIcon.OpacityTransition>
                     </FontIcon>
                     <TextBlock FontSize="14"
                                Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"

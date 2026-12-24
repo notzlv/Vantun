@@ -92,13 +92,64 @@ namespace XrayUI.Views
         {
             ViewModel.RevealSelectionRequested -= OnRevealSelectionRequested;
             ViewModel.RevealSelectionRequested += OnRevealSelectionRequested;
+            ViewModel.VisibleResetStarting -= CaptureVisibleAnchor;
+            ViewModel.VisibleResetStarting += CaptureVisibleAnchor;
+            ViewModel.VisibleResetFinished -= RestoreVisibleList;
+            ViewModel.VisibleResetFinished += RestoreVisibleList;
             Unloaded -= OnControlUnloaded;
             Unloaded += OnControlUnloaded;
             QueueInitialScroll();
         }
 
-        private void OnControlUnloaded(object sender, RoutedEventArgs e) =>
+        private void OnControlUnloaded(object sender, RoutedEventArgs e)
+        {
             ViewModel.RevealSelectionRequested -= OnRevealSelectionRequested;
+            ViewModel.VisibleResetStarting -= CaptureVisibleAnchor;
+            ViewModel.VisibleResetFinished -= RestoreVisibleList;
+            ++_visibleResetVersion;
+            _visibleAnchor=null;
+        }
+
+        private int _visibleResetVersion;
+        private string? _visibleAnchor;
+        private int _visibleAnchorIndex;
+        private void CaptureVisibleAnchor()
+        {
+            ++_visibleResetVersion;
+            _visibleAnchor=null;
+            if(ServersListView.ItemsPanelRoot is not ItemsStackPanel panel) return;
+            int i=panel.FirstVisibleIndex;
+            if(!_initialScrollDone && i<=0) return; // do not supersede startup reveal, but preserve manual scrolling without selection
+            if(i>=0 && i<ServersListView.Items.Count && ServersListView.Items[i] is ServerEntry anchor)
+            {
+                _visibleAnchor=anchor.Id; _visibleAnchorIndex=i;
+            }
+        }
+
+        private void RestoreVisibleList(System.Collections.Generic.IReadOnlyList<ServerEntry> kept)
+        {
+            var list=ServersListView;
+            if(kept.Count<=1) list.SelectedItem=kept.Count==0?null:kept[0];
+            else
+            {
+                list.SelectedItems.Clear();
+                // First item is the retained primary row; the rest are the prior multi-selection.
+                foreach(var row in kept) list.SelectedItems.Add(row);
+            }
+            var id=_visibleAnchor;_visibleAnchor=null;
+            if(id==null || list.Items.Count==0) return;
+            // Do not scroll on a no-op or when the viewport's first row did not actually move.
+            if(_visibleAnchorIndex<list.Items.Count && list.Items[_visibleAnchorIndex] is ServerEntry current && current.Id==id &&
+                list.ItemsPanelRoot is ItemsStackPanel panel && panel.FirstVisibleIndex==_visibleAnchorIndex) return;
+            var anchor=ViewModel.VisibleServers.FirstOrDefault(s=>s.Id==id);
+            if(anchor==null) return; // filtered/deleted: let the list choose a valid new viewport
+            var generation=_visibleResetVersion;
+            list.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,()=>
+            {
+                if(generation==_visibleResetVersion && list.IsLoaded)
+                    list.ScrollIntoView(anchor,ScrollIntoViewAlignment.Leading);
+            });
+        }
 
         private void OnRevealSelectionRequested(object? sender, EventArgs e)
         {
@@ -108,6 +159,7 @@ namespace XrayUI.Views
 
         private void ServersListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if(ViewModel==null || ViewModel.IsResettingVisible) return;
             QueueInitialScroll();
             ViewModel.SetSelectedServers(ServersListView.SelectedItems.OfType<ServerEntry>().ToArray());
         }

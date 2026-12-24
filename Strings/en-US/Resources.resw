@@ -1817,4 +1817,12 @@ Path: {0}</value>
   <data name="Dash_CountryHint" xml:space="preserve"><value>Inferred from the server name, not the exit IP.</value></data>
   <data name="Dash_QualityHint" xml:space="preserve"><value>Balanced score from recent proxy checks, 0 to 100. A dash means no data.</value></data>
   <data name="Dash_TimeHint" xml:space="preserve"><value>Current session duration in hours:minutes.</value></data>
+  <data name="ServerList_SortDescending.Text" xml:space="preserve"><value>Descending</value></data>
+  <data name="Usage_Title.Text" xml:space="preserve"><value>Local session statistics</value></data>
+  <data name="Usage_Today" xml:space="preserve"><value>Today (UTC): {0} · automatic recoveries: {1}</value></data>
+  <data name="Usage_Week" xml:space="preserve"><value>Last 7 days: {0} · automatic recoveries: {1}</value></data>
+  <data name="Usage_Help.Text" xml:space="preserve"><value>Observed connection time is approximate (h:mm:ss) and updates once a minute. Only daily totals are stored, with no nodes, IPs or sites. Sleep and unobserved gaps are not added.</value></data>
+  <data name="Usage_Unavailable" xml:space="preserve"><value>Local statistics are unavailable.</value></data>
+  <data name="SettingsMode_SectionUsage" xml:space="preserve"><value>Session statistics</value></data>
+  <data name="Search_Usage" xml:space="preserve"><value>session statistics uptime connection duration automatic recovery time day week UTC local usage</value></data>
 </root>

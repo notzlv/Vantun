@@ -33,6 +33,8 @@ public sealed partial class CopyButton : Button
     public CopyButton()
     {
         DefaultStyleKey = typeof(CopyButton);
+        Loaded += (_,_) => XrayUI.Helpers.UiMotion.Changed += OnMotionChanged;
+        Unloaded += (_,_) => { XrayUI.Helpers.UiMotion.Changed -= OnMotionChanged; SnapCopyGlyph(); };
     }
 
     public string CopiedMessage
@@ -127,6 +129,13 @@ public sealed partial class CopyButton : Button
             0f);
     }
 
+    private void OnMotionChanged() { if (!XrayUI.Helpers.UiMotion.Allowed) SnapCopyGlyph(); }
+    private void SnapCopyGlyph()
+    {
+        if (_contentVisual is { } content) { content.StopAnimation("Scale");content.StopAnimation("Opacity");content.Scale=Vector3.One;content.Opacity=1; }
+        if (_glyphVisual is { } glyph) { glyph.StopAnimation("Scale");glyph.StopAnimation("Opacity");glyph.Scale=Vector3.One;glyph.Opacity=0; }
+    }
+
     private void PlaySuccessAnimation()
     {
         if (_contentVisual is null || _glyphVisual is null)
@@ -134,6 +143,7 @@ public sealed partial class CopyButton : Button
             return;
         }
 
+        if (!XrayUI.Helpers.UiMotion.Allowed) { SnapCopyGlyph(); return; }
         var compositor = _contentVisual.Compositor;
 
         // Reusable easing functions (cubic bezier for spline keyframes, step for hold semantics)

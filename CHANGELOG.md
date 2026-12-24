@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.8-alpha] (local checkpoint)
+
+- Batch list updates, skip unchanged rows, preserve selection and visible scroll anchor; persist sorting direction.
+- Respect OS and app motion preferences; stop hidden visual timers and coalesce log refreshes.
+- Store local seven-day aggregate connection time and confirmed recoveries without browsing history or identifiers.
+- 630 unit tests, 64 packaged regression checks and isolated WinUI passed. 5000-row synthetic list update p95: latency sort 55.817 → 23.852 ms, search 28.823 → 16.156 ms. Not a frame-rate or full app benchmark.
+
 ## [1.0.7-alpha] (local checkpoint)
 
 - Adaptive dashboard, short-window navigation, active session metrics, collapsible technical details and saved window bounds.

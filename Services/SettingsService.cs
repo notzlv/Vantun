@@ -21,6 +21,50 @@ namespace XrayUI.Services
         private static readonly string LatencyFile = Path.Combine(DataDir, "latency.json");
 
         private static readonly string QualityFile = Path.Combine(DataDir, "quality.json");
+        private static readonly string UsageFile = Path.Combine(DataDir, "usage-7d.json");
+        private string? _lastUsageJson;
+
+        // A malformed or newer-format file is left intact. No session state is ever restored.
+        internal async Task<SessionUsage?> LoadUsageAsync()
+        {
+            await _writeGate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                if (_writesSealed) return null;
+                if (!File.Exists(UsageFile))
+                {
+                    var empty = new SessionUsage();
+                    _lastUsageJson = empty.ToJson(DateTimeOffset.UtcNow);
+                    return empty;
+                }
+                await using var stream = File.OpenRead(UsageFile);
+                var buffer = new byte[SessionUsage.MaxFileBytes + 1];
+                var count = await stream.ReadAtLeastAsync(buffer, buffer.Length, false).ConfigureAwait(false);
+                if (count > SessionUsage.MaxFileBytes) return null;
+                var text = System.Text.Encoding.UTF8.GetString(buffer, 0, count);
+                var ledger = SessionUsage.FromJson(text, DateTimeOffset.UtcNow);
+                if (ledger != null) _lastUsageJson = text;
+                return ledger;
+            }
+            catch(Exception e) { Debug.WriteLine("[Usage] Read failed: " + e.GetType().Name); return null; }
+            finally { _writeGate.Release(); }
+        }
+
+        internal async Task SaveUsageAsync(SessionUsage ledger)
+        {
+            await _writeGate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                if (_writesSealed || _serverReadFailed) return;
+                // Serialize after acquiring the write gate so a stale snapshot cannot win a race.
+                var json = ledger.ToJson(DateTimeOffset.UtcNow);
+                if (json == _lastUsageJson) return;
+                await AtomicFile.WriteAllTextAsync(UsageFile, json).ConfigureAwait(false);
+                _lastUsageJson = json;
+            }
+            catch(Exception e) { Debug.WriteLine("[Usage] Write failed: " + e.GetType().Name); }
+            finally { _writeGate.Release(); }
+        }
 
         internal async Task<ServerQualityHistory> LoadQualityAsync()
         {
@@ -166,6 +210,7 @@ namespace XrayUI.Services
                 File.Delete(DashboardPlacement.FilePath);
                 File.Delete(LatencyFile);
                 File.Delete(QualityFile);
+                File.Delete(UsageFile);
                 // Jump-list launches put the node ID in the lifecycle log's START lines, i.e. the
                 // same timestamped history as the recent list. The restart that follows writes
                 // this process's EXIT into a fresh file.

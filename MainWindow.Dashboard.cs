@@ -32,9 +32,9 @@ public sealed partial class MainWindow
     }
     private void UpdateDashboardRendering()
     {
-        bool visible=AppWindow.IsVisible && !_isHiddenToTray && !ViewModel.IsMiniMode &&
-            ViewModel.MainContentVisibility==Visibility.Visible && FullModePanel.ShowsConnection &&
-            AppWindow.Presenter is OverlappedPresenter p && p.State!=OverlappedPresenterState.Minimized;
+        bool visible=XrayUI.Helpers.MotionPolicy.CanRender(AppWindow.IsVisible,
+            AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized }, _isHiddenToTray) && !ViewModel.IsMiniMode &&
+            ViewModel.MainContentVisibility==Visibility.Visible && FullModePanel.ShowsConnection;
         ControlPanel.SetDashboardRendering(visible);
     }
     private void RememberNormalBounds()

@@ -82,8 +82,13 @@ public partial class App
             Assert(Math.Abs(viewport.VerticalOffset-viewport.ScrollableHeight)<1,"Cannot reach server list by scrolling: "+bounds);
             shell.ShowConnection(); await Task.Delay(150);
             Assert(shell.ShowsConnection && panelVm.IsRunning,"Navigation lost the session state.");
+            await VerifyMotionSmokeAsync(canvas,controls);
             controls.SetDashboardRendering(false);
             Assert(((Grid)controls.FindName("SessionMetrics")).Visibility==Visibility.Collapsed,"Hidden connection UI still rendering metrics.");
+            Assert(!controls.IsSessionTimerRunning,"Session timer kept running when hidden.");
+            controls.SetDashboardRendering(true);
+            Assert(controls.IsSessionTimerRunning,"Visible session timer did not resume.");
+            File.AppendAllText(path,"PASS motion accessibility: app/system veto applied to rendered status and window transition; hidden session timer stopped and resumed.\n");
             File.AppendAllText(path,"PASS responsive dashboard: two panes, compact navigation, bounded virtualized list, short-height scrolling, preserved selection, 4 real-control session metrics, technical disclosure, monitor bounds and hidden timer guard. Synthetic session only; no VPN lifecycle.\n");
             async Task Capture(string filename)
             {

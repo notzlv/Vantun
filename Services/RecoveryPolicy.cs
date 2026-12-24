@@ -5,6 +5,20 @@ namespace XrayUI.Services;
 internal enum Health { Healthy, Offline, CoreExited, TunMissing, NoResponse }
 internal enum RecoveryStep { Wait, Retry, Stop }
 
+// One resolved incident, not one count per retry or healthy poll. This latch lives
+// in the monitor for precisely one session; a stop/cancel drops a pending confirmation.
+internal sealed class RecoveryConfirmation
+{
+    private bool _pending;
+    internal void Restarted() => _pending=true;
+    internal bool Observe(bool healthy)
+    {
+        if (!_pending || !healthy) return false;
+        _pending=false;
+        return true;
+    }
+}
+
 internal sealed class RecoveryPolicy
 {
     private static readonly int[] Delays = [2, 5, 10, 30, 60];

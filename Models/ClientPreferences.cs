@@ -25,6 +25,7 @@ public sealed class ClientPreferences
     public string[] QualityExcludedIds { get; set; } = [];
     public bool? PreferTun { get; set; }
     public string Sort { get; set; } = "Default";
+    public bool SortDescending { get; set; }
     public string? Group { get; set; }
     public string[]? VisibleSiteIds { get; set; } // null retains the original nine; [] means none.
     public string[] CustomSiteUrls { get; set; } = [];

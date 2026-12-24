@@ -34,6 +34,7 @@
     <Compile Include="..\Services\LanAccessPolicy.cs" Link="Prod\Services\LanAccessPolicy.cs" />
     <Compile Include="..\Services\VantunReleaseSelector.cs" Link="Prod\Services\VantunReleaseSelector.cs" />
     <Compile Include="..\Models\UpdateInfo.cs" Link="Prod\Models\UpdateInfo.cs" />
+    <Compile Include="..\Models\ResetRangeCollection.cs" Link="Prod\Models\ResetRangeCollection.cs" />
     <Compile Include="..\Models\ClientPreferences.cs" Link="Prod\Models\ClientPreferences.cs" />
     <Compile Include="..\Models\LatencyCache.cs" Link="Prod\Models\LatencyCache.cs" />
     <Compile Include="..\Services\CountryFlag.cs" Link="Prod\Services\CountryFlag.cs" />
@@ -47,6 +48,7 @@
     <Compile Include="..\Helpers\MotionPolicy.cs" Link="Prod\Helpers\MotionPolicy.cs" />
     <Compile Include="..\Services\ConnectionChecks.cs" Link="Prod\Services\ConnectionChecks.cs" />
     <Compile Include="..\Services\RecoveryPolicy.cs" Link="Prod\Services\RecoveryPolicy.cs" />
+    <Compile Include="..\Models\SessionUsage.cs" Link="Prod\Models\SessionUsage.cs" />
     <Compile Include="..\Services\LatencyProbeResult.cs" Link="Prod\Services\LatencyProbeResult.cs" />
     <Compile Include="..\Services\TcpConnectProbeService.cs" Link="Prod\Services\TcpConnectProbeService.cs" />
     <Compile Include="..\Services\PingProbeService.cs" Link="Prod\Services\PingProbeService.cs" />

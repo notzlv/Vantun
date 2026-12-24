@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Media;
@@ -25,7 +25,6 @@ namespace XrayUI.Views
 
         private ImageSource? _idleIcon;
         private ImageSource? _runningIcon;
-        private readonly UISettings _uiSettings = new();
         private bool _isLoaded;
         private bool _glyphShowsConnected;
         private Storyboard? _glyphMorph;
@@ -54,6 +53,7 @@ namespace XrayUI.Views
         {
             if (_isLoaded) return;
             _isLoaded = true;
+            UiMotion.Changed += MotionChanged;
             ViewModel.PropertyChanged += OnViewModelPropertyChanged;
             ActualThemeChanged += OnActualThemeChanged;
             _enabledToken = ConnectionButton.RegisterPropertyChangedCallback(
@@ -66,11 +66,14 @@ namespace XrayUI.Views
         {
             if (!_isLoaded) return;
             _isLoaded = false;
+            UiMotion.Changed -= MotionChanged;
             ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
             ActualThemeChanged -= OnActualThemeChanged;
             ConnectionButton.UnregisterPropertyChangedCallback(IsEnabledProperty, _enabledToken);
             _glyphMorph?.Stop();
         }
+
+        private void MotionChanged() { if (!UiMotion.Allowed) SnapConnectionGlyph(); }
 
         private void OnActualThemeChanged(FrameworkElement sender, object args) => UpdateConnectionAppearance();
 
@@ -119,7 +122,7 @@ namespace XrayUI.Views
             // the way there, and FillBehavior.Stop hands the points back to those values.
             var from = connected ? PlayGlyph : StopGlyph;
             SnapConnectionGlyph();
-            if (!_uiSettings.AnimationsEnabled) return;
+            if (!UiMotion.Allowed) return;
 
             // Plays on confirmed state, including changes made outside this panel. Both
             // directions ease out over the same 300 ms, so stopping is as quick as starting.

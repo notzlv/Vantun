@@ -741,6 +741,8 @@ namespace XrayUI
 
         private void OnWindowMessageReceived(object? sender, WindowMessageEventArgs e)
         {
+            if (e.Message.MessageId == 0x0218) // WM_POWERBROADCAST: observe; leave default processing intact.
+                ViewModel.UsagePowerEvent(unchecked((int)e.Message.WParam));
             if (e.Message.MessageId == WmNclButtonDblClk && ViewModel.IsMiniMode)
             {
                 e.Handled = true;
@@ -895,6 +897,7 @@ namespace XrayUI
 
         public void StopBackgroundServicesOnExit(bool fastShutdown = false)
         {
+            ViewModel.StopSessionUsage(fastShutdown);
             ViewModel.StopSubscriptionRefreshScheduler();
             ViewModel.ControlPanel.ShutdownMonitor();
             ViewModel.ControlPanel.XrayService.StopForShutdown();

@@ -1820,4 +1820,12 @@
   <data name="Dash_CountryHint" xml:space="preserve"><value>根据节点名称推断，并非出口 IP 所在地。</value></data>
   <data name="Dash_QualityHint" xml:space="preserve"><value>根据近期代理检测计算的均衡评分（0 至 100）。横线表示暂无数据。</value></data>
   <data name="Dash_TimeHint" xml:space="preserve"><value>本次会话持续时间，小时:分钟。</value></data>
+  <data name="ServerList_SortDescending.Text" xml:space="preserve"><value>降序</value></data>
+  <data name="Usage_Title.Text" xml:space="preserve"><value>本地会话统计</value></data>
+  <data name="Usage_Today" xml:space="preserve"><value>今天（UTC）：{0} · 自动恢复：{1}</value></data>
+  <data name="Usage_Week" xml:space="preserve"><value>最近 7 天：{0} · 自动恢复：{1}</value></data>
+  <data name="Usage_Help.Text" xml:space="preserve"><value>观测到的连接时长为近似值（时:分:秒），每分钟更新。仅保存每日总计，不包含节点、IP 或网站。休眠和未观测时段不计入。</value></data>
+  <data name="Usage_Unavailable" xml:space="preserve"><value>本地统计不可用。</value></data>
+  <data name="SettingsMode_SectionUsage" xml:space="preserve"><value>会话统计</value></data>
+  <data name="Search_Usage" xml:space="preserve"><value>会话 统计 时长 自动恢复 今日 七天 UTC session statistics local usage</value></data>
 </root>

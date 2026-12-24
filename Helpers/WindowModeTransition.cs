@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Numerics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Hosting;
@@ -18,6 +18,16 @@ namespace XrayUI.Helpers
     internal static class WindowModeTransition
     {
 
+        private static WeakReference<FrameworkElement>? _last;
+        static WindowModeTransition()
+        {
+            UiMotion.Changed += () => { if (!UiMotion.Allowed && _last?.TryGetTarget(out var e) == true) Snap(e); };
+        }
+        private static void Snap(FrameworkElement e)
+        {
+            var v=ElementCompositionPreview.GetElementVisual(e);
+            v.StopAnimation("Opacity"); v.StopAnimation("Scale"); v.Opacity=1; v.Scale=Vector3.One;
+        }
         private const float ShrunkScale = 0.90f;
 
 
@@ -30,6 +40,8 @@ namespace XrayUI.Helpers
         public static void PrepareHidden(FrameworkElement element)
         {
             var visual = ElementCompositionPreview.GetElementVisual(element);
+            _last=new WeakReference<FrameworkElement>(element);
+            if (!UiMotion.Allowed) { Snap(element); return; }
             visual.Opacity = 0f;
             visual.Scale = new Vector3(ShrunkScale, ShrunkScale, 1f);
         }
@@ -43,6 +55,7 @@ namespace XrayUI.Helpers
         {
             // The window just resized; force a layout pass so CenterPoint uses the
             // panel's new size rather than the stale pre-resize one.
+            if (!UiMotion.Allowed) { Snap(element); return; }
             element.UpdateLayout();
 
             var visual = ElementCompositionPreview.GetElementVisual(element);

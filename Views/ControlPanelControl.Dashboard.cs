@@ -13,6 +13,9 @@ public sealed partial class ControlPanelControl
     private DispatcherQueueTimer? _sessionTimer;
     private ServerEntry? _sessionNode;
     private bool _canRender = true;
+#if ZLV_SMOKE_TEST
+    internal bool IsSessionTimerRunning => _sessionTimer?.IsRunning == true;
+#endif
     internal void SetDashboardRendering(bool value)
     {
         if (_canRender == value) return;

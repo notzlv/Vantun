@@ -167,6 +167,7 @@ namespace XrayUI.ViewModels
 
             // Load saved server list
             await ServerList.LoadServersAsync();
+            await InitializeSessionUsageAsync();
 
             // Sync ServerDetail with whatever was selected
             ServerDetail.SelectedServer = ServerList.SelectedServer;
@@ -441,6 +442,7 @@ namespace XrayUI.ViewModels
         {
             Personalize.LoadFromStore();
             _showPersonalize = true;
+            RefreshUsageText();
             OnPropertyChanged(nameof(MainContentVisibility));
             OnPropertyChanged(nameof(PersonalizeVisibility));
             OnPropertyChanged(nameof(BackButtonVisibility));
@@ -554,6 +556,8 @@ namespace XrayUI.ViewModels
 
         private void OnControlPanelPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
+            if (e.PropertyName is nameof(ControlPanelViewModel.IsRunning) or nameof(ControlPanelViewModel.IsReapplying))
+                ObserveUsageState();
             if (e.PropertyName == nameof(ControlPanelViewModel.IsReapplying))
             {
                 SwitchToSelectedServerCommand.NotifyCanExecuteChanged();

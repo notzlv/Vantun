@@ -29,6 +29,14 @@ public sealed class SettingsModeTests
         Assert.Equal(SettingsSectionState.Visible,SettingsSearch.Classify(tag,tag,query,true));
     }
 
+    [Theory]
+    [InlineData(true,false,false,true)]
+    [InlineData(false,false,false,false)]
+    [InlineData(true,true,false,false)]
+    [InlineData(true,false,true,false)]
+    public void HiddenOrMinimizedWindowsDoNotRender(bool visible,bool minimized,bool hidden,bool expected)
+        => Assert.Equal(expected, MotionPolicy.CanRender(visible,minimized,hidden));
+
     [Fact]
     public void BasicSearchReportsHiddenAdvancedMatchBeforeChangingMode()
     {
