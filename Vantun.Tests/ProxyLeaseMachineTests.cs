@@ -168,7 +168,72 @@ public sealed class ProxyLeaseMachineTests
         var (m,s,j)=Harness();m.Set(18000);
         s.External(s.State.Tuple with {Lan=ProxyValue.Raw(3,[1,2,99])});
         Assert.Equal(ProxyChangeResult.ReviewRequired,m.ConfirmApplied());
+        Assert.Equal(ProxyIssue.AfterNotification,m.LastIssue);
         Assert.Equal(1,s.Changes);Assert.Equal(LeasePhase.Diverged,j.Data!.Phase);
+    }
+
+    [Fact] public void RestartWithRestoredFullBaselineAcquiresFreshLeaseNotOldOwnership()
+    {
+        var (old,s,j)=Harness(); old.Set(18001);
+        s.External(Initial);
+        var fresh=Owner with {Pid=91,Nonce=Guid.NewGuid()};
+        var m=new ProxyLeaseMachine(fresh,j,s,_=>true);
+        Assert.Equal(ProxyChangeResult.Applied,m.Set(18002));
+        Assert.Equal(fresh,j.Data!.Owner); Assert.Equal(Initial,j.Data.Before);
+        Assert.Equal(2,s.Changes); Assert.Equal(ProxyChangeResult.Restored,m.Clear()); Assert.Equal(Initial,s.State.Tuple);
+    }
+    [Theory][InlineData(true)][InlineData(false)]
+    public void LiveOrUnknownOwnerCannotBeForgottenEvenWhenBaselineMatches(bool explicitRepair)
+    {
+        var (old,s,j)=Harness(); old.Set(18001); s.External(Initial);
+        var m=new ProxyLeaseMachine(Owner with {Pid=92,Nonce=Guid.NewGuid()},j,s,_=>false);
+        var r=explicitRepair?m.RepairReviewed():m.Set(18002);
+        Assert.Equal(ProxyChangeResult.ReviewRequired,r); Assert.Equal(Owner,j.Data!.Owner); Assert.Equal(1,s.Changes);
+    }
+    [Fact] public void CurrentAndRestartedTunGiveSameAnswerAfterProxyChange()
+    {
+        var (old,s,j)=Harness(); old.Set(18001); s.External(s.State.Tuple);
+        Assert.Equal(ProxyChangeResult.ReviewRequired,old.ConfirmApplied());
+        var m=new ProxyLeaseMachine(Owner with {Pid=91,Nonce=Guid.NewGuid()},j,s,_=>true);
+        Assert.Equal(ProxyChangeResult.ReviewRequired,old.PrepareForTun()); Assert.Equal(ProxyChangeResult.ReviewRequired,m.PrepareForTun());
+        var disabled=s.State.Tuple with {Enable=ProxyValue.Dword(0)}; s.External(disabled);
+        Assert.Equal(ProxyChangeResult.NoLease,old.PrepareForTun()); Assert.Equal(ProxyChangeResult.NoLease,m.PrepareForTun());
+        Assert.NotNull(j.Data); Assert.Equal(1,s.Changes);
+    }
+    [Theory][InlineData(true)][InlineData(false)]
+    public void ConfirmedMaintenanceRetiresDeadOrBlockedOwnRecordButNeverWritesWindows(bool restart)
+    {
+        var (old,s,j)=Harness(); old.Set(18001); s.External(s.State.Tuple);
+        Assert.Equal(ProxyChangeResult.ReviewRequired,old.ConfirmApplied());
+        var m=restart?new ProxyLeaseMachine(Owner with {Pid=99,Nonce=Guid.NewGuid()},j,s,_=>true):old;
+        Assert.Equal(ProxyChangeResult.ReviewRequired,m.RepairReviewed());
+        var baseline=s.State.Tuple with {Enable=ProxyValue.Dword(0),Bypass=ProxyValue.Text("retained")};
+        s.External(baseline);
+        Assert.Equal(ProxyChangeResult.RecordRetired,m.RepairReviewed());
+        Assert.Null(j.Data); Assert.Equal(1,s.Changes); Assert.Equal(baseline,s.State.Tuple);
+        Assert.Equal(ProxyChangeResult.Applied,m.Set(18001)); Assert.Equal(baseline,j.Data!.Before);
+        Assert.Equal(ProxyChangeResult.Restored,m.Clear()); Assert.Equal(baseline,s.State.Tuple);
+    }
+    [Fact] public void ReceiptRetirementMustSucceedBeforeAnyFreshAcquisition()
+    {
+        var (old,s,j)=Harness(); old.Set(18001); s.External(Initial); j.FailRemove=true;
+        var m=new ProxyLeaseMachine(Owner with {Pid=95,Nonce=Guid.NewGuid()},j,s,_=>true);
+        Assert.Equal(ProxyChangeResult.ReviewRequired,m.Set(18002)); Assert.NotNull(j.Data);
+        Assert.Equal(1,s.Changes); j.FailRemove=false;
+        Assert.Equal(ProxyChangeResult.Applied,m.Set(18002));
+    }
+    [Fact] public void CorruptRecordNeverDeletedEvenByConfirmedRepair()
+    {
+        var (m,s,j)=Harness(); m.Set(18001); j.Unreadable=true;
+        Assert.Equal(ProxyChangeResult.ReviewRequired,m.Clear());
+        Assert.Equal(ProxyChangeResult.ReviewRequired,m.RepairReviewed());
+        Assert.Equal(ProxyChangeResult.ReviewRequired,m.PrepareForTun()); Assert.NotNull(j.Data);
+        Assert.Equal(1,s.Changes);
+    }
+    [Fact] public void NormalTunIfNoRecordDoesNotReadRegistry()
+    {
+        var (m,s,j)=Harness(); Assert.Equal(ProxyChangeResult.NoLease,m.PrepareForTun());
+        Assert.Equal(0,s.Reads); Assert.Equal(0,s.Changes);
     }
 
     [Fact] public void CodecPreservesTypedMissingEmptyBinaryAndGuards()

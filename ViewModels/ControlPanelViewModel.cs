@@ -440,8 +440,12 @@ namespace XrayUI.ViewModels
         {
             if (!IsSystemProxyEnabled) return;
 
-            if (port is not int actual || !SystemProxyService.SetSucceeded(SystemProxyService.SetProxy("127.0.0.1", actual)))
+            var result = port is int actual ? SystemProxyService.SetProxy("127.0.0.1", actual) : ProxyChangeResult.Refused;
+            if (!SystemProxyService.SetSucceeded(result))
+            {
+                CrashLog.ProxyIssue("system-connect", result.ToString(), SystemProxyService.LastIssue);
                 throw new InvalidOperationException(Loc.GetString("Proxy_OwnershipUnconfirmed"));
+            }
         }
 
         /// <summary>
@@ -609,10 +613,12 @@ namespace XrayUI.ViewModels
                 return false;
             }
 
-            if (!SystemProxyService.ClearSucceeded(SystemProxyService.ClearProxy()))
+            var result = await Task.Run(SystemProxyService.PrepareForTun);
+            if (!SystemProxyService.ClearSucceeded(result))
             {
-                await _dialogs.ShowErrorAsync(L.Tun_PreflightErrorTitle, Loc.GetString("Proxy_OwnershipUnconfirmed"));
-                return false;
+                CrashLog.ProxyIssue("TUN-preflight", result.ToString(), SystemProxyService.LastIssue);
+                return await _dialogs.ShowConfirmationAsync(L.Tun_PreflightErrorTitle,
+                    Loc.GetString("Tun_KeepProxyMessage"), Loc.GetString("Tun_KeepProxy"), L.Dialog_Cancel, isDanger: true);
             }
             return true;
         }
@@ -969,6 +975,7 @@ namespace XrayUI.ViewModels
                 _        => ElementTheme.Default
             };
 
+            WindowPalette.Select(settings.WindowPaletteSetting);
             ThemeHelper.ApplyTheme(theme);
             ThemeHelper.ApplyBackdrop(settings.BackdropSetting ?? "Mica");
         }

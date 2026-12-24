@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <UserControl x:Class="XrayUI.Views.TrayPanelControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -147,11 +147,10 @@
 
             <Grid Grid.Row="1"
                   VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource CaptionTextBlockStyle}"
-                           FontWeight="SemiBold"
-                           Foreground="{x:Bind ViewModel.Protocol, Mode=OneWay, Converter={StaticResource ProtocolToBrushConverter}}"
-                           Text="{x:Bind ViewModel.ProtocolText, Mode=OneWay}"
-                           Visibility="{x:Bind ViewModel.ProtocolVisibility, Mode=OneWay}" />
+                <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{x:Bind ViewModel.ProtocolVisibility, Mode=OneWay}">
+                    <Ellipse Width="6" Height="6" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" Fill="{x:Bind ViewModel.Protocol, Mode=OneWay, Converter={StaticResource ProtocolToBrushConverter}}" />
+                    <TextBlock Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" Text="{x:Bind ViewModel.ProtocolText, Mode=OneWay}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                </StackPanel>
                 <TextBlock x:Uid="TrayPanel_NodeLabel"
                            Style="{StaticResource CaptionTextBlockStyle}"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"

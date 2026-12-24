@@ -8,7 +8,7 @@ namespace XrayUI.Services;
 
 public enum ProxyChangeResult
 {
-    Applied, Restored, AlreadyConfigured, NoLease, Refused, ReviewRequired, NotificationFailed
+    Applied, Restored, AlreadyConfigured, NoLease, Refused, ReviewRequired, NotificationFailed, RecordRetired
 }
 
 // Raw bytes preserve the win32 value kind, absence vs empty and unexpanded strings. No
@@ -55,8 +55,20 @@ internal sealed record ProxyOwner(int Pid, long StartUtcTicks, int Session, Guid
         using var p = Process.GetCurrentProcess();
         return new(p.Id, p.StartTime.ToUniversalTime().Ticks, p.SessionId, Guid.NewGuid());
     }
+    // A reused PID is not the previous owner. Access denied is unknown, never proof of exit.
+    internal static bool DefinitelyExited(ProxyOwner previous)
+    {
+        try
+        {
+            using var p = Process.GetProcessById(previous.Pid);
+            return p.HasExited || p.StartTime.ToUniversalTime().Ticks != previous.StartUtcTicks;
+        }
+        catch (ArgumentException) { return true; } // no such PID
+        catch (Exception) { return false; }
+    }
     public override string ToString() => "<process/session owner>";
 }
+internal enum ProxyIssue { None, PreviousSession, StoreOrJournal, StateChanged, AfterNotification }
 internal enum LeasePhase : byte { Prepared=1, Committed=2, Restoring=3, Diverged=4 }
 internal sealed record ProxyLease(ProxyOwner Owner, LeasePhase Phase, ProxyTuple Before,
     ProxyTuple From, ProxyTuple Expected, long RootRevision, long ConnectionRevision)
@@ -82,24 +94,34 @@ internal interface IProxyTupleStore
 
 // One instance per process. A durable record is evidence for the live owner, NOT a grant
 // of ownership to the next process. Stale/partial/conflicting evidence remains for review.
-internal sealed class ProxyLeaseMachine(ProxyOwner owner, IProxyLeaseJournal journal, IProxyTupleStore store)
+internal sealed class ProxyLeaseMachine(ProxyOwner owner, IProxyLeaseJournal journal, IProxyTupleStore store, Func<ProxyOwner,bool>? ownerExited = null)
 {
     private readonly object gate = new();
     private ProxyLease? live;
     private bool blocked;
+    internal ProxyIssue LastIssue { get; private set; }
 
     internal ProxyChangeResult Set(int port)
     {
         if (port is < 1 or > 65535) return ProxyChangeResult.Refused;
         lock (gate)
         {
-            if (blocked) return ProxyChangeResult.ReviewRequired;
             try
             {
                 using var held = journal.Lock();
                 var saved = journal.Read();
+                // Do not inherit a previous session or guess its rollback. If the *entire*
+                // old baseline is already present, the old journal is redundant. A normal
+                // explicit connect can then acquire a fresh lease from a fresh observation.
+                if (live == null && saved != null && saved.Owner != owner && ownerExited?.Invoke(saved.Owner) == true && store.Read().Tuple == saved.Before)
+                {
+                    journal.Remove();
+                    saved = null;
+                    blocked = false;
+                }
+                if (blocked) return ProxyChangeResult.ReviewRequired;
                 if (saved != live || (saved != null && (saved.Owner != owner || saved.Phase != LeasePhase.Committed)))
-                    return Block();
+                    return Block(saved != null && saved.Owner != owner ? ProxyIssue.PreviousSession : ProxyIssue.StoreOrJournal);
                 var observation = store.Read();
                 var current = observation.Tuple;
                 if (saved != null && !Matches(saved, observation)) return Diverged(saved);
@@ -112,7 +134,7 @@ internal sealed class ProxyLeaseMachine(ProxyOwner owner, IProxyLeaseJournal jou
                 if (actual.Tuple != next) return Diverged(intent);
                 var commit = intent with { Phase=LeasePhase.Committed, RootRevision=actual.RootRevision, ConnectionRevision=actual.ConnectionRevision };
                 journal.Save(commit);
-                live = commit;
+                live = commit; LastIssue = ProxyIssue.None;
                 return ProxyChangeResult.Applied;
             }
             catch (Exception) { return Block(); }
@@ -144,6 +166,59 @@ internal sealed class ProxyLeaseMachine(ProxyOwner owner, IProxyLeaseJournal jou
         }
     }
 
+    private bool CanRetire(ProxyLease lease) => lease.Owner == owner || ownerExited?.Invoke(lease.Owner) == true;
+    private static bool ManualDisabled(ProxyTuple t) => t.Enable == ProxyValue.Missing || t.Enable == ProxyValue.Dword(0);
+
+    // Explicit, confirmed maintenance while disconnected. Never write Windows settings
+    // using an abandoned lease. A user-reviewed baseline retires app metadata only.
+    internal ProxyChangeResult RepairReviewed()
+    {
+        lock (gate)
+        {
+            if (live != null && !blocked) return Clear();
+            try
+            {
+                using var held = journal.Lock();
+                var saved = journal.Read();
+                if (saved == null)
+                {
+                    if (blocked && !ManualDisabled(store.Read().Tuple)) return ProxyChangeResult.ReviewRequired;
+                    blocked = false;
+                    return ProxyChangeResult.NoLease;
+                }
+                if (!CanRetire(saved)) return ProxyChangeResult.ReviewRequired;
+                var current = store.Read().Tuple;
+                if (current != saved.Before && !ManualDisabled(current)) return ProxyChangeResult.ReviewRequired;
+                journal.Remove(); live = null; blocked = false; LastIssue = ProxyIssue.None;
+                return ProxyChangeResult.RecordRetired;
+            }
+            catch (Exception) { return ProxyChangeResult.ReviewRequired; }
+        }
+    }
+
+    // TUN does not need to own the Windows proxy. Clean only a demonstrably live lease.
+    // After conflict/restart, make the same *read-only* decision in this and the next
+    // process. An active/unknown old proxy must be shown to the user, not overwritten.
+    internal ProxyChangeResult PrepareForTun()
+    {
+        lock (gate)
+        {
+            if (live != null && !blocked) return Clear();
+            try
+            {
+                using var held = journal.Lock();
+                var saved = journal.Read();
+                if (saved == null && !blocked) return ProxyChangeResult.NoLease;
+                var current = store.Read().Tuple;
+                if (ManualDisabled(current) || (saved != null && current == saved.Before))
+                    return ProxyChangeResult.NoLease;
+            }
+            catch (Exception) { LastIssue = ProxyIssue.StoreOrJournal; return ProxyChangeResult.ReviewRequired; }
+            if (LastIssue == ProxyIssue.None) LastIssue = ProxyIssue.PreviousSession;
+            return ProxyChangeResult.ReviewRequired;
+        }
+    }
+
     // WinINet can itself rewrite per-connection metadata while processing a notification.
     // Do not learn a new tuple or adopt a new revision here: uncertain means no auto-restore.
     internal ProxyChangeResult ConfirmApplied()
@@ -155,7 +230,7 @@ internal sealed class ProxyLeaseMachine(ProxyOwner owner, IProxyLeaseJournal jou
             {
                 using var held=journal.Lock();
                 if(journal.Read()!=live) return Block();
-                return Matches(live,store.Read()) ? ProxyChangeResult.Applied : Diverged(live);
+                return Matches(live,store.Read()) ? ProxyChangeResult.Applied : Diverged(live, ProxyIssue.AfterNotification);
             }
             catch(Exception) {return Block();}
         }
@@ -166,15 +241,17 @@ internal sealed class ProxyLeaseMachine(ProxyOwner owner, IProxyLeaseJournal jou
         lease.Expected == observation.Tuple && lease.RootRevision == observation.RootRevision &&
         lease.ConnectionRevision == observation.ConnectionRevision;
 
-    private ProxyChangeResult Diverged(ProxyLease lease)
+    private ProxyChangeResult Diverged(ProxyLease lease, ProxyIssue issue=ProxyIssue.StateChanged)
     {
+        LastIssue = issue;
         blocked = true;
         live = null;
         journal.Save(lease with { Phase=LeasePhase.Diverged }); // prevent later same-address ABA after observed conflict
         return ProxyChangeResult.ReviewRequired;
     }
-    private ProxyChangeResult Block()
+    private ProxyChangeResult Block(ProxyIssue issue=ProxyIssue.StoreOrJournal)
     {
+        LastIssue = issue;
         blocked = true;
         live = null;
         return ProxyChangeResult.ReviewRequired;

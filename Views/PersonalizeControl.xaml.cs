@@ -46,11 +46,18 @@ namespace XrayUI.Views
             Unloaded += InterfaceView_Unloaded;
 
             AutomationProperties.SetName(AppLanguageExpander, L.Personalize_LanguageRegionExpanderAutomationName);
+        }
+
+        private void DataSettings_Loaded(object sender, RoutedEventArgs e)
+        {
             AutomationProperties.SetName(ExportPresetButton, L.Personalize_ExportTooltip);
             AutomationProperties.SetName(ImportDropDownButton, L.Personalize_ImportTooltip);
             AutomationProperties.SetName(ClearDataButton, L.Personalize_ClearDataTooltip);
             ToolTipService.SetToolTip(ClearDataButton, L.Personalize_ClearDataTooltip);
+        }
 
+        private void HotkeySettings_Loaded(object sender, RoutedEventArgs e)
+        {
             AutomationProperties.SetName(ToggleHotkeyButton, L.Personalize_HotkeyToggleAutomationName);
             AutomationProperties.SetName(RestoreHotkeyButton, L.Personalize_HotkeyRestoreAutomationName);
             AutomationProperties.SetName(RoutingHotkeyButton, L.Personalize_HotkeyRoutingAutomationName);

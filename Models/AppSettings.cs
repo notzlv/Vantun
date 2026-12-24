@@ -97,6 +97,8 @@ namespace XrayUI.Models
         // ── Personalization ───────────────────────────────────────────────────
         /// <summary>"Light" | "Dark" | "Default" (follows system)</summary>
         public string? ThemeSetting { get; set; } = "Dark";
+        /// <summary>Window surface palette, independent of system/light/dark. Missing keys retain the classic appearance.</summary>
+        public string? WindowPaletteSetting { get; set; } = "Default";
         /// <summary>"Mica" | "Acrylic"</summary>
         public string? BackdropSetting { get; set; }
         public string? ColorSs        { get; set; }

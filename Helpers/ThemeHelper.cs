@@ -12,6 +12,7 @@ namespace XrayUI.Helpers
         private static ElementTheme _currentTheme = ElementTheme.Default;
         public static ElementTheme CurrentTheme => _currentTheme;
 
+        private static ElementTheme _appliedTheme = ElementTheme.Default;
         private static event Action<ElementTheme>? ThemeChanged;
 
         private static string _currentBackdrop = "Mica";
@@ -28,11 +29,15 @@ namespace XrayUI.Helpers
 
         public static void ApplyTheme(ElementTheme theme)
         {
+            var effective = WindowPalette.EffectiveTheme(theme);
+            if (theme == _currentTheme && effective == _appliedTheme &&
+                (RootElement is null || RootElement.RequestedTheme == effective)) return;
             _currentTheme = theme;
-            if (RootElement != null)
-                RootElement.RequestedTheme = theme;
+            _appliedTheme = effective;
+            if (RootElement != null && RootElement.RequestedTheme != effective)
+                RootElement.RequestedTheme = effective;
 
-            ThemeChanged?.Invoke(theme);
+            ThemeChanged?.Invoke(effective);
         }
 
         public static void ApplyTitleBarTheme(Window window, ElementTheme theme)
@@ -54,8 +59,9 @@ namespace XrayUI.Helpers
         /// </summary>
         public static void FollowAppTheme(Window window, FrameworkElement root)
         {
-            root.RequestedTheme = _currentTheme;
-            ApplyTitleBarTheme(window, _currentTheme);
+            WindowPalette.Attach(window, root);
+            root.RequestedTheme = _appliedTheme;
+            ApplyTitleBarTheme(window, _appliedTheme);
 
             void OnChanged(ElementTheme theme)
             {

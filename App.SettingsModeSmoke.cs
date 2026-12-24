@@ -42,6 +42,7 @@ public partial class App
                 await ready.Task.WaitAsync(TimeSpan.FromSeconds(5));
             }
             await Settle();
+            await VerifyWindowPalettePickerAsync(view, vm, Settle, log);
             var sections=(StackPanel)view.FindName("Sections");
             var picker=(ComboBox)view.FindName("AdvancedModePicker");
             var search=(TextBox)view.FindName("Search");

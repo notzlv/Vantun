@@ -1676,7 +1676,15 @@ Path: {0}</value>
   <data name="Check_Tls" xml:space="preserve"><value>TLS error</value></data>
   <data name="Check_Core" xml:space="preserve"><value>Xray could not start the test</value></data>
   <data name="Check_Skipped" xml:space="preserve"><value>Skipped</value></data>
-  <data name="Search_Theme" xml:space="preserve"><value>Theme Light Dark System Theme</value></data>
+  <data name="Palette_Help.Text" xml:space="preserve"><value>Material You uses the Windows accent. AMOLED has a black background and dark controls.</value></data>
+  <data name="Palette_Amoled.Content" xml:space="preserve"><value>AMOLED</value></data>
+  <data name="Palette_Material.Content" xml:space="preserve"><value>Material You</value></data>
+  <data name="Palette_Picker.Header" xml:space="preserve"><value>Window palette</value></data>
+  <data name="Palette_Default.Content" xml:space="preserve"><value>Classic</value></data>
+  <data name="Palette_Graphite.Content" xml:space="preserve"><value>Graphite</value></data>
+  <data name="Palette_Fjord.Content" xml:space="preserve"><value>Fjord</value></data>
+  <data name="Palette_Terracotta.Content" xml:space="preserve"><value>Terracotta</value></data>
+  <data name="Search_Theme" xml:space="preserve"><value>Material You AMOLED Theme Light Dark System Theme Window palette Classic Graphite Fjord Terracotta</value></data>
   <data name="Search_Backdrop" xml:space="preserve"><value>Background Effect Acrylic Backdrop</value></data>
   <data name="Search_Language" xml:space="preserve"><value>Language &amp; Region Application language Choose interface language Restart XrayUI to apply changes Restart Region China Russia Iran Region routed setting Language</value></data>
   <data name="Search_Colors" xml:space="preserve"><value>Protocol Colors Reset Other Protocols Unmatched protocols will use this color Customize the color indicator for each protocol Colors</value></data>
@@ -1825,7 +1833,7 @@ Path: {0}</value>
   <data name="Usage_Unavailable" xml:space="preserve"><value>Local statistics are unavailable.</value></data>
   <data name="SettingsMode_SectionUsage" xml:space="preserve"><value>Session statistics</value></data>
   <data name="Search_Usage" xml:space="preserve"><value>session statistics uptime connection duration automatic recovery time day week UTC local usage</value></data>
-  <data name="Proxy_OwnershipUnconfirmed" xml:space="preserve"><value>The system proxy change could not be confirmed. Settings that may have changed elsewhere are not restored. Check Windows Settings → Network and internet → Proxy.</value></data>
+  <data name="Proxy_OwnershipUnconfirmed" xml:space="preserve"><value>The system proxy change could not be confirmed. Check the proxy in Windows network settings. Use proxy repair in the advanced settings in Vantun. You do not need to restart Windows to retry.</value></data>
   <data name="Maintenance_Title.Text" xml:space="preserve"><value>Diagnostics and recovery</value></data>
   <data name="Maintenance_Copy.Content" xml:space="preserve"><value>Copy diagnostics</value></data>
   <data name="Maintenance_CopyHelp.Text" xml:space="preserve"><value>The report includes versions, modes, a probe result and counts. Addresses, node names, links, keys and raw logs are excluded.</value></data>
@@ -1833,7 +1841,7 @@ Path: {0}</value>
   <data name="Maintenance_RepairHelp.Text" xml:space="preserve"><value>When disconnected, Vantun can restore only the previous system proxy settings it can prove this process owns. DNS and routes are not changed.</value></data>
   <data name="Maintenance_KillSwitchState.Text" xml:space="preserve"><value>Kill Switch is unavailable in this version. TUN DNS leak protection does not block all traffic.</value></data>
   <data name="Maintenance_ConfirmTitle" xml:space="preserve"><value>Restore system proxy settings?</value></data>
-  <data name="Maintenance_ConfirmBody" xml:space="preserve"><value>Vantun will restore the previous system proxy settings only if this process can still prove ownership. Other settings, DNS and routes will not be changed.</value></data>
+  <data name="Maintenance_ConfirmBody" xml:space="preserve"><value>Confirmed settings from this session can be restored. For an ended session, Vantun only removes its own obsolete record when the previous settings are already restored or the manual proxy is off. Other settings, DNS and routes are preserved.</value></data>
   <data name="Maintenance_DoRestore" xml:space="preserve"><value>Restore proxy</value></data>
   <data name="Maintenance_Cancelled" xml:space="preserve"><value>Cancelled. No settings were changed.</value></data>
   <data name="Maintenance_Copied" xml:space="preserve"><value>Diagnostics copied.</value></data>
@@ -1842,7 +1850,10 @@ Path: {0}</value>
   <data name="Maintenance_Restored" xml:space="preserve"><value>Previous system proxy settings restored. DNS and routes were not changed.</value></data>
   <data name="Maintenance_NoLease" xml:space="preserve"><value>This process has no confirmed proxy ownership record. Nothing was changed.</value></data>
   <data name="Maintenance_Notification" xml:space="preserve"><value>Previous proxy settings were written, but Windows did not confirm the notification. Review the system proxy in Windows Settings.</value></data>
-  <data name="Maintenance_Review" xml:space="preserve"><value>A safe restore could not be confirmed. Review the system proxy in Windows Settings; no DNS or route reset was performed.</value></data>
+  <data name="Maintenance_Review" xml:space="preserve"><value>Vantun cannot confirm the previous settings. Check the proxy in Windows network settings. If an unwanted Vantun manual proxy remains, turn off only that proxy and retry the repair. Leave corporate proxies and setup scripts alone.</value></data>
   <data name="Search_Maintenance" xml:space="preserve"><value>diagnostics copy report restore repair network system proxy kill switch DNS routes clipboard privacy</value></data>
   <data name="SettingsMode_SectionMaintenance" xml:space="preserve"><value>Diagnostics and recovery</value></data>
+  <data name="Tun_KeepProxy" xml:space="preserve"><value>Continue with TUN</value></data>
+  <data name="Tun_KeepProxyMessage" xml:space="preserve"><value>Vantun cannot safely restore the system proxy. Start TUN without changing your current Windows proxy settings? Apps using the old proxy may not connect.</value></data>
+  <data name="Maintenance_RecordRetired" xml:space="preserve"><value>The obsolete Vantun record was removed. Windows settings were preserved; you can connect again.</value></data>
 </root>

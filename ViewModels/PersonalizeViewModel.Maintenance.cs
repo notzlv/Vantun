@@ -66,6 +66,7 @@ public partial class PersonalizeViewModel
             string key=outcome switch
             {
                 ProxyChangeResult.Restored => "Maintenance_Restored",
+                ProxyChangeResult.RecordRetired => "Maintenance_RecordRetired",
                 ProxyChangeResult.NoLease => "Maintenance_NoLease",
                 ProxyChangeResult.NotificationFailed => "Maintenance_Notification",
                 null => "Maintenance_Busy",

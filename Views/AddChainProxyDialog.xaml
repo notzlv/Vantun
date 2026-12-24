@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <UserControl
     x:Class="XrayUI.Views.AddChainProxyDialog"
@@ -41,12 +41,10 @@
                                        Text="{x:Bind Name, Mode=OneWay}"
                                        TextTrimming="CharacterEllipsis"
                                        VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1"
-                                       Text="{x:Bind DisplayProtocol, Mode=OneWay}"
-                                       FontSize="12"
-                                       FontWeight="SemiBold"
-                                       Foreground="{x:Bind Protocol, Mode=OneWay, Converter={StaticResource ProtocolToBrushConverter}}"
-                                       VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Ellipse Width="6" Height="6" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" Fill="{x:Bind Protocol, Mode=OneWay, Converter={StaticResource ProtocolToBrushConverter}}" />
+                                <TextBlock Text="{x:Bind DisplayProtocol, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                            </StackPanel>
                         </Grid>
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
@@ -73,12 +71,10 @@
                                        Text="{x:Bind Name, Mode=OneWay}"
                                        TextTrimming="CharacterEllipsis"
                                        VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1"
-                                       Text="{x:Bind DisplayProtocol, Mode=OneWay}"
-                                       FontSize="12"
-                                       FontWeight="SemiBold"
-                                       Foreground="{x:Bind Protocol, Mode=OneWay, Converter={StaticResource ProtocolToBrushConverter}}"
-                                       VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Ellipse Width="6" Height="6" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" Fill="{x:Bind Protocol, Mode=OneWay, Converter={StaticResource ProtocolToBrushConverter}}" />
+                                <TextBlock Text="{x:Bind DisplayProtocol, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                            </StackPanel>
                         </Grid>
                     </DataTemplate>
                 </ComboBox.ItemTemplate>

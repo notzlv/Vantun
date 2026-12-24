@@ -88,6 +88,7 @@ public partial class App
                    siteGrid.Children.Count==9 && siteBounds.Bottom<=canvas.ActualHeight+1 && siteBounds.Top>=0,
                    "README fixture must show the selected demo node and all nine site chips.");
             await Capture("dashboard-readme.png");
+            await VerifyWindowPaletteFramesAsync(_window, canvas, siteGrid, list, Capture);
             _window.AppWindow.Resize(originalSize);
             canvas.Width=shell.Width=930;canvas.Height=shell.Height=580;
             canvas.RequestedTheme=ElementTheme.Light; canvas.Background=new SolidColorBrush(Windows.UI.Color.FromArgb(255,247,247,247));

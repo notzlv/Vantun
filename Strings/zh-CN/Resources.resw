@@ -1679,7 +1679,15 @@
   <data name="Check_Tls" xml:space="preserve"><value>TLS 错误</value></data>
   <data name="Check_Core" xml:space="preserve"><value>Xray 无法启动测试</value></data>
   <data name="Check_Skipped" xml:space="preserve"><value>跳过</value></data>
-  <data name="Search_Theme" xml:space="preserve"><value>主题 浅色 深色 跟随系统 Theme</value></data>
+  <data name="Palette_Help.Text" xml:space="preserve"><value>Material You 使用 Windows 主题色。AMOLED 使用纯黑背景和深色控件。</value></data>
+  <data name="Palette_Amoled.Content" xml:space="preserve"><value>AMOLED</value></data>
+  <data name="Palette_Material.Content" xml:space="preserve"><value>Material You</value></data>
+  <data name="Palette_Picker.Header" xml:space="preserve"><value>窗口配色</value></data>
+  <data name="Palette_Default.Content" xml:space="preserve"><value>经典</value></data>
+  <data name="Palette_Graphite.Content" xml:space="preserve"><value>石墨</value></data>
+  <data name="Palette_Fjord.Content" xml:space="preserve"><value>峡湾</value></data>
+  <data name="Palette_Terracotta.Content" xml:space="preserve"><value>陶土</value></data>
+  <data name="Search_Theme" xml:space="preserve"><value>Material You AMOLED 主题 浅色 深色 跟随系统 Theme 窗口配色 经典 石墨 峡湾 陶土</value></data>
   <data name="Search_Backdrop" xml:space="preserve"><value>背景效果 亚克力 Backdrop</value></data>
   <data name="Search_Language" xml:space="preserve"><value>语言和区域 应用语言 选择应用界面的显示语言 重启应用以应用更改 重启 区域设置 中国 俄罗斯 伊朗 选择智能路由的国家或地区 Language</value></data>
   <data name="Search_Colors" xml:space="preserve"><value>协议颜色 重置 其他协议 未匹配的协议将使用此颜色 自定义不同协议的颜色标识 Colors</value></data>
@@ -1828,7 +1836,7 @@
   <data name="Usage_Unavailable" xml:space="preserve"><value>本地统计不可用。</value></data>
   <data name="SettingsMode_SectionUsage" xml:space="preserve"><value>会话统计</value></data>
   <data name="Search_Usage" xml:space="preserve"><value>会话 统计 时长 自动恢复 今日 七天 UTC session statistics local usage</value></data>
-  <data name="Proxy_OwnershipUnconfirmed" xml:space="preserve"><value>无法确认系统代理更改。不会恢复可能已被其他程序修改的设置。请检查 Windows 设置 → 网络和 Internet → 代理。</value></data>
+  <data name="Proxy_OwnershipUnconfirmed" xml:space="preserve"><value>无法确认系统代理的更改。请检查 Windows 网络设置中的代理，然后使用 Vantun 高级设置中的代理修复功能。无需重启 Windows 即可重试。</value></data>
   <data name="Maintenance_Title.Text" xml:space="preserve"><value>诊断和恢复</value></data>
   <data name="Maintenance_Copy.Content" xml:space="preserve"><value>复制诊断信息</value></data>
   <data name="Maintenance_CopyHelp.Text" xml:space="preserve"><value>报告仅含版本、模式、探测结果和数量。不包含地址、节点名称、链接、密钥或原始日志。</value></data>
@@ -1836,7 +1844,7 @@
   <data name="Maintenance_RepairHelp.Text" xml:space="preserve"><value>断开连接后，只有在能证明当前进程仍拥有系统代理设置时，Vantun 才会恢复其原值。不更改 DNS 或路由。</value></data>
   <data name="Maintenance_KillSwitchState.Text" xml:space="preserve"><value>此版本不提供 Kill Switch。TUN 的 DNS 防泄漏不会阻断所有流量。</value></data>
   <data name="Maintenance_ConfirmTitle" xml:space="preserve"><value>恢复系统代理设置？</value></data>
-  <data name="Maintenance_ConfirmBody" xml:space="preserve"><value>仅当当前进程能够确认所有权时，Vantun 才会恢复系统代理原值。不会更改其他设置、DNS 或路由。</value></data>
+  <data name="Maintenance_ConfirmBody" xml:space="preserve"><value>仅恢复已确认属于本次会话的设置。旧会话已结束且原设置已恢复或手动代理已关闭时，Vantun 只移除自己的旧记录，不修改其他设置、DNS 或路由。</value></data>
   <data name="Maintenance_DoRestore" xml:space="preserve"><value>恢复代理</value></data>
   <data name="Maintenance_Cancelled" xml:space="preserve"><value>已取消。未更改设置。</value></data>
   <data name="Maintenance_Copied" xml:space="preserve"><value>已复制诊断信息。</value></data>
@@ -1845,7 +1853,10 @@
   <data name="Maintenance_Restored" xml:space="preserve"><value>已恢复原系统代理设置。未更改 DNS 或路由。</value></data>
   <data name="Maintenance_NoLease" xml:space="preserve"><value>当前进程没有可确认的代理所有权记录。未作更改。</value></data>
   <data name="Maintenance_Notification" xml:space="preserve"><value>已写入原代理设置，但 Windows 未确认通知。请在 Windows 设置中检查系统代理。</value></data>
-  <data name="Maintenance_Review" xml:space="preserve"><value>无法确认安全恢复。请在 Windows 设置中检查系统代理；未重置 DNS 或路由。</value></data>
+  <data name="Maintenance_Review" xml:space="preserve"><value>无法确认原设置。请检查 Windows 设置 → 网络和 Internet → 代理。如果仍有不需要的 Vantun 手动代理，只关闭该代理，然后重试修复。不要关闭企业代理或配置脚本。</value></data>
   <data name="Search_Maintenance" xml:space="preserve"><value>诊断 复制 报告 恢复网络 修复 系统代理 kill switch DNS 路由 clipboard</value></data>
   <data name="SettingsMode_SectionMaintenance" xml:space="preserve"><value>诊断和恢复</value></data>
+  <data name="Tun_KeepProxy" xml:space="preserve"><value>继续使用 TUN</value></data>
+  <data name="Tun_KeepProxyMessage" xml:space="preserve"><value>Vantun 无法安全地恢复系统代理。是否保留当前 Windows 代理设置并启动 TUN？使用旧代理的应用可能无法连接。</value></data>
+  <data name="Maintenance_RecordRetired" xml:space="preserve"><value>已删除 Vantun 的旧记录，保留了 Windows 设置。现在可以重新连接。</value></data>
 </root>

@@ -491,8 +491,12 @@ namespace XrayUI.ViewModels
             _preferencesReady = false;
             var prefs = settingsTask.Result.Preferences;
             LoadQualitySettings(prefs, qualityTask.Result);
-            var inventory = MapNodes(listTask.Result);
-            _quality.Prune(inventory.Values.Select(s=>KeyFor(s,inventory)), DateTimeOffset.UtcNow);
+            IEnumerable<string> InventoryKeys()
+            {
+                var inventory = MapNodes(listTask.Result);
+                foreach(var node in inventory.Values) yield return KeyFor(node,inventory);
+            }
+            _quality.Prune(InventoryKeys(), DateTimeOffset.UtcNow);
             _restoreGroup = prefs.Group;
             _latency = latencyTask.Result;
             LatencyTestMode = prefs.Probe;

@@ -39,7 +39,7 @@ namespace XrayUI
             // Must run before InitializeComponent — the XAML resource loader caches the
             // current locale at first touch, and that happens during component init.
 #if ZLV_SMOKE_TEST
-            if (IsPerformanceSmoke) LanguageHelper.ApplyOverride("ru-RU");
+            if (IsPerformanceSmoke || IsSettingsNavSmoke) LanguageHelper.ApplyOverride("ru-RU");
             else
 #endif
             ApplyPersistedLanguageOverride();
@@ -88,6 +88,7 @@ namespace XrayUI
         {
             var cmdArgs = Environment.GetCommandLineArgs();
 #if ZLV_SMOKE_TEST
+            if (IsSettingsNavSmoke) { await RunSettingsNavigationSmokeAsync(); return; }
             if (IsPerformanceSmoke) { await RunPerformanceSmokeAsync(); return; }
             if (IsSiteCardSmoke) { await RunSiteCardSmokeAsync(); return; }
 #endif
@@ -205,7 +206,7 @@ namespace XrayUI
         private void CleanupOnExit(string? reason, bool fastShutdown = false)
         {
 #if ZLV_SMOKE_TEST
-            if (IsPerformanceSmoke || IsSiteCardSmoke) return; // UI-only smoke never owns proxy or TUN.
+            if (IsPerformanceSmoke || IsSiteCardSmoke || IsSettingsNavSmoke) return; // UI-only smoke never owns proxy or TUN.
 #endif
             if (_cleanupStarted)
             {

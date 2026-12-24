@@ -15,13 +15,14 @@ Vantun is an Xray-based proxy client for Windows with a native WinUI 3 interface
 - **Smart server selection.** Five quality profiles, manual exclusions and standby candidates. A bounded download sample runs only on request, without switching the active VPN. Auto-selection on connect is opt-in.
 - **Manage subscriptions.** Refresh the selected subscription from the server list, search for servers or sort them by latency. Vantun remembers the selected group and sort order.
 
-![Vantun 1.0.10 Alpha main screen with sample servers and site check results](docs/screenshots/vantun-alpha-1.0.10.png)
+![Vantun 1.0.11 Alpha main screen with sample servers and site check results](docs/screenshots/vantun-alpha-1.0.11.png)
 
-*The screenshot shows the 1.0.10 Alpha interface. The servers and test results are examples.*
+*The screenshot shows the 1.0.11 Alpha interface. The servers and test results are examples.*
 
-[Manual TUN test results and known limitations](CHANGELOG.md)
 
 ## Features
+
+- **Appearance:** AMOLED (black background), Material You inspired by the Windows accent, Graphite, Fjord and Terracotta. The classic, light, dark and system options remain.
 
 - Supports VLESS, VMess, Shadowsocks, Trojan, Hysteria2, SOCKS, HTTP and WireGuard.
 - Supports system proxy mode, TUN and hardware IDs (HWID). TUN is the preferred mode for new profiles and may require administrator privileges.

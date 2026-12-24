@@ -33,7 +33,7 @@ public partial class App
         consent=true;
         foreach(var (outcome,key) in new[]{(ProxyChangeResult.NoLease,"Maintenance_NoLease"),(ProxyChangeResult.ReviewRequired,"Maintenance_Review"),
                     (ProxyChangeResult.Refused,"Maintenance_Review"),(ProxyChangeResult.NotificationFailed,"Maintenance_Notification"),
-                    (ProxyChangeResult.Restored,"Maintenance_Restored")})
+                    (ProxyChangeResult.RecordRetired,"Maintenance_RecordRetired"), (ProxyChangeResult.Restored,"Maintenance_Restored")})
         {
             result=outcome;
             await repair.ExecuteAsync(null);

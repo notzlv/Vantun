@@ -8,7 +8,7 @@ public static class SystemProxyService
 {
     private static readonly object Gate = new();
     private static readonly Lazy<ProxyLeaseMachine> Lease = new(() => new(ProxyOwner.Current(),
-        new ProxyFileJournal(AppPaths.LocalAppDataDir), new WindowsProxyTupleStore()));
+        new ProxyFileJournal(AppPaths.LocalAppDataDir), new WindowsProxyTupleStore(), ProxyOwner.DefinitelyExited));
 
     public static bool SetSucceeded(ProxyChangeResult r) => r is ProxyChangeResult.Applied or ProxyChangeResult.AlreadyConfigured;
     public static bool ClearSucceeded(ProxyChangeResult r) => r is ProxyChangeResult.Restored or ProxyChangeResult.NoLease;
@@ -43,10 +43,28 @@ public static class SystemProxyService
         }
     }
 
+    internal static ProxyIssue LastIssue { get { lock (Gate) return Lease.IsValueCreated ? Lease.Value.LastIssue : ProxyIssue.None; } }
+    public static ProxyChangeResult PrepareForTun() => Recover(false);
+    public static ProxyChangeResult RepairReviewed() => Recover(true);
+    private static ProxyChangeResult Recover(bool reviewed)
+    {
+        lock (Gate)
+        {
+            try
+            {
+                var result = reviewed ? Lease.Value.RepairReviewed() : Lease.Value.PrepareForTun();
+                return result == ProxyChangeResult.Restored && !NotifyWindows()
+                    ? ProxyChangeResult.NotificationFailed : result;
+            }
+            catch (Exception) { return ProxyChangeResult.ReviewRequired; }
+        }
+    }
+
     [DllImport("wininet.dll",SetLastError=true)]
     [return:MarshalAs(UnmanagedType.Bool)]
     private static extern bool InternetSetOption(IntPtr handle,int option,IntPtr data,int length);
 
-    private static bool NotifyWindows() =>
-        InternetSetOption(IntPtr.Zero,39,IntPtr.Zero,0) & InternetSetOption(IntPtr.Zero,37,IntPtr.Zero,0);
+    // INTERNET_OPTION_PROXY_SETTINGS_CHANGED: NULL buffer broadcasts a refresh to
+    // all WinINet instances. Do not mix this with per-handle refresh (option 37).
+    private static bool NotifyWindows() => InternetSetOption(IntPtr.Zero,95,IntPtr.Zero,0);
 }

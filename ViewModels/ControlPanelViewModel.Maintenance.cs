@@ -53,7 +53,7 @@ public partial class ControlPanelViewModel
             // No registry access in any smoke build even if the UI is accidentally wired to production.
             return await Task.FromResult(_maintenanceRestoreSmoke?.Invoke());
 #else
-            return await Task.Run(()=>_exiting ? (ProxyChangeResult?)null : SystemProxyService.ClearProxy());
+            return await Task.Run(()=>_exiting ? (ProxyChangeResult?)null : SystemProxyService.RepairReviewed());
 #endif
         }
         finally { _reapplyLock.Release(); }

@@ -28,6 +28,15 @@ namespace XrayUI.Helpers
             Append($"START v{AppVersion.Current} admin={IsAdministrator()} args=[{string.Join(' ', args)}]");
         }
 
+        // Allowlist labels, never addresses, Windows proxy values, URLs or server names.
+        internal static void ProxyIssue(string stage, string result, XrayUI.Services.ProxyIssue reason)
+        {
+            if (stage is not ("TUN-preflight" or "system-connect")) return;
+            if (result is not ("ReviewRequired" or "Refused" or "NotificationFailed")) return;
+            if (!Enum.IsDefined(reason)) return;
+            Append($"PROXY stage={stage} result={result} reason={reason}");
+        }
+
         public static void Exit(string reason) => Append($"EXIT {reason}");
 
         /// <param name="message">WinUI's own message, which can carry the original error text

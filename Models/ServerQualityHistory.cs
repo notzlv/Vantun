@@ -87,14 +87,23 @@ public sealed class ServerQualityHistory
     // Pass the complete inventory, not visible/filtered rows. Missing IDs get a three-day grace period.
     public void Prune(IEnumerable<string> allKnownIds, DateTimeOffset now)
     {
-        var known = new HashSet<string>(allKnownIds,StringComparer.Ordinal);
+        // Fresh history neither needs inventory enumeration nor expensive node fingerprints.
+        var candidates = new HashSet<string>(StringComparer.Ordinal);
         lock (_gate) foreach(var key in _nodes.Keys.ToArray())
         {
             var r = _nodes[key]; r.RemoveAll(x=>!Live(x,now,14*24));
-            if (r.Count == 0 || (!known.Contains(key) && !Live(r[^1],now,72))) _nodes.Remove(key);
+            if (r.Count == 0) _nodes.Remove(key);
+            else if (!Live(r[^1],now,72)) candidates.Add(key);
         }
+        if (candidates.Count == 0) return;
+        foreach (var key in allKnownIds)
+        {
+            candidates.Remove(key);
+            if (candidates.Count == 0) return;
+        }
+        lock (_gate) foreach (var key in candidates)
+            if (_nodes.TryGetValue(key,out var rows) && (rows.Count==0 || !Live(rows[^1],now,72))) _nodes.Remove(key);
     }
-
     public IReadOnlyList<ServerQualityScore> Rank(IEnumerable<string> ids, QualityProfile profile, DateTimeOffset now)
     {
         if (!Enum.IsDefined(profile)) profile=QualityProfile.Balanced;

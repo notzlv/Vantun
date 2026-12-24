@@ -441,6 +441,7 @@ namespace XrayUI.ViewModels
 
         private void OpenPersonalize()
         {
+            if (_showPersonalize) return;
             Personalize.LoadFromStore();
             _showPersonalize = true;
             RefreshUsageText();

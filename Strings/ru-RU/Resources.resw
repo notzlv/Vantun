@@ -1655,7 +1655,15 @@
   <data name="Check_Tls" xml:space="preserve"><value>Ошибка TLS</value></data>
   <data name="Check_Core" xml:space="preserve"><value>Xray не запустил проверку</value></data>
   <data name="Check_Skipped" xml:space="preserve"><value>Пропущено</value></data>
-  <data name="Search_Theme" xml:space="preserve"><value>Тема Светлая Тёмная Системная Theme</value></data>
+  <data name="Palette_Help.Text" xml:space="preserve"><value>Material You берёт оттенок из Windows. У AMOLED чёрный фон и тёмные элементы.</value></data>
+  <data name="Palette_Amoled.Content" xml:space="preserve"><value>AMOLED</value></data>
+  <data name="Palette_Material.Content" xml:space="preserve"><value>Material You</value></data>
+  <data name="Palette_Picker.Header" xml:space="preserve"><value>Палитра окон</value></data>
+  <data name="Palette_Default.Content" xml:space="preserve"><value>Классическая</value></data>
+  <data name="Palette_Graphite.Content" xml:space="preserve"><value>Графит</value></data>
+  <data name="Palette_Fjord.Content" xml:space="preserve"><value>Фьорд</value></data>
+  <data name="Palette_Terracotta.Content" xml:space="preserve"><value>Терракота</value></data>
+  <data name="Search_Theme" xml:space="preserve"><value>Material You AMOLED Тема Светлая Тёмная Системная Theme Палитра окон Классическая Графит Фьорд Терракота</value></data>
   <data name="Search_Backdrop" xml:space="preserve"><value>Эффект фона Акрил Backdrop</value></data>
   <data name="Search_Language" xml:space="preserve"><value>Язык и регион Язык приложения Выберите язык интерфейса Перезапустите Vantun для применения изменений Перезапустить Регион Китай Россия Иран Регион маршрутизации Language</value></data>
   <data name="Search_Colors" xml:space="preserve"><value>Цвета протоколов Сбросить Другие протоколы Этот цвет используется для остальных протоколов Настройте цвет каждого протокола Colors</value></data>
@@ -1804,7 +1812,7 @@
   <data name="Usage_Unavailable" xml:space="preserve"><value>Локальная статистика недоступна.</value></data>
   <data name="SettingsMode_SectionUsage" xml:space="preserve"><value>Статистика сеансов</value></data>
   <data name="Search_Usage" xml:space="preserve"><value>статистика время соединения сеанс длительность восстановление сутки неделя UTC local usage</value></data>
-  <data name="Proxy_OwnershipUnconfirmed" xml:space="preserve"><value>Изменение системного прокси не подтверждено. Не восстанавливаем параметры, которые могли измениться извне. Проверьте «Параметры Windows → Сеть и Интернет → Прокси-сервер».</value></data>
+  <data name="Proxy_OwnershipUnconfirmed" xml:space="preserve"><value>Vantun не смог подтвердить изменение системного прокси. Проверьте его в параметрах сети Windows. В расширенных настройках Vantun есть восстановление прокси. Для повторной попытки не нужно перезагружать ПК.</value></data>
   <data name="Maintenance_Title.Text" xml:space="preserve"><value>Диагностика и восстановление</value></data>
   <data name="Maintenance_Copy.Content" xml:space="preserve"><value>Скопировать диагностику</value></data>
   <data name="Maintenance_CopyHelp.Text" xml:space="preserve"><value>Отчёт содержит версии, режимы, результат проверки и счётчики. Адреса, имена узлов, ссылки, ключи и текст журналов не включаются.</value></data>
@@ -1812,7 +1820,7 @@
   <data name="Maintenance_RepairHelp.Text" xml:space="preserve"><value>Когда VPN отключён, Vantun может вернуть только прежние параметры системного прокси, если подтверждено владение ими. DNS и маршруты не меняются.</value></data>
   <data name="Maintenance_KillSwitchState.Text" xml:space="preserve"><value>Kill Switch в этой версии недоступен. Защита DNS в TUN не блокирует весь трафик.</value></data>
   <data name="Maintenance_ConfirmTitle" xml:space="preserve"><value>Восстановить системный прокси?</value></data>
-  <data name="Maintenance_ConfirmBody" xml:space="preserve"><value>Будут восстановлены только прежние параметры системного прокси, если Vantun подтвердит, что они по-прежнему принадлежат этому процессу. Чужие настройки, DNS и маршруты не изменятся.</value></data>
+  <data name="Maintenance_ConfirmBody" xml:space="preserve"><value>Подтверждённые настройки этого сеанса будут восстановлены. Если прежний сеанс уже завершён, Vantun может удалить только свою старую запись, когда настройки уже восстановлены или ручной прокси выключен. Чужие настройки, DNS и маршруты не меняются.</value></data>
   <data name="Maintenance_DoRestore" xml:space="preserve"><value>Восстановить прокси</value></data>
   <data name="Maintenance_Cancelled" xml:space="preserve"><value>Отменено. Настройки не изменены.</value></data>
   <data name="Maintenance_Copied" xml:space="preserve"><value>Диагностика скопирована.</value></data>
@@ -1821,7 +1829,10 @@
   <data name="Maintenance_Restored" xml:space="preserve"><value>Прежние параметры системного прокси восстановлены. DNS и маршруты не изменены.</value></data>
   <data name="Maintenance_NoLease" xml:space="preserve"><value>У этого процесса нет подтверждённой записи владения прокси. Ничего не изменено.</value></data>
   <data name="Maintenance_Notification" xml:space="preserve"><value>Прежние параметры прокси записаны, но Windows не подтвердила уведомление. Проверьте системный прокси в настройках Windows.</value></data>
-  <data name="Maintenance_Review" xml:space="preserve"><value>Безопасное восстановление не подтверждено. Проверьте системный прокси в настройках Windows; сброс DNS и маршрутов не выполнялся.</value></data>
+  <data name="Maintenance_Review" xml:space="preserve"><value>Vantun не может подтвердить прежние параметры. Проверьте «Параметры Windows → Сеть и Интернет → Прокси-сервер». Если там остался ненужный ручной прокси Vantun, выключите именно его и повторите восстановление. Корпоративный прокси и сценарий настройки не отключайте.</value></data>
   <data name="Search_Maintenance" xml:space="preserve"><value>диагностика скопировать отчёт восстановить сеть ремонт системного прокси kill switch DNS маршруты privacy repair diagnostics clipboard</value></data>
   <data name="SettingsMode_SectionMaintenance" xml:space="preserve"><value>Диагностика и восстановление</value></data>
+  <data name="Tun_KeepProxy" xml:space="preserve"><value>Продолжить в TUN</value></data>
+  <data name="Tun_KeepProxyMessage" xml:space="preserve"><value>Vantun не может безопасно восстановить системный прокси. Продолжить в TUN без изменения текущих настроек Windows? Приложения, использующие прежний прокси, могут не подключиться.</value></data>
+  <data name="Maintenance_RecordRetired" xml:space="preserve"><value>Старая запись Vantun удалена. Текущие параметры Windows сохранены; можно подключаться снова.</value></data>
 </root>

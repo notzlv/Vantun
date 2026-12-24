@@ -361,7 +361,7 @@
                                            TextTrimming="CharacterEllipsis" />
                                 </Grid>
 
-                                <Border motion:MotionEffect.Kind="Badge" Background="{ThemeResource SystemFillColorSuccessBrush}"
+                                <Border motion:MotionEffect.Kind="Badge" Background="{ThemeResource ControlFillColorDefaultBrush}" BorderBrush="{ThemeResource SystemFillColorSuccessBrush}" BorderThickness="1"
                                         CornerRadius="3"
                                         Padding="6,2"
                                         Visibility="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
@@ -374,7 +374,7 @@
                                                Text="● Activated"
                                                FontSize="12"
                                                FontWeight="SemiBold"
-                                               Foreground="White" />
+                                               Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                                 </Border>
                             </Grid>
 
@@ -398,17 +398,15 @@
                                     <TextBlock Text="{x:Bind Port, Mode=OneWay}"
                                                FontSize="13"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    <TextBlock Text="{x:Bind DisplayProtocol, Mode=OneWay}"
-                                               FontSize="13"
-                                               FontWeight="SemiBold"
-                                               Foreground="{x:Bind Protocol, Mode=OneWay, Converter={StaticResource ProtocolToBrushConverter}}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                        <Ellipse Width="6" Height="6" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" Fill="{x:Bind Protocol, Mode=OneWay, Converter={StaticResource ProtocolToBrushConverter}}" />
+                                        <TextBlock Text="{x:Bind DisplayProtocol, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                    </StackPanel>
                                 </StackPanel>
-                                <TextBlock x:Uid="ServerList_ChainBadgeText"
-                                           Text="ProxyChain"
-                                           Visibility="{x:Bind IsChain, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           Foreground="{x:Bind Protocol, Mode=OneWay, Converter={StaticResource ProtocolToBrushConverter}}" />
+                                <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{x:Bind IsChain, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <Ellipse Width="6" Height="6" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" Fill="{x:Bind Protocol, Mode=OneWay, Converter={StaticResource ProtocolToBrushConverter}}" />
+                                    <TextBlock x:Uid="ServerList_ChainBadgeText" Text="ProxyChain" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                </StackPanel>
 
                                 <TextBlock Grid.Column="1"
                                            Text="{x:Bind LatencyText, Mode=OneWay}"

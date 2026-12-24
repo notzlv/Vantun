@@ -64,30 +64,35 @@ namespace XrayUI.ViewModels
 
         partial void OnSsColorChanged(Color value)
         {
+            if (ProtocolColorStore.Ss == value) return;
             ProtocolColorStore.Ss = value;
             ProtocolColorStore.NotifyColorsChanged();
         }
 
         partial void OnVlessColorChanged(Color value)
         {
+            if (ProtocolColorStore.Vless == value) return;
             ProtocolColorStore.Vless = value;
             ProtocolColorStore.NotifyColorsChanged();
         }
 
         partial void OnVmessColorChanged(Color value)
         {
+            if (ProtocolColorStore.Vmess == value) return;
             ProtocolColorStore.Vmess = value;
             ProtocolColorStore.NotifyColorsChanged();
         }
 
         partial void OnHysteria2ColorChanged(Color value)
         {
+            if (ProtocolColorStore.Hysteria2 == value) return;
             ProtocolColorStore.Hysteria2 = value;
             ProtocolColorStore.NotifyColorsChanged();
         }
 
         partial void OnFallbackColorChanged(Color value)
         {
+            if (ProtocolColorStore.Fallback == value) return;
             ProtocolColorStore.Fallback = value;
             ProtocolColorStore.NotifyColorsChanged();
         }
@@ -516,6 +521,7 @@ namespace XrayUI.ViewModels
                 _                    => "Default"
             };
             s.BackdropSetting = ThemeHelper.CurrentBackdrop;
+            SavePalette(s);
             // Redundant while Done holds the startup writers' lock, but kept: these are the
             // authoritative UI values regardless of what the reload above returned.
             s.IsStartupEnabled = IsStartupEnabled;
@@ -557,6 +563,7 @@ namespace XrayUI.ViewModels
             };
 
             SelectedBackdropIndex = ThemeHelper.CurrentBackdrop == "Acrylic" ? 1 : 0;
+            SelectedPaletteIndex = WindowPalette.ToIndex(WindowPalette.Current);
 
             RefreshDisplay(GlobalHotkeyStore.ToggleId);
             RefreshDisplay(GlobalHotkeyStore.RestoreId);

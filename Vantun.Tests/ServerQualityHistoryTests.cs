@@ -150,6 +150,17 @@ public class ServerQualityHistoryTests
         var many=restored.Rank(Enumerable.Range(0,2080).Select(i=>"s"+i),QualityProfile.Speed,T.AddSeconds(1));
         Assert.Equal(2048,many.Count);
     }
+    [Fact] public void FreshHistorySkipsAll5000InventoryFingerprintsAndStaleChecksRemainBounded()
+    {
+        var h=new ServerQualityHistory(); int enumerated=0;
+        IEnumerable<string> Known() { for(int i=0;i<5000;i++){enumerated++; yield return "s"+i;} }
+        h.Prune(Known(),T); Assert.Equal(0,enumerated);
+        h.RecordProxyProbe("s0","real",10,T);
+        h.Prune(Known(),T); Assert.Equal(0,enumerated);
+        h.Prune(Known(),T.AddHours(73)); Assert.Equal(1,enumerated); Assert.Equal(1,h.NodeCount);
+        h.RecordProxyProbe("missing","real",10,T);
+        h.Prune(Known(),T.AddHours(73)); Assert.Equal(5001,enumerated); Assert.Equal(1,h.NodeCount);
+    }
     [Fact] public void PruneUsesGraceForMissingIdsAndDropsStaleKnownIds()
     {
         var h=Pair();h.RecordProxyProbe("stale","real",10,T.AddDays(-16));

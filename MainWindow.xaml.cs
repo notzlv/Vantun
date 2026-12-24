@@ -116,6 +116,7 @@ namespace XrayUI
 
             _rootElement = (FrameworkElement)Content;
             ThemeHelper.RootElement = _rootElement;
+            WindowPalette.Attach(this, _rootElement);
             ThemeHelper.MainWindow = this;
             ThemeHelper.ApplyBackdrop("Mica");
             _rootElement.ActualThemeChanged += OnRootElementActualThemeChanged;

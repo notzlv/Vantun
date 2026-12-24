@@ -95,7 +95,8 @@
                 </Grid>
             </Border>
 
-            <Border Tag="TunAdvanced" Padding="16,12" CornerRadius="10"
+            <StackPanel Tag="TunAdvanced" Visibility="Collapsed">
+            <Border x:Name="AdvancedBodyTunAdvanced" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="12" ColumnDefinitions="*,Auto">
@@ -107,7 +108,9 @@
                             IsEnabled="{x:Bind Control.IsTunToggleEnabled, Mode=OneWay}"/>
                 </Grid>
             </Border>
-            <Border Tag="Port" Padding="16,12" CornerRadius="10"
+            </StackPanel>
+            <StackPanel Tag="Port" Visibility="Collapsed">
+            <Border x:Name="AdvancedBodyPort" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -121,6 +124,7 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            </StackPanel>
 
             <Border Tag="Routing" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
@@ -137,7 +141,8 @@
                 </Grid>
             </Border>
 
-            <Border Tag="Rules" Padding="16,12" CornerRadius="10"
+            <StackPanel Tag="Rules" Visibility="Collapsed">
+            <Border x:Name="AdvancedBodyRules" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -151,8 +156,10 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            </StackPanel>
 
-            <Border Tag="Dns" Padding="16,12" CornerRadius="10"
+            <StackPanel Tag="Dns" Visibility="Collapsed">
+            <Border x:Name="AdvancedBodyDns" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -166,8 +173,10 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            </StackPanel>
 
-            <Border Tag="Profile" Padding="16,12" CornerRadius="10"
+            <StackPanel Tag="Profile" Visibility="Collapsed">
+            <Border x:Name="AdvancedBodyProfile" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -181,8 +190,10 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            </StackPanel>
 
-            <Border Tag="Maintenance" Padding="16,12" CornerRadius="10"
+            <StackPanel Tag="Maintenance" Visibility="Collapsed">
+            <Border x:Name="AdvancedBodyMaintenance" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <StackPanel Spacing="8">
@@ -199,7 +210,9 @@
                                FontSize="13" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
                 </StackPanel>
             </Border>
-            <Border Tag="Usage" Padding="16,12" CornerRadius="10"
+            </StackPanel>
+            <StackPanel Tag="Usage" Visibility="Collapsed">
+            <Border x:Name="AdvancedBodyUsage" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <StackPanel Spacing="6">
@@ -208,7 +221,9 @@
                     <TextBlock x:Uid="Usage_Help" FontSize="13" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                 </StackPanel>
             </Border>
-            <Border Tag="Log" Padding="16,12" CornerRadius="10"
+            </StackPanel>
+            <StackPanel Tag="Log" Visibility="Collapsed">
+            <Border x:Name="AdvancedBodyLog" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -222,6 +237,7 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            </StackPanel>
 
             <Border Tag="Updates" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
@@ -305,9 +321,22 @@
                         </controls:SegmentedItem.Icon>
                     </controls:SegmentedItem>
                 </controls:Segmented>
+                <ComboBox x:Name="WindowPalettePicker" x:Uid="Palette_Picker" Header="Window palette"
+                          HorizontalAlignment="Left" MinWidth="178"
+                          SelectedIndex="{x:Bind ViewModel.SelectedPaletteIndex, Mode=TwoWay}">
+                    <ComboBoxItem x:Uid="Palette_Default" Content="Classic"/>
+                    <ComboBoxItem x:Uid="Palette_Graphite" Content="Graphite"/>
+                    <ComboBoxItem x:Uid="Palette_Fjord" Content="Fjord"/>
+                    <ComboBoxItem x:Uid="Palette_Terracotta" Content="Terracotta"/>
+                    <ComboBoxItem x:Uid="Palette_Material" Content="Material You"/>
+                    <ComboBoxItem x:Uid="Palette_Amoled" Content="AMOLED"/>
+                </ComboBox>
+                <TextBlock x:Uid="Palette_Help" Text="Material You uses the Windows accent. AMOLED always uses dark controls."
+                           FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
             </StackPanel>
             <!-- ── Backdrop ────────────────────────────────────────────────── -->
-            <StackPanel Tag="Backdrop" Spacing="10">
+            <StackPanel Tag="Backdrop" Visibility="Collapsed">
+            <StackPanel x:Name="AdvancedBodyBackdrop" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Spacing="10">
                 <TextBlock x:Uid="Personalize_Backdrop"
                            Text="背景效果"
                            FontSize="15"
@@ -319,6 +348,7 @@
                     <ComboBoxItem Content="Mica" />
                     <ComboBoxItem x:Uid="Personalize_Acrylic" Content="亚克力" />
                 </ComboBox>
+            </StackPanel>
             </StackPanel>
             <!-- ── Language & Region ───────────────────────────────────────── -->
             <StackPanel Tag="Language" Spacing="10">
@@ -422,7 +452,8 @@
                 </InfoBar>
             </StackPanel>
             <!-- ── Protocol Colors ─────────────────────────────────────────── -->
-            <StackPanel Tag="Colors" Spacing="10">
+            <StackPanel Tag="Colors" Visibility="Collapsed">
+            <StackPanel x:Name="AdvancedBodyColors" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Spacing="10">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -495,17 +526,7 @@
                                         VerticalAlignment="Center"
                                         Background="{x:Bind ViewModel.SsColor, Mode=OneWay, Converter={StaticResource ColorToBrushConverter}}"
                                         BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                        BorderThickness="1">
-                                    <Button.Flyout>
-                                        <Flyout Placement="Left">
-                                            <ColorPicker Color="{x:Bind ViewModel.SsColor, Mode=TwoWay}"
-                                                         IsAlphaEnabled="False"
-                                                         IsHexInputVisible="True"
-                                                         IsAlphaTextInputVisible="False"
-                                                         IsMoreButtonVisible="False" />
-                                        </Flyout>
-                                    </Button.Flyout>
-                                </Button>
+                                        BorderThickness="1" x:Name="SsColorButton" Tag="Ss" Click="EditProtocolColor_Click" />
                                 <TextBlock
                                     Text="{x:Bind ViewModel.SsColor, Mode=OneWay, Converter={StaticResource ColorToHexStringConverter}}"
                                     FontSize="13"
@@ -547,17 +568,7 @@
                                         VerticalAlignment="Center"
                                         Background="{x:Bind ViewModel.VlessColor, Mode=OneWay, Converter={StaticResource ColorToBrushConverter}}"
                                         BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                        BorderThickness="1">
-                                    <Button.Flyout>
-                                        <Flyout Placement="Left">
-                                            <ColorPicker Color="{x:Bind ViewModel.VlessColor, Mode=TwoWay}"
-                                                         IsAlphaEnabled="False"
-                                                         IsHexInputVisible="True"
-                                                         IsAlphaTextInputVisible="False"
-                                                         IsMoreButtonVisible="False" />
-                                        </Flyout>
-                                    </Button.Flyout>
-                                </Button>
+                                        BorderThickness="1" x:Name="VlessColorButton" Tag="Vless" Click="EditProtocolColor_Click" />
                                 <TextBlock
                                     Text="{x:Bind ViewModel.VlessColor, Mode=OneWay, Converter={StaticResource ColorToHexStringConverter}}"
                                     FontSize="13"
@@ -599,17 +610,7 @@
                                         VerticalAlignment="Center"
                                         Background="{x:Bind ViewModel.VmessColor, Mode=OneWay, Converter={StaticResource ColorToBrushConverter}}"
                                         BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                        BorderThickness="1">
-                                    <Button.Flyout>
-                                        <Flyout Placement="Left">
-                                            <ColorPicker Color="{x:Bind ViewModel.VmessColor, Mode=TwoWay}"
-                                                         IsAlphaEnabled="False"
-                                                         IsHexInputVisible="True"
-                                                         IsAlphaTextInputVisible="False"
-                                                         IsMoreButtonVisible="False" />
-                                        </Flyout>
-                                    </Button.Flyout>
-                                </Button>
+                                        BorderThickness="1" x:Name="VmessColorButton" Tag="Vmess" Click="EditProtocolColor_Click" />
                                 <TextBlock
                                     Text="{x:Bind ViewModel.VmessColor, Mode=OneWay, Converter={StaticResource ColorToHexStringConverter}}"
                                     FontSize="13"
@@ -651,17 +652,7 @@
                                         VerticalAlignment="Center"
                                         Background="{x:Bind ViewModel.Hysteria2Color, Mode=OneWay, Converter={StaticResource ColorToBrushConverter}}"
                                         BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                        BorderThickness="1">
-                                    <Button.Flyout>
-                                        <Flyout Placement="Left">
-                                            <ColorPicker Color="{x:Bind ViewModel.Hysteria2Color, Mode=TwoWay}"
-                                                         IsAlphaEnabled="False"
-                                                         IsHexInputVisible="True"
-                                                         IsAlphaTextInputVisible="False"
-                                                         IsMoreButtonVisible="False" />
-                                        </Flyout>
-                                    </Button.Flyout>
-                                </Button>
+                                        BorderThickness="1" x:Name="Hysteria2ColorButton" Tag="Hysteria2" Click="EditProtocolColor_Click" />
                                 <TextBlock
                                     Text="{x:Bind ViewModel.Hysteria2Color, Mode=OneWay, Converter={StaticResource ColorToHexStringConverter}}"
                                     FontSize="13"
@@ -713,17 +704,7 @@
                                     VerticalAlignment="Center"
                                     Background="{x:Bind ViewModel.FallbackColor, Mode=OneWay, Converter={StaticResource ColorToBrushConverter}}"
                                     BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                    BorderThickness="1">
-                                <Button.Flyout>
-                                    <Flyout Placement="Left">
-                                        <ColorPicker Color="{x:Bind ViewModel.FallbackColor, Mode=TwoWay}"
-                                                     IsAlphaEnabled="False"
-                                                     IsHexInputVisible="True"
-                                                     IsAlphaTextInputVisible="False"
-                                                     IsMoreButtonVisible="False" />
-                                    </Flyout>
-                                </Button.Flyout>
-                            </Button>
+                                    BorderThickness="1" x:Name="FallbackColorButton" Tag="Fallback" Click="EditProtocolColor_Click" />
                             <TextBlock
                                 Text="{x:Bind ViewModel.FallbackColor, Mode=OneWay, Converter={StaticResource ColorToHexStringConverter}}"
                                 FontSize="13"
@@ -733,6 +714,7 @@
                         </StackPanel>
                     </Grid>
                 </Border>
+            </StackPanel>
             </StackPanel>
 
             <!-- ── Startup ─────────────────────────────────────────────────── -->
@@ -1016,7 +998,8 @@
             </StackPanel>
 
             <!-- Hotkeys -->
-            <StackPanel Tag="Hotkeys" Spacing="10">
+            <StackPanel Tag="Hotkeys" Visibility="Collapsed">
+            <StackPanel x:Name="AdvancedBodyHotkeys" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Loaded="HotkeySettings_Loaded" Spacing="10">
                 <TextBlock x:Uid="Personalize_Hotkeys"
                            Text="快捷键"
                            FontSize="15"
@@ -1153,9 +1136,11 @@
                          Severity="Informational"
                          IsClosable="True" />
             </StackPanel>
+            </StackPanel>
 
             <!-- Data management -->
-            <StackPanel Tag="Data" Spacing="10">
+            <StackPanel Tag="Data" Visibility="Collapsed">
+            <StackPanel x:Name="AdvancedBodyData" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Loaded="DataSettings_Loaded" Spacing="10">
                 <TextBlock x:Uid="Personalize_DataManagement"
                            Text="备份和还原"
                            FontSize="15"
@@ -1268,6 +1253,7 @@
                          IsOpen="False"
                          Severity="Success"
                          IsClosable="True" />
+            </StackPanel>
             </StackPanel>
 
             <!-- ── Footer ──────────────────────────────────────────────────── -->

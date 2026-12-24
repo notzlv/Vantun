@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.11-alpha] (local release candidate)
+
+- Fix persistent proxy-ownership refusal blocking TUN after a failed proxy change. Retire stale ownership evidence only after safe checks or explicit disconnected review; preserve unrelated Windows proxy/PAC state and log only allowlisted diagnostic codes.
+- Defer advanced settings sections and the protocol color picker; skip unchanged color notifications and unnecessary quality-inventory fingerprints on startup.
+- Offer Material You-inspired Windows accent, AMOLED, Graphite, Fjord and Terracotta palettes, preserving native controls, light/dark/system brightness and high contrast. Use legible protocol names with a colored marker and an outlined active-server badge.
+
 ## [1.0.10-alpha] (local release candidate)
 
 - Consolidate the checked quality, UI, performance and network-safety checkpoints; prepare a Windows x64 installer and source archive.
