@@ -95,6 +95,29 @@ catch (Exception ex)
 {
     Console.WriteLine($"FAIL trimmed site selection identity: {ex.InnerException?.GetType().Name ?? ex.GetType().Name}"); failed++;
 }
+// Exercise source-generated quality serialization in the shipped, trimmed assembly.
+try
+{
+    var historyType = asm.GetType("XrayUI.Models.ServerQualityHistory", true)!;
+    var profileType = asm.GetType("XrayUI.Models.QualityProfile", true)!;
+    var history = Activator.CreateInstance(historyType)!;
+    var at = DateTimeOffset.UtcNow;
+    historyType.GetMethod("RecordProxyProbe")!.Invoke(history, ["fixture-a", "real", 62, at]);
+    historyType.GetMethod("RecordProxyProbe")!.Invoke(history, ["fixture-b", "connect", 1, at]);
+    var encoded = historyType.GetMethod("ToJson")!.Invoke(history, [at]) as string;
+    if (string.IsNullOrEmpty(encoded)) throw new Exception("Quality cache is empty");
+    var restore = historyType.GetMethod("FromJson")!.Invoke(null, [encoded, at]);
+    var profile = Enum.Parse(profileType, "Balanced");
+    var rank = (System.Collections.IEnumerable)historyType.GetMethod("Rank")!.Invoke(restore, [new[]{"fixture-a", "fixture-b"},profile,at])!;
+    var rows = rank.Cast<object>().ToArray();
+    if (rows.Length != 1 || rows[0].GetType().GetProperty("Id")!.GetValue(rows[0]) is not "fixture-a")
+        throw new Exception("Quality history mixed proxy and endpoint probes");
+    Console.WriteLine("OK trimmed quality history and rank"); passed++;
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"FAIL trimmed quality history: {ex.InnerException?.GetType().Name ?? ex.GetType().Name}"); failed++;
+}
 foreach(var proto in new[]{"vless","vmess","ss","ss-chacha","trojan","hysteria2","socks","http","wireguard"})
 {
     foreach(var tun in new[]{false,true})
@@ -137,7 +160,7 @@ foreach(var proto in new[]{"vless","vmess","ss","ss-chacha","trojan","hysteria2"
 try {
     var parser=asm.GetType("XrayUI.Services.SubscriptionParser",true)!;
     var yaml="proxies:\n  - name: synthetic-ss\n    type: ss\n    server: example.invalid\n    port: 443\n    cipher: aes-128-gcm\n    password: test\n";
-    var result=parser.GetMethod("Parse")!.Invoke(null,new object[]{yaml});
+    var result=parser.GetMethod("Parse")!.Invoke(null,new object[]{yaml,true});
     int count=(int)result!.GetType().GetProperty("Count")!.GetValue(result)!;
     if(count==1){Console.WriteLine("OK trimmed YAML parser");passed++;}
     else{Console.WriteLine($"FAIL YAML expected 1 got {count}");failed++;}

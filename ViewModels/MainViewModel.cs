@@ -102,6 +102,8 @@ namespace XrayUI.ViewModels
             ControlPanel.GetSelectedServer = () => ServerList.SelectedServer;
             ControlPanel.GetAllServers = () => ServerList.Servers;
             ControlPanel.CanStartSelectedServer = () => ServerList.CanRunSelectedServer;
+            ControlPanel.ResolveInteractiveStart = ServerList.ResolveInteractiveQualityTarget;
+            ControlPanel.RecordRouteHealth = ServerList.RecordQualityHealth;
             ServerList.ServersChanged += (_, _) => _ = _jumpList.RefreshAsync(ServerList.Servers);
             ServerDetail.RecordDetailMeasurementAsync = ServerList.RecordDetailMeasurementAsync;
             ServerDetail.MeasureDetailAsync = ServerList.MeasureDetailAsync;
@@ -386,7 +388,13 @@ namespace XrayUI.ViewModels
             if (target is null) return;
             ServerList.SelectedServer = target;
             if (!ControlPanel.StartStopCommand.CanExecute(null)) return;
-            await ControlPanel.StartStopCommand.ExecuteAsync(null);
+            // Scheduled/manual-open auto-connect is an explicit persisted target. It is not
+            // the interactive "Connect" button and must not silently choose another node.
+            await ControlPanel.ConnectFromJumpListAsync(target.Id, () => {
+                if (!ServerList.Servers.Contains(target)) return false;
+                ServerList.SelectedServer = target;
+                return true;
+            });
         }
 
         // ── Personalize navigation ────────────────────────────────────────────

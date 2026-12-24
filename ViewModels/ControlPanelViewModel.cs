@@ -39,6 +39,9 @@ namespace XrayUI.ViewModels
         public SettingsService SettingsService => _settings;
 
         public Func<ServerEntry?> GetSelectedServer { get; set; } = () => null;
+        internal Func<ServerEntry?>? ResolveInteractiveStart { get; set; }
+        internal Action<ServerEntry,bool>? RecordRouteHealth { get; set; }
+        private bool _qualityRoutesViaNode;
 
         public Func<IEnumerable<ServerEntry>> GetAllServers { get; set; } = () => Array.Empty<ServerEntry>();
 
@@ -184,7 +187,9 @@ namespace XrayUI.ViewModels
                     try
                     {
                         if (stopping) await StopCurrentSessionAsync();
-                        else await StartSelectedServerAsync();
+                        else if (ResolveInteractiveStart == null) await StartSelectedServerAsync();
+                        else if (ResolveInteractiveStart() is { } choice) await StartSelectedServerAsync(choice);
+                        else await _dialogs.ShowErrorAsync(L.Error_NoServer, Loc.GetString("Quality_NoResults"));
                     }
                     // A failed start is unwound while the gate is still held.
                     catch (Exception ex) when (!stopping)
@@ -295,6 +300,7 @@ namespace XrayUI.ViewModels
         {
             _activeServer = null;
             _activeServerName = string.Empty;
+            _qualityRoutesViaNode = false;
             _activeLocalProxyPort = null;
             IsRunning = false;
         }
@@ -378,6 +384,7 @@ namespace XrayUI.ViewModels
             _activeServer            = server;
             _activeServerName        = server.Name;
             _activeLocalProxyPort   = built.SystemProxyPort;
+            _qualityRoutesViaNode   = built.IsUnconditionalProxyRoute;
             if (IsRunning) MonitorSession();
             IsRunning = true;
 
@@ -522,6 +529,7 @@ namespace XrayUI.ViewModels
                     }
 
                     _activeLocalProxyPort = built.SystemProxyPort;
+                    _qualityRoutesViaNode = built.IsUnconditionalProxyRoute;
                     ApplySystemProxy(built.SystemProxyPort);
                     MonitorSession();
                     // IsRunning is managed manually by this VM (no subscription to

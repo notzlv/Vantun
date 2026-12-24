@@ -65,6 +65,9 @@ internal static class SecureLocalConfig
         return (plaintext, false);
     }
 
+    internal static string ProtectQuality(string json) => ProtectEnvelope(json).ToJsonString();
+    internal static string ReadQuality(string envelope) => UnprotectEnvelope(JsonNode.Parse(envelope));
+
     private static JsonObject ProtectEnvelope(string text) => new()
     {
         ["format"] = Format,

@@ -124,7 +124,12 @@ namespace XrayUI.ViewModels
                 var prefs = settings.Preferences;
                 var group = SelectedChip == null ? prefs.Group : ChipKey(SelectedChip);
                 var sort = SortMode.ToString();
-                if (prefs.Group == group && prefs.Sort == sort && prefs.Probe == LatencyTestMode) return;
+                if (prefs.Group == group && prefs.Sort == sort && prefs.Probe == LatencyTestMode
+                    && prefs.SmartAutoEnabled == SmartAutoEnabled && prefs.QualityProfileIndex == QualityProfileIndex
+                    && _qualityExclusions.SetEquals(prefs.QualityExcludedIds ?? [])) return;
+                prefs.SmartAutoEnabled = SmartAutoEnabled;
+                prefs.QualityProfileIndex = Math.Clamp(QualityProfileIndex,0,4);
+                prefs.QualityExcludedIds = _qualityExclusions.OrderBy(id=>id,StringComparer.Ordinal).ToArray();
                 prefs.Group = group;
                 prefs.Sort = sort;
                 prefs.Probe = LatencyTestMode;
@@ -145,7 +150,7 @@ namespace XrayUI.ViewModels
         }
 
         private Task SaveMeasurementsAsync() =>
-            _settings.SaveLatencyAsync(_latency.Snapshot(Servers, DateTimeOffset.UtcNow));
+            Task.WhenAll(_settings.SaveLatencyAsync(_latency.Snapshot(Servers, DateTimeOffset.UtcNow)), SaveQualityAsync());
         // True while RebuildAll is mid-flight. RebuildGroupChips recreates every chip
         // object, so re-asserting SelectedChip would
         // otherwise fire RebuildGroupedView again right before RebuildAll's own final
@@ -181,6 +186,7 @@ namespace XrayUI.ViewModels
         {
             if (_disposed) return;
             _disposed = true;
+            _qualityRun?.Cancel();
             ProtocolColorStore.ColorsChanged -= OnProtocolColorsChanged;
             Servers.CollectionChanged -= OnServersCollectionChanged;
             foreach (var server in _selectedServers)
@@ -213,6 +219,7 @@ namespace XrayUI.ViewModels
 
         partial void OnSelectedChipChanged(ServerGroupChip? value)
         {
+            CheckQualityContext();
             NotifyToolbarState();
             OnPropertyChanged(nameof(CanSortByActive));
 
@@ -293,6 +300,7 @@ namespace XrayUI.ViewModels
         private bool _searchSelectingAll;
         partial void OnSearchQueryChanged(string? value)
         {
+            CheckQualityContext();
             if (!string.IsNullOrWhiteSpace(value))
             {
                 _searchSelectingAll = true;
@@ -318,6 +326,7 @@ namespace XrayUI.ViewModels
 
         partial void OnSelectedServerChanged(ServerEntry? value)
         {
+            CheckQualityContext();
             SetSelectedServers(value is null
                 ? Array.Empty<ServerEntry>()
                 : new[] { value });
@@ -447,9 +456,13 @@ namespace XrayUI.ViewModels
             var listTask     = _settings.LoadServersAsync();
             var settingsTask = _settings.LoadSettingsAsync();
             var latencyTask = _settings.LoadLatencyAsync();
-            await Task.WhenAll(listTask, settingsTask, latencyTask);
+            var qualityTask = _settings.LoadQualityAsync();
+            await Task.WhenAll(listTask, settingsTask, latencyTask, qualityTask);
             _preferencesReady = false;
             var prefs = settingsTask.Result.Preferences;
+            LoadQualitySettings(prefs, qualityTask.Result);
+            var inventory = MapNodes(listTask.Result);
+            _quality.Prune(inventory.Values.Select(s=>KeyFor(s,inventory)), DateTimeOffset.UtcNow);
             _restoreGroup = prefs.Group;
             _latency = latencyTask.Result;
             LatencyTestMode = prefs.Probe;
@@ -766,6 +779,7 @@ namespace XrayUI.ViewModels
             }
 
             OnPropertyChanged(nameof(CanToolbarPing));
+            NotifyQualityCanRun();
             OnPropertyChanged(nameof(CanReorderInCurrentChip));
         }
 
@@ -829,7 +843,11 @@ namespace XrayUI.ViewModels
         [ObservableProperty]
         public partial bool IsTestingLatencies { get; private set; }
 
-        partial void OnIsTestingLatenciesChanged(bool value) => OnPropertyChanged(nameof(CanToolbarPing));
+        partial void OnIsTestingLatenciesChanged(bool value)
+        {
+            OnPropertyChanged(nameof(CanToolbarPing));
+            NotifyQualityCanRun();
+        }
 
         // Business code (CLAUDE.md convention), set from the test button's right-click menu:
         //   "connect" → TCP handshake to the server endpoint (no core needed)
@@ -858,6 +876,7 @@ namespace XrayUI.ViewModels
         [RelayCommand]
         private async Task TestAllLatencies()
         {
+            if (SmartEvaluationRunning) return;
             var servers = VisibleServers.Where(CanRunServer).ToList();
 
 			if (servers.Count == 0) return;
@@ -889,10 +908,15 @@ namespace XrayUI.ViewModels
         // nodes under test: a chain resolves its hops from it, and a hop may sit outside them.
         private Task ProbeLatenciesAsync(List<ServerEntry> servers)
         {
-            var mode = ProbeMethods.Normalize(LatencyTestMode); // Snapshot before the first await.
-            return ProbeMethods.ViaProxy(mode)
-                ? _realLatencyProbe.ProbeAllAsync(servers, Servers, (s, ms) => ApplyLatencyResult(s, mode, ms), head: mode == "head")
-                : TestConnectLatenciesAsync(servers, mode);
+            var mode = ProbeMethods.Normalize(LatencyTestMode);
+            if (!ProbeMethods.ViaProxy(mode)) return TestConnectLatenciesAsync(servers, mode);
+            var nodes = MapNodes(Servers);
+            var keys = servers.ToDictionary(s=>s,s=>KeyFor(s,nodes));
+            return _realLatencyProbe.ProbeAllAsync(servers, Servers, (s, ms) =>
+            {
+                if (keys.TryGetValue(s,out var key)) RecordQualityProbe(key, mode, ms);
+                ApplyLatencyResult(s, mode, ms);
+            }, head: mode == "head");
         }
 
         // "connect" mode: direct TCP-handshake probe to each server endpoint, in parallel
@@ -925,10 +949,15 @@ namespace XrayUI.ViewModels
         // "real" mode: route a real HTTP request through each server via a dedicated throwaway
         // xray core. Works even when nothing is connected and never touches the live session.
         // ProbeAllAsync marshals ApplyLatencyResult back onto the UI thread.
-        internal Task<int> MeasureDetailAsync(ServerEntry server, ServerEntry[] nodes, string mode, CancellationToken ct)
-            => ProbeMethods.ViaProxy(mode)
-                ? _realLatencyProbe.MeasureOneAsync(server, nodes, ct, head: mode == "head")
-                : MeasureEndpointAsync(server, nodes, mode, ct);
+        internal async Task<int> MeasureDetailAsync(ServerEntry server, ServerEntry[] nodes, string mode, CancellationToken ct)
+        {
+            if (!ProbeMethods.ViaProxy(mode)) return await MeasureEndpointAsync(server,nodes,mode,ct);
+            var key = KeyFor(server,MapNodes(nodes));
+            var ms = await _realLatencyProbe.MeasureOneAsync(server,nodes,ct,head:mode=="head");
+            ct.ThrowIfCancellationRequested();
+            RecordQualityProbe(key,mode,ms);
+            return ms;
+        }
 
         private async Task<int> MeasureEndpointAsync(ServerEntry server, ServerEntry[] nodes, string mode, CancellationToken ct)
         {
@@ -948,6 +977,7 @@ namespace XrayUI.ViewModels
 
             var mode = LatencyTestMode;
             server.IsTestingLatency = true;
+            NotifyQualityCanRun();
             try
             {
                 await ProbeLatenciesAsync(new List<ServerEntry> { server });
@@ -961,6 +991,7 @@ namespace XrayUI.ViewModels
             finally
             {
                 server.IsTestingLatency = false;
+                NotifyQualityCanRun();
                 await SaveMeasurementsAsync();
             }
         }
@@ -970,7 +1001,7 @@ namespace XrayUI.ViewModels
         // the Start button's own gate.
         public bool CanTestServerLatency(ServerEntry server) =>
             !server.IsTestingLatency
-            && !IsTestingLatencies
+            && !IsTestingLatencies && !SmartEvaluationRunning
             && CanRunServer(server);
 
         internal Task RecordDetailMeasurementAsync(ServerEntry server, string mode, int result)
@@ -1292,7 +1323,8 @@ namespace XrayUI.ViewModels
                 return (null, error);
 
             List<ServerEntry> entries;
-            try { entries = SubscriptionParser.Parse(raw); }
+            try { entries = SubscriptionParser.Parse(raw, requireComplete: true); }
+            catch (DamagedSubscriptionException) { return (null, Loc.GetString("Subscription_DamagedData")); }
             catch (System.IO.InvalidDataException) { return (null, Loc.GetString("Subscription_TooLarge")); }
             var hadPlaceholders = entries.RemoveAll(IsProviderPlaceholder) > 0;
             if (hadPlaceholders && entries.Count == 0)
@@ -1316,7 +1348,8 @@ namespace XrayUI.ViewModels
 
                 if (clashRaw != null)
                 {
-                    try { entries = SubscriptionParser.Parse(clashRaw); }
+                    try { entries = SubscriptionParser.Parse(clashRaw, requireComplete: true); }
+                    catch (DamagedSubscriptionException) { return (null, Loc.GetString("Subscription_DamagedData")); }
                     catch (System.IO.InvalidDataException) { return (null, Loc.GetString("Subscription_TooLarge")); }
                     hadPlaceholders = entries.RemoveAll(IsProviderPlaceholder) > 0;
                     if (hadPlaceholders && entries.Count == 0)
@@ -1394,9 +1427,15 @@ namespace XrayUI.ViewModels
                         return (null, null, Loc.GetString(sendHwid ? "Subscription_HwidRejected" : "Subscription_HwidRequired"));
                     if (!resp.IsSuccessStatusCode)
                         return (null, null, Loc.Format("Subscription_HttpError", (int)resp.StatusCode));
+                    if (!headersOnly && SubscriptionDownloadLimits.IsPartial(resp))
+                        return (null, null, Loc.GetString("Subscription_DamagedData"));
                     inspect?.Invoke(resp);
                     return (headersOnly ? null : await SubscriptionDownloadLimits.ReadBodyAsync(resp.Content, cts.Token), ReadUserInfo(resp), null);
                 }
+            }
+            catch (DamagedSubscriptionException)
+            {
+                return (null, null, Loc.GetString("Subscription_DamagedData"));
             }
             catch (System.IO.InvalidDataException)
             {
@@ -1449,7 +1488,18 @@ namespace XrayUI.ViewModels
         /// <summary>Returns the URL whose fetch result this refresh recorded, so the caller can
         /// detect an edit that landed after the refetch loop's last look — during the apply /
         /// save / handover / upsert awaits — and schedule the fetch that edit was denied.</summary>
-        private async Task<(string Url, bool Hwid)> RefreshSubscriptionAsync(SubscriptionEntry sub)
+        private Task<(string Url, bool Hwid)> RefreshSubscriptionAsync(SubscriptionEntry sub)
+        {
+#if ZLV_SMOKE_TEST
+            if (_refreshSmokeIo is { } io) return RefreshSubscriptionCoreAsync(sub,io.Fetch,io.Save,io.Upsert);
+#endif
+            return RefreshSubscriptionCoreAsync(sub,FetchSubscriptionNodesAsync,
+                rows => _settings.SaveServersAsync(rows, requireWrite: true),UpsertSubscriptionAsync);
+        }
+
+        private async Task<(string Url, bool Hwid)> RefreshSubscriptionCoreAsync(SubscriptionEntry sub,
+            Func<SubscriptionEntry,Task<(List<ServerEntry>? entries,string? error)>> fetch,
+            Func<IEnumerable<ServerEntry>,Task> save, Func<SubscriptionEntry,Task> upsert)
         {
             sub.IsBusy = true;
             sub.LastRefreshAttempt = DateTimeOffset.UtcNow;
@@ -1457,7 +1507,10 @@ namespace XrayUI.ViewModels
             {
                 var urlAtFetch = sub.Url;
                 var hwidAtFetch = sub.SendHwid;
-                var (newEntries, error) = await FetchSubscriptionNodesAsync(sub);
+                // Quotas and nodes form one candidate: do not advance old metadata on a failed fetch.
+                SubscriptionEntry Candidate() => new() { Id=sub.Id, Name=sub.Name, Url=sub.Url, SendHwid=sub.SendHwid, Usage=sub.Usage };
+                var candidate = Candidate();
+                var (newEntries, error) = await fetch(candidate);
 
                 // An edit can change the URL while the fetch is in flight — the edit's own
                 // refetch is skipped by the id reservation, so this refresh carries it:
@@ -1470,8 +1523,9 @@ namespace XrayUI.ViewModels
                     // Same policy as CommitEditAsync: a different link is a different account.
                     // The superseded fetch may have written the old link's userinfo after the
                     // edit cleared it, and a provider that omits the header must not inherit it.
-                    sub.Usage = default;
-                    (newEntries, error) = await FetchSubscriptionNodesAsync(sub);
+                    candidate = Candidate();
+                    candidate.Usage = default;
+                    (newEntries, error) = await fetch(candidate);
                 }
 
                 // Deleted — or replaced wholesale by a mid-session preset import — while the
@@ -1486,92 +1540,54 @@ namespace XrayUI.ViewModels
                     return (urlAtFetch, hwidAtFetch);
                 }
 
-                var removed = Servers.Where(s => s.SubscriptionId == sub.Id).ToList();
-                var wasSelectedId = SelectedServer?.Id;
-                var hadActiveNode = removed.Any(s => s.IsActive);
-
-                // Preserve Ids for nodes that survived the refresh so LastAutoConnectServerId
-                // (and any other Id-based reference) keeps pointing at the same logical node.
-                var oldByIdentity = new Dictionary<string, Queue<ServerEntry>>(StringComparer.Ordinal);
-                foreach (var s in removed)
+                bool Current() => _settings?.ServerWritesSealed != true && IsKnownSubscription(sub) && string.Equals(urlAtFetch, sub.Url, StringComparison.Ordinal)
+                    && hwidAtFetch == sub.SendHwid;
+                bool applied = false, saved = false;
+                await _serversWriteLock.WaitAsync();
+                try
                 {
-                    var key = BuildNodeIdentityKey(s);
-                    if (!oldByIdentity.TryGetValue(key, out var matches))
-                    {
-                        matches = new Queue<ServerEntry>();
-                        oldByIdentity[key] = matches;
-                    }
-                    matches.Enqueue(s);
+                    if (!Current()) return (urlAtFetch, hwidAtFetch);
+                    var removed = Servers.Where(s => s.SubscriptionId == sub.Id).ToList();
+                    bool ActiveWouldDisappear() => IsProxyRunning && removed.Any(old => old.IsActive && !newEntries.Any(row => row.Id == old.Id));
+                    // A refresh is not consent to switch the live tunnel to a different node.
+                    bool ConcurrentSafe() => Current() && !ActiveWouldDisappear();
+                    await SubscriptionReplacement.CommitAsync(removed, newEntries,
+                        async rows =>
+                        {
+                            await save(Servers.Where(s => s.SubscriptionId != sub.Id).Concat(rows));
+                            saved = true;
+                        },
+                        rows =>
+                        {
+                            var wasSelectedId = SelectedServer?.Id;
+                            MutateServersInBatch(() =>
+                            {
+                                foreach (var s in removed) Servers.Remove(s);
+                                foreach (var s in rows) Servers.Add(s);
+                            });
+                            if (wasSelectedId != null)
+                                SelectedServer = Servers.FirstOrDefault(s => s.Id == wasSelectedId)
+                                    ?? rows.FirstOrDefault() ?? Servers.FirstOrDefault();
+                            sub.Usage = candidate.Usage;
+                            sub.LastUpdated = DateTimeOffset.Now;
+                            sub.LastError = null;
+                            applied = true;
+                        }, ConcurrentSafe);
+                    // URL edit/delete while the atomic file write was pending: undo its staged
+                    // snapshot on disk. The in-memory list has not been changed.
+                    if (!applied && saved && _settings?.ServerWritesSealed != true) await save(Servers);
+                    if (!applied && Current() && ActiveWouldDisappear()) throw new ActiveSubscriptionNodeRemovedException();
                 }
-
-                var reusedIds = new HashSet<string>(StringComparer.Ordinal);
-                for (int i = 0; i < newEntries.Count; i++)
+                catch (Exception ex)
                 {
-                    var e = newEntries[i];
-                    if (!oldByIdentity.TryGetValue(BuildNodeIdentityKey(e), out var matches)
-                        || matches.Count == 0)
-                        continue;
-
-                    var match = matches.Dequeue();
-                    if (match.IsActive)
-                    {
-                        // The node carrying the live connection survived the refresh: keep
-                        // the existing instance (it is removed and re-added in the batch
-                        // below) so _activeServer, the detail panel and the IsActive marker
-                        // stay valid — the tunnel is never touched. Identity-key fields are
-                        // equal by construction, but config outside the key (fingerprint,
-                        // ECH, finalmask, WireGuard keys, ...) may have changed, so carry
-                        // the full fresh config onto the live instance; the running session
-                        // keeps its old parameters until the next (re)connect.
-                        match.CopyConfigFrom(e);
-                        newEntries[i] = match;
-                        if (!string.IsNullOrWhiteSpace(match.Id))
-                            reusedIds.Add(match.Id);
-                        continue;
-                    }
-
-                    if (!string.IsNullOrWhiteSpace(match.Id) && reusedIds.Add(match.Id))
-                        e.Id = match.Id;
-                    e.IsFavorite = match.IsFavorite;
+                    Debug.WriteLine($"[Subscriptions] Refresh commit failed: {ex.GetType().Name}");
+                    sub.LastError = Loc.Format("Subscription_UpdateFailed", Loc.GetString(ex is ActiveSubscriptionNodeRemovedException ? "Subscription_ActiveWouldDisappear" : ex is DamagedSubscriptionException ? "Subscription_DamagedData" : "Subscription_SaveFailed"));
+                    return (urlAtFetch, hwidAtFetch);
                 }
+                finally { _serversWriteLock.Release(); }
 
-                MutateServersInBatch(() =>
-                {
-                    foreach (var s in removed) Servers.Remove(s);
-                    foreach (var e in newEntries) Servers.Add(e);
-                });
-
-                if (wasSelectedId != null)
-                {
-                    // The rebuild clears the ListView selection; put it back on the surviving
-                    // node, or move it to the first fresh node when it was replaced.
-                    SelectedServer = Servers.FirstOrDefault(s => s.Id == wasSelectedId)
-                                     ?? newEntries.FirstOrDefault()
-                                     ?? Servers.FirstOrDefault();
-                }
-
-                sub.LastUpdated = DateTimeOffset.Now;
-                sub.LastError   = null;
-
-                await SaveAsync();
-
-                // Connected to a node of THIS subscription that did not survive the refresh:
-                // hand the session over to the first fresh node instead of leaving a ghost
-                // tunnel whose node no longer exists in the list. Gated on hadActiveNode
-                // (captured before the mutation) rather than "no server is active anywhere"
-                // — the latter is also true after a preset import leaves the proxy running
-                // with no active marker, which would otherwise hijack the session on the
-                // next unrelated subscription refresh.
-                if (hadActiveNode && IsProxyRunning && !Servers.Any(s => s.IsActive) &&
-                    RequestSwitchToSelectedServer != null)
-                {
-                    var fallback = newEntries.FirstOrDefault();
-                    if (fallback != null)
-                    {
-                        SelectedServer = fallback;
-                        await RequestSwitchToSelectedServer();
-                    }
-                }
+                if (!applied) return (urlAtFetch, hwidAtFetch);
+                ServersChanged?.Invoke(this, EventArgs.Empty);
 
                 return (urlAtFetch, hwidAtFetch);
             }
@@ -1580,7 +1596,7 @@ namespace XrayUI.ViewModels
                 try
                 {
                     if (IsKnownSubscription(sub))
-                        await UpsertSubscriptionAsync(sub);
+                        await upsert(sub);
                 }
                 finally
                 {
@@ -1591,32 +1607,6 @@ namespace XrayUI.ViewModels
                 }
             }
         }
-
-        // Case-insensitive identifiers (host, protocol, uuid, etc.) are lowercased so a
-        // subscription that re-emits "Example.com" still matches a stored "example.com".
-        // Case-sensitive material (credentials, paths, base64/hex keys) is only trimmed.
-        private static string BuildNodeIdentityKey(ServerEntry s) =>
-            string.Join("|",
-                NormalizeIdentityPart(s.Protocol),
-                NormalizeIdentityPart(s.Host),
-                s.Port.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                NormalizeIdentityPart(s.Network),
-                NormalizeIdentityPart(s.Security),
-                s.Path?.Trim() ?? string.Empty,
-                NormalizeIdentityPart(s.WsHost),
-                NormalizeIdentityPart(s.Sni),
-                NormalizeIdentityPart(s.Encryption),
-                s.Username?.Trim() ?? string.Empty,
-                s.Password?.Trim() ?? string.Empty,
-                NormalizeIdentityPart(s.Uuid),
-                s.AlterId.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                s.VlessEncryption?.Trim() ?? string.Empty,
-                s.Flow?.Trim() ?? string.Empty,
-                s.PublicKey?.Trim() ?? string.Empty,
-                s.ShortId?.Trim() ?? string.Empty);
-
-        private static string NormalizeIdentityPart(string? value) =>
-            value?.Trim().ToLowerInvariant() ?? string.Empty;
 
         private async Task EditSubscriptionAsync(SubscriptionEntry sub)
         {

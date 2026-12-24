@@ -62,6 +62,14 @@ public partial class App
                 await encoder.FlushAsync();
                 File.AppendAllText(log, $"PASS {filename}: {bitmap.PixelWidth}x{bitmap.PixelHeight}; toolbar {bar.ActualWidth:0}x{bar.ActualHeight:0}\n");
             }
+            await ServerListViewModel.ExerciseSmartSelectionSmokeAsync();
+            File.AppendAllText(log, "PASS smart selection orchestration with synthetic probes.\n");
+            await toolbar.ExerciseQualityPanelAsync();
+            File.AppendAllText(log, "PASS smart selection controls: five localized profiles, explicit opt-in, per-node exclusion/include, explicit manual target used exactly once, and real command bindings; synthetic profile only.\n");
+            await Capture("quality-dark.png", ElementTheme.Dark, 440);
+            await Capture("quality-light.png", ElementTheme.Light, 440);
+            await Capture("quality-narrow.png", ElementTheme.Dark, 236);
+            toolbar.CloseQualityPanelSmoke();
             await Capture("toolbar-dark.png", ElementTheme.Dark, 440);
             await Capture("toolbar-light.png", ElementTheme.Light, 440);
             await Capture("toolbar-narrow.png", ElementTheme.Dark, 236);

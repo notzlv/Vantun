@@ -192,6 +192,62 @@
                      Text="{x:Bind ViewModel.ToolbarRefreshFeedback, Mode=OneWay}"
                      Visibility="{x:Bind ViewModel.ToolbarFeedbackVisibility, Mode=OneWay}"
                      AutomationProperties.LiveSetting="Polite" />
+          <!-- Expanded on demand: keep the server list compact and usable at narrow widths. -->
+          <Expander x:Name="QualityExpander" Margin="0,6,0,0" Padding="10,8"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    AutomationProperties.LabeledBy="{Binding ElementName=QualityHeading}">
+            <Expander.Header>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalAlignment="Center">
+                <FontIcon Glyph="&#xE9D9;" FontSize="15" VerticalAlignment="Center" />
+                <TextBlock x:Name="QualityHeading" x:Uid="Quality_Title" Grid.Column="1"
+                           Text="Server selection" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Grid>
+            </Expander.Header>
+            <ScrollViewer MaxHeight="255" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+              <StackPanel Spacing="8" Padding="2,2,6,4">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBlock x:Name="QualityAutoLabel" x:Uid="Quality_AutoLabel" Text="Auto-select on connect"
+                             TextWrapping="Wrap" VerticalAlignment="Center" />
+                  <ToggleSwitch x:Name="QualityAutoSwitch" Grid.Column="1" MinWidth="0"
+                                OffContent="" OnContent="" IsOn="{x:Bind ViewModel.SmartAutoEnabled, Mode=TwoWay}"
+                                AutomationProperties.AutomationId="QualityAutoSwitch"
+                                AutomationProperties.LabeledBy="{Binding ElementName=QualityAutoLabel}" />
+                </Grid>
+                <TextBlock x:Uid="Quality_AutoHelp" Text="Only applies to the next connection."
+                           TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <ComboBox x:Name="QualityProfileBox" x:Uid="Quality_ProfileBox" Header="Profile"
+                          HorizontalAlignment="Stretch" SelectedIndex="{x:Bind ViewModel.QualityProfileIndex, Mode=TwoWay}"
+                          AutomationProperties.AutomationId="QualityProfile">
+                  <ComboBoxItem x:Uid="Quality_ProfileBalanced" Content="Balanced" />
+                  <ComboBoxItem x:Uid="Quality_ProfileLatency" Content="Low latency" />
+                  <ComboBoxItem x:Uid="Quality_ProfileSpeed" Content="Download speed" />
+                  <ComboBoxItem x:Uid="Quality_ProfileStability" Content="Stability" />
+                  <ComboBoxItem x:Uid="Quality_ProfileAI" Content="AI services" />
+                </ComboBox>
+                <TextBlock x:Uid="Quality_AIHelp" TextWrapping="Wrap" FontSize="12"
+                           Visibility="{x:Bind views:ServerListControl.QualityAiHelpVisibility(ViewModel.QualityProfileIndex), Mode=OneWay}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock x:Uid="Quality_SpeedHelp" TextWrapping="Wrap" FontSize="12"
+                           Visibility="{x:Bind views:ServerListControl.QualitySpeedHelpVisibility(ViewModel.QualityProfileIndex), Mode=OneWay}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Grid HorizontalAlignment="Left">
+                  <Button x:Name="FindQualityButton" x:Uid="Quality_FindButton" Content="Find best"
+                          Command="{x:Bind ViewModel.EvaluateQualityCommand}" Style="{ThemeResource AccentButtonStyle}"
+                          Visibility="{x:Bind ViewModel.SmartEvaluationRunning, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
+                          AutomationProperties.AutomationId="QualityFindBest" />
+                  <Button x:Name="CancelQualityButton" x:Uid="Quality_CancelButton" Content="Cancel"
+                          Command="{x:Bind ViewModel.CancelQualityCommand}" AutomationProperties.AutomationId="QualityCancel"
+                          Visibility="{x:Bind ViewModel.SmartEvaluationRunning, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                </Grid>
+                <TextBlock x:Name="QualityStatus" Text="{x:Bind ViewModel.SmartQualityStatus, Mode=OneWay}" FontSize="12"
+                           Visibility="{x:Bind views:ServerListControl.QualityTextVisibility(ViewModel.SmartQualityStatus), Mode=OneWay}"
+                           TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock x:Name="QualitySummary" Text="{x:Bind ViewModel.SmartQualitySummary, Mode=OneWay}"
+                           Visibility="{x:Bind views:ServerListControl.QualityTextVisibility(ViewModel.SmartQualitySummary), Mode=OneWay}"
+                           TextWrapping="Wrap" FontSize="13" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+            </ScrollViewer>
+          </Expander>
         </StackPanel>
         <Grid Grid.Row="2"
               Margin="0,12,0,0"

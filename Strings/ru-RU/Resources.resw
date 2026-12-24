@@ -1711,4 +1711,37 @@
   <data name="PingMethod_Help_head" xml:space="preserve"><value>Тот же маршрут через прокси, но запрашиваются только заголовки (HEAD). Нужен ответ 204.</value></data>
   <data name="PingMethod_Help_connect" xml:space="preserve"><value>Проверяет TCP-порт входного узла по маршруту Windows, не через выбранный прокси. Для UDP-серверов не подходит. Не подтверждает доступ в интернет.</value></data>
   <data name="PingMethod_Help_icmp" xml:space="preserve"><value>Измеряет ответ узла на системный ping, не через выбранный прокси. ICMP может быть заблокирован даже у рабочего сервера.</value></data>
+  <data name="Subscription_DamagedData" xml:space="preserve"><value>Подписка содержит неполные или повреждённые данные.</value></data>
+  <data name="Subscription_SaveFailed" xml:space="preserve"><value>Не удалось сохранить обновление подписки.</value></data>
+  <data name="Quality_Title.Text" xml:space="preserve"><value>Подбор сервера</value></data>
+  <data name="Quality_AutoLabel.Text" xml:space="preserve"><value>Автовыбор при подключении</value></data>
+  <data name="Quality_AutoHelp.Text" xml:space="preserve"><value>Подбор не переключает активный VPN. Включите автовыбор, чтобы при следующем подключении использовать рекомендацию.</value></data>
+  <data name="Quality_ProfileBox.Header" xml:space="preserve"><value>Что важнее</value></data>
+  <data name="Quality_ProfileBalanced.Content" xml:space="preserve"><value>Баланс</value></data>
+  <data name="Quality_ProfileLatency.Content" xml:space="preserve"><value>Низкий пинг</value></data>
+  <data name="Quality_ProfileSpeed.Content" xml:space="preserve"><value>Скорость загрузки</value></data>
+  <data name="Quality_ProfileStability.Content" xml:space="preserve"><value>Стабильность</value></data>
+  <data name="Quality_ProfileAI.Content" xml:space="preserve"><value>Доступ к ИИ</value></data>
+  <data name="Quality_SpeedHelp.Text" xml:space="preserve"><value>«Баланс» и «Скорость загрузки»: по кнопке ниже до трёх узлов загрузят с Hetzner до 256 КиБ каждый. Это оценка скорости до тестового сервера, не максимум линии.</value></data>
+  <data name="Quality_FindButton.Content" xml:space="preserve"><value>Найти лучший</value></data>
+  <data name="Quality_CancelButton.Content" xml:space="preserve"><value>Отменить</value></data>
+  <data name="Quality_Exclude" xml:space="preserve"><value>Исключить из автовыбора</value></data>
+  <data name="Quality_UseOnce" xml:space="preserve"><value>Выбрать для следующего подключения</value></data>
+  <data name="Quality_Include" xml:space="preserve"><value>Вернуть в автовыбор</value></data>
+  <data name="Quality_Progress" xml:space="preserve"><value>Проверено узлов: {0} из {1}</value></data>
+  <data name="Quality_Deep" xml:space="preserve"><value>Повторная проверка кандидатов: {0}</value></data>
+  <data name="Quality_SpeedTesting" xml:space="preserve"><value>Оцениваем скорость загрузки…</value></data>
+  <data name="Quality_Cancelled" xml:space="preserve"><value>Подбор отменён.</value></data>
+  <data name="Quality_NoCandidates" xml:space="preserve"><value>Нет подходящих серверов в этом списке.</value></data>
+  <data name="Quality_NoResults" xml:space="preserve"><value>Нет сервера с подтверждённым ответом через прокси.</value></data>
+  <data name="Quality_Failed" xml:space="preserve"><value>Не удалось завершить подбор. Попробуйте ещё раз.</value></data>
+  <data name="Quality_Recommended" xml:space="preserve"><value>Рекомендация: {0} · {1} мс</value></data>
+  <data name="Quality_Backups" xml:space="preserve"><value>Резерв: {0}</value></data>
+  <data name="Quality_Fallback" xml:space="preserve"><value>Для этого профиля пока мало данных. Использована сбалансированная оценка.</value></data>
+  <data name="Quality_Done" xml:space="preserve"><value>Подбор завершён.</value></data>
+  <data name="Quality_SpeedValue" xml:space="preserve"><value>{0} Мбит/с</value></data>
+  <data name="Quality_AIHelp.Text" xml:space="preserve"><value>Учитывается ответ OpenAI API без входа. Это не подтверждает доступ к аккаунту или другим ИИ-сервисам.</value></data>
+  <data name="Subscription_ActiveWouldDisappear" xml:space="preserve"><value>В новой подписке нет подключённого сервера. Отключите VPN и повторите обновление.</value></data>
+  <data name="Check_UnverifiedProbeRoute" xml:space="preserve"><value>Не измерено: нельзя подтвердить независимый маршрут проверки при активном TUN.</value></data>
+  <data name="Latency_NotMeasured" xml:space="preserve"><value>Не измерено</value></data>
 </root>

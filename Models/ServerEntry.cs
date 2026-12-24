@@ -264,6 +264,7 @@ namespace XrayUI.Models
         public string LatencyText => LatencyMs switch
         {
             null   => string.Empty,
+            XrayUI.Services.ProbePathGuard.Unmeasurable => Loc.GetString("Latency_NotMeasured"),
             -1     => L.ServerDetail_Timeout,
             < 0    => L.ServerDetail_Failed,
             int ms when IsCachedLatency => Loc.Format("Latency_Cached", Loc.Format("ServerDetail_LatencyMs", ms)),

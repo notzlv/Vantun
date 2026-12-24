@@ -158,6 +158,15 @@ namespace XrayUI.Views
             if (!ReferenceEquals(ViewModel.SelectedServer, server))
                 ViewModel.SelectedServer = server;
 
+            // A deliberate double tap while disconnected pins this row for the next start
+            // without connecting. The existing switch command still handles active sessions.
+            if (!ViewModel.IsProxyRunning && ViewModel.SmartAutoEnabled && ViewModel.CanRunSelectedServer)
+            {
+                ViewModel.UseManualQualityTargetOnce(server);
+                e.Handled = true;
+                return;
+            }
+
             var command = SwitchToSelectedServerCommand;
             if (command is null || !command.CanExecute(null))
                 return;
@@ -238,6 +247,21 @@ namespace XrayUI.Views
                 if (server != null) await ShowDiagnosisAsync(server);
             };
             flyout.Items.Add(diagnose);
+            var exclusion = CreateMenuItem(Loc.GetString(ViewModel.IsAutoExcluded(server) ? "Quality_Include" : "Quality_Exclude"), "\uE8B7");
+            exclusion.Command = ViewModel.ToggleAutoExclusionCommand;
+            exclusion.CommandParameter = server;
+            AutomationProperties.SetAutomationId(exclusion, "QualityToggleExclusion");
+            if (ViewModel.SmartAutoEnabled)
+            {
+                var useOnce = CreateMenuItem(Loc.GetString("Quality_UseOnce"), "\uE73E");
+                useOnce.CommandParameter = server;
+                useOnce.Command = new RelayCommand<ServerEntry>(
+                    target => ViewModel.UseManualQualityTargetOnce(target),
+                    target => target != null && ReferenceEquals(target, ViewModel.SelectedServer) && ViewModel.CanRunSelectedServer);
+                AutomationProperties.SetAutomationId(useOnce, "QualityUseManualOnce");
+                flyout.Items.Add(useOnce);
+            }
+            flyout.Items.Add(exclusion);
             flyout.Items.Add(favoriteItem);
             flyout.Items.Add(editItem);
             flyout.Items.Add(shareItem);
@@ -263,6 +287,10 @@ namespace XrayUI.Views
 
         private void TestModeRealItem_Click(object sender, RoutedEventArgs e)
             => ViewModel.LatencyTestMode = "real";
+
+        public static Visibility QualityTextVisibility(string? value) => string.IsNullOrWhiteSpace(value) ? Visibility.Collapsed : Visibility.Visible;
+        public static Visibility QualitySpeedHelpVisibility(int profile) => profile is 0 or 2 ? Visibility.Visible : Visibility.Collapsed;
+        public static Visibility QualityAiHelpVisibility(int profile) => profile == 4 ? Visibility.Visible : Visibility.Collapsed;
 
         // Toolbar icon visibility derived from the latency-test mode (bound from XAML).
         public static Visibility ConnectModeIconVisibility(string mode)
@@ -291,6 +319,7 @@ namespace XrayUI.Views
         {
             var key = milliseconds switch
             {
+                XrayUI.Services.ProbePathGuard.Unmeasurable => "StateNeutralBrush",
                 < 0   => "LatencyFailBrush",
                 < 200 => "LatencyGoodBrush",
                 _     => "LatencyHighBrush",

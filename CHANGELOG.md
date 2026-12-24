@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.6-alpha] (local checkpoint)
+
+- Add bounded, protected per-node quality history, five profiles, explicit server selection, standby nodes and opt-in selection at connect. Never infer speed from ping.
+- Measure bounded download samples on up to three candidates; do not score unverified probe paths under TUN.
+- Retain the last working subscription on invalid responses or write errors; preserve favourites and stable identity; do not switch a running VPN when the active node is removed.
+- 545 unit tests, 64 packaged regression checks (before the final manual-menu refinement) and repeat isolated WinUI checks passed. No live VPN switching or real bandwidth claims.
+
 ## [1.0.5-alpha] - 2026-12-24
 
 - Fix the server detail latency caption and help text when switching between proxy GET/HEAD, TCP and ICMP; identify TCP/ICMP as entry-node diagnostics, not proxy latency.

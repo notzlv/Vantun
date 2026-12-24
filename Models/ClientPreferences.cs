@@ -18,6 +18,9 @@ internal static class ProbeMethods
 public sealed class ClientPreferences
 {
     public bool AutoRecover { get; set; }
+    public bool SmartAutoEnabled { get; set; } // Off until the user explicitly enables it.
+    public int QualityProfileIndex { get; set; }
+    public string[] QualityExcludedIds { get; set; } = [];
     public bool? PreferTun { get; set; }
     public string Sort { get; set; } = "Default";
     public string? Group { get; set; }
@@ -30,5 +33,7 @@ public sealed class ClientPreferences
         PreferTun ??= legacyTun;
         if (Sort is not ("Active" or "Latency" or "Protocol")) Sort = "Default";
         Probe = ProbeMethods.Normalize(Probe);
+        QualityProfileIndex = System.Math.Clamp(QualityProfileIndex,0,4);
+        QualityExcludedIds ??= [];
     }
 }

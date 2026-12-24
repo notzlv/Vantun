@@ -7,10 +7,15 @@ using XrayUI.Models;
 
 namespace XrayUI.Services;
 
+internal sealed class DamagedSubscriptionException : System.FormatException { }
+
 internal static class SubscriptionDownloadLimits
 {
     internal const int MaxBodyBytes = 4 * 1024 * 1024;
     internal const int MaxNodes = 5000;
+
+    internal static bool IsPartial(HttpResponseMessage response) => response.StatusCode == System.Net.HttpStatusCode.PartialContent
+        || response.Content.Headers.ContentRange != null;
 
     // Do not trust Content-Length: stream with a hard cap, even for chunked responses.
     internal static async Task<string> ReadBodyAsync(HttpContent content, CancellationToken ct)
@@ -28,6 +33,8 @@ internal static class SubscriptionDownloadLimits
                 throw new InvalidDataException("Subscription too large.");
             await output.WriteAsync(buffer.AsMemory(0, n), ct);
         }
+        if (content.Headers.ContentLength is long expected && output.Length != expected)
+            throw new DamagedSubscriptionException();
         using var bounded = new ByteArrayContent(output.ToArray());
         bounded.Headers.ContentType = content.Headers.ContentType;
         return await bounded.ReadAsStringAsync(ct);

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -50,7 +50,7 @@ public class TunService
     /// ignored. Returning <see langword="null"/> preserves the old process-routing fallback when
     /// Windows exposes no usable interface.
     /// </summary>
-    public string? ResolveOutboundInterface(string? configuredInterface)
+    public string? ResolveOutboundInterface(string? configuredInterface, bool requireVerifiedHardware = false)
     {
         var configured = XrayConfigBuilder.NormalizeTunOutboundInterface(configuredInterface);
 
@@ -63,14 +63,14 @@ public class TunService
                 var match = interfaces.FirstOrDefault(ni =>
                     string.Equals(ni.Name, configured, StringComparison.OrdinalIgnoreCase)
                     && ni.OperationalStatus == OperationalStatus.Up
-                    && !IsTunLikeInterface(ni));
+                    && !IsTunLikeInterface(ni) && (!requireVerifiedHardware || (IsAutomaticOutboundCandidate(ni) && ProbePhysicalInterface.IsVerified(ni.Id))));
                 if (match is not null)
                     return match.Name;
                 Debug.WriteLine($"[TunService] 配置的测速出口网卡不可用,回退自动选择: {configured}");
             }
 
             var candidate = interfaces
-                .Where(IsAutomaticOutboundCandidate)
+                .Where(ni => IsAutomaticOutboundCandidate(ni) && (!requireVerifiedHardware || ProbePhysicalInterface.IsVerified(ni.Id)))
                 // Prefer an IPv4 gateway because the speed-test target and most node endpoints
                 // are IPv4-capable. Speed provides a deterministic tie-break for multi-NIC PCs.
                 .OrderByDescending(HasIPv4Gateway)
@@ -86,7 +86,7 @@ public class TunService
             Debug.WriteLine($"[TunService] 自动选择测速出口网卡失败: {ex.Message}");
             // Enumeration itself failed, so the stale-name check never ran — an explicit user
             // choice is still the best remaining guess.
-            if (configured is not null)
+            if (!requireVerifiedHardware && configured is not null)
                 return configured;
         }
 

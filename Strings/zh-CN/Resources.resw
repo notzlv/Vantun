@@ -1735,4 +1735,37 @@
   <data name="PingMethod_Help_head" xml:space="preserve"><value>沿同一代理路径仅请求响应头（HEAD），需要 HTTP 204 响应。</value></data>
   <data name="PingMethod_Help_connect" xml:space="preserve"><value>通过 Windows 路由测试入口节点的 TCP 端口，不经过所选代理。不适用于仅用 UDP 的节点，不能确认互联网连接。</value></data>
   <data name="PingMethod_Help_icmp" xml:space="preserve"><value>通过 Windows 路由对入口主机执行 ICMP ping，不经过所选代理。可用的服务器也可能屏蔽 ICMP。</value></data>
+  <data name="Subscription_DamagedData" xml:space="preserve"><value>订阅数据不完整或格式错误。</value></data>
+  <data name="Subscription_SaveFailed" xml:space="preserve"><value>无法保存订阅更新。</value></data>
+  <data name="Quality_Title.Text" xml:space="preserve"><value>服务器优选</value></data>
+  <data name="Quality_AutoLabel.Text" xml:space="preserve"><value>连接时自动选择</value></data>
+  <data name="Quality_AutoHelp.Text" xml:space="preserve"><value>优选不会切换当前 VPN。开启自动选择后，下次连接时将采用推荐节点。</value></data>
+  <data name="Quality_ProfileBox.Header" xml:space="preserve"><value>优先考虑</value></data>
+  <data name="Quality_ProfileBalanced.Content" xml:space="preserve"><value>均衡</value></data>
+  <data name="Quality_ProfileLatency.Content" xml:space="preserve"><value>低延迟</value></data>
+  <data name="Quality_ProfileSpeed.Content" xml:space="preserve"><value>下载速度</value></data>
+  <data name="Quality_ProfileStability.Content" xml:space="preserve"><value>稳定性</value></data>
+  <data name="Quality_ProfileAI.Content" xml:space="preserve"><value>AI 访问</value></data>
+  <data name="Quality_SpeedHelp.Text" xml:space="preserve"><value>在“均衡”和“下载速度”模式下，点击下方按钮会通过最多三个节点分别从 Hetzner 下载最多 256 KiB 数据。结果仅代表到该测试服务器的速度，并非线路峰值。</value></data>
+  <data name="Quality_FindButton.Content" xml:space="preserve"><value>优选服务器</value></data>
+  <data name="Quality_CancelButton.Content" xml:space="preserve"><value>取消</value></data>
+  <data name="Quality_Exclude" xml:space="preserve"><value>从自动选择中排除</value></data>
+  <data name="Quality_UseOnce" xml:space="preserve"><value>下次连接时使用此节点</value></data>
+  <data name="Quality_Include" xml:space="preserve"><value>加入自动选择</value></data>
+  <data name="Quality_Progress" xml:space="preserve"><value>已检测节点：{0}/{1}</value></data>
+  <data name="Quality_Deep" xml:space="preserve"><value>正在复测候选节点：{0}</value></data>
+  <data name="Quality_SpeedTesting" xml:space="preserve"><value>正在估算下载速度…</value></data>
+  <data name="Quality_Cancelled" xml:space="preserve"><value>已取消优选。</value></data>
+  <data name="Quality_NoCandidates" xml:space="preserve"><value>此列表中没有可用候选服务器。</value></data>
+  <data name="Quality_NoResults" xml:space="preserve"><value>没有服务器通过代理返回有效响应。</value></data>
+  <data name="Quality_Failed" xml:space="preserve"><value>未能完成优选，请重试。</value></data>
+  <data name="Quality_Recommended" xml:space="preserve"><value>推荐：{0} · {1} 毫秒</value></data>
+  <data name="Quality_Backups" xml:space="preserve"><value>备用：{0}</value></data>
+  <data name="Quality_Fallback" xml:space="preserve"><value>当前配置的数据不足，已使用均衡评分。</value></data>
+  <data name="Quality_Done" xml:space="preserve"><value>优选已完成。</value></data>
+  <data name="Quality_SpeedValue" xml:space="preserve"><value>{0} Mbit/s</value></data>
+  <data name="Quality_AIHelp.Text" xml:space="preserve"><value>参考未登录时 OpenAI API 的响应。这不代表可访问账号或其他 AI 服务。</value></data>
+  <data name="Subscription_ActiveWouldDisappear" xml:space="preserve"><value>新订阅中没有当前连接的服务器。请断开 VPN 后重试更新。</value></data>
+  <data name="Check_UnverifiedProbeRoute" xml:space="preserve"><value>未测量：启用 TUN 时无法验证独立的测试路由。</value></data>
+  <data name="Latency_NotMeasured" xml:space="preserve"><value>未测量</value></data>
 </root>

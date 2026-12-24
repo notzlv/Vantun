@@ -68,7 +68,13 @@ public partial class ControlPanelViewModel
         if (IsTunMode && !IsCustomConfigActive && !net.Tun) return Health.TunMissing;
         // A custom profile may expose only authenticated or protocol-specific inbounds.
         if (IsCustomConfigActive || ActiveLocalProxyPort is not int port) return Health.Healthy;
-        return await ConnectionChecks.ReachableAsync(port, ct) ? Health.Healthy : Health.NoResponse;
+        var node = _activeServer;
+        var reachable = await ConnectionChecks.ReachableAsync(port, ct);
+        ct.ThrowIfCancellationRequested();
+        if (node != null && ReferenceEquals(node,_activeServer) && !IsReapplying
+            && _qualityRoutesViaNode && !IsCustomConfigActive && !IsTunMode)
+            RecordRouteHealth?.Invoke(node,reachable);
+        return reachable ? Health.Healthy : Health.NoResponse;
     }
 
     private void HealthText(string? text)
@@ -181,6 +187,7 @@ public partial class ControlPanelViewModel
         if (!await _xray.StartAsync(config)) throw new InvalidOperationException();
         if (_exiting) { _xray.StopForShutdown(); return; }
         _activeLocalProxyPort = config.SystemProxyPort;
+        _qualityRoutesViaNode = config.IsUnconditionalProxyRoute;
         if (IsTunMode)
         {
             _currentTunServerHost = settings.LastTunServerHost = config.DialedHost;

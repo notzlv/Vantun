@@ -12,7 +12,7 @@ namespace XrayUI.Services
     /// </summary>
     public static class SubscriptionParser
     {
-        public static List<ServerEntry> Parse(string raw)
+        public static List<ServerEntry> Parse(string raw, bool requireComplete = false)
         {
             if (string.IsNullOrWhiteSpace(raw))
                 return [];
@@ -21,14 +21,28 @@ namespace XrayUI.Services
 
             var text = (TryDecodeBase64Payload(raw) ?? raw).TrimStart('\uFEFF');
 
+            if (requireComplete && (text.TrimStart().StartsWith("<", StringComparison.Ordinal) || text.Contains('\0')))
+                throw new DamagedSubscriptionException();
+            bool unexpectedLine = false;
             var entries = new List<ServerEntry>();
             foreach (var line in text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
             {
-                var entry = NodeLinkParser.Parse(line.Trim());
+                var row = line.Trim();
+                var entry = NodeLinkParser.Parse(row);
+                if (requireComplete && entry == null && row.Length != 0 && !row.StartsWith("#") && !row.StartsWith(";") && !row.StartsWith("//"))
+                {
+                    // Unknown schemes may be valid for another client. A broken known link or
+                    // arbitrary text among real links must not silently reduce a working feed.
+                    int schemeEnd = row.IndexOf("://", StringComparison.Ordinal);
+                    bool otherScheme = schemeEnd > 0 && Uri.CheckSchemeName(row[..schemeEnd])
+                        && row[..schemeEnd].ToLowerInvariant() is not ("ss" or "vmess" or "vless" or "trojan" or "hysteria2" or "socks5" or "anytls");
+                    if (!otherScheme) unexpectedLine = true;
+                }
                 if (entry != null)
                 {
                     if (entries.Count >= SubscriptionDownloadLimits.MaxNodes)
                         throw new System.IO.InvalidDataException("Too many subscription nodes.");
+                    if (requireComplete) ValidateNode(entry);
                     entries.Add(entry);
                 }
             }
@@ -37,12 +51,14 @@ namespace XrayUI.Services
             // list never pays for a YAML parse. The order is safe for Clash configs because no
             // supported link scheme (deliberately no http://) matches one of their lines, such as
             // a health-check URL folded onto its own line.
+            if (entries.Count != 0 && unexpectedLine) throw new DamagedSubscriptionException();
             if (entries.Count == 0)
             {
                 try
                 {
-                    entries.AddRange(ClashConfigParser.Parse(text).Nodes);
+                    entries.AddRange(ClashConfigParser.Parse(text, requireComplete).Nodes);
                 }
+                catch (DamagedSubscriptionException) { throw; }
                 catch
                 {
                     // Not valid YAML either — caller treats an empty list as "nothing parsed".
@@ -52,6 +68,16 @@ namespace XrayUI.Services
             if (entries.Count > SubscriptionDownloadLimits.MaxNodes)
                 throw new System.IO.InvalidDataException("Too many subscription nodes.");
             return entries;
+        }
+
+        internal static void ValidateNode(ServerEntry e)
+        {
+            if (string.IsNullOrWhiteSpace(e.Host) || e.Port is < 1 or > 65535 ||
+                (e.Protocol is "vless" or "vmess" && string.IsNullOrWhiteSpace(e.Uuid)) ||
+                (e.Protocol is "ss" && (string.IsNullOrWhiteSpace(e.Encryption) || string.IsNullOrEmpty(e.Password))) ||
+                (e.Protocol is "trojan" or "hysteria2" or "anytls" && string.IsNullOrEmpty(e.Password)) ||
+                (e.Protocol == "wireguard" && (string.IsNullOrWhiteSpace(e.WgPrivateKey) || string.IsNullOrWhiteSpace(e.WgPublicKey))))
+                throw new DamagedSubscriptionException();
         }
 
         private static string? TryDecodeBase64Payload(string raw)

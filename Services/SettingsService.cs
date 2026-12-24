@@ -20,6 +20,36 @@ namespace XrayUI.Services
 
         private static readonly string LatencyFile = Path.Combine(DataDir, "latency.json");
 
+        private static readonly string QualityFile = Path.Combine(DataDir, "quality.json");
+
+        internal async Task<ServerQualityHistory> LoadQualityAsync()
+        {
+            try
+            {
+                var info = new FileInfo(QualityFile);
+                if (info.Exists && info.Length <= 12 * 1024 * 1024)
+                {
+                    var protectedJson = await File.ReadAllTextAsync(QualityFile).ConfigureAwait(false);
+                    return ServerQualityHistory.FromJson(SecureLocalConfig.ReadQuality(protectedJson));
+                }
+            }
+            catch (Exception ex) { Debug.WriteLine("[Quality] Cache unavailable: " + ex.GetType().Name); }
+            return new();
+        }
+        internal async Task<bool> SaveQualityAsync(ServerQualityHistory history)
+        {
+            await _writeGate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                if (_writesSealed || _serverReadFailed) return false;
+                string envelope = await Task.Run(() => SecureLocalConfig.ProtectQuality(history.ToJson())).ConfigureAwait(false);
+                await AtomicFile.WriteAllTextAsync(QualityFile, envelope).ConfigureAwait(false);
+                return true;
+            }
+            catch (Exception ex) { Debug.WriteLine("[Quality] Cache not saved: " + ex.GetType().Name); return false; }
+            finally { _writeGate.Release(); }
+        }
+
         internal async Task<LatencyCache> LoadLatencyAsync()
         {
             try
@@ -59,7 +89,8 @@ namespace XrayUI.Services
         // straight afterwards. Any other write before exit would come from state loaded before
         // the reset (a held AppSettings instance, the live server list) and bring the wiped data
         // back. Only touched under _writeGate.
-        private bool _writesSealed;
+        private volatile bool _writesSealed;
+        internal bool ServerWritesSealed => _writesSealed;
 
         public SettingsService()
         {
@@ -120,6 +151,7 @@ namespace XrayUI.Services
                 // restart, which prunes every ID the (now empty) server list no longer has.
                 File.Delete(AppPaths.RecentConnectionsPath);
                 File.Delete(LatencyFile);
+                File.Delete(QualityFile);
                 // Jump-list launches put the node ID in the lifecycle log's START lines, i.e. the
                 // same timestamped history as the recent list. The restart that follows writes
                 // this process's EXIT into a fresh file.
@@ -304,7 +336,7 @@ namespace XrayUI.Services
             }
         }
 
-        public async Task SaveServersAsync(IEnumerable<ServerEntry> servers, bool explicitlyReplaceUnreadable = false)
+        public async Task SaveServersAsync(IEnumerable<ServerEntry> servers, bool explicitlyReplaceUnreadable = false, bool requireWrite = false)
         {
             var serverList = servers as List<ServerEntry> ?? servers.ToList();
             var json = SecureLocalConfig.ProtectServers(JsonSerializer.Serialize(serverList, AppJsonSerializerContext.Readable<List<ServerEntry>>()));
@@ -313,6 +345,7 @@ namespace XrayUI.Services
             {
                 if (_writesSealed)
                 {
+                    if (requireWrite) throw new InvalidOperationException("Server writes are sealed after factory reset.");
                     Debug.WriteLine("[SettingsService] Server save refused: a factory reset replaced the files.");
                     return;
                 }

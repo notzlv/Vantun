@@ -1732,4 +1732,37 @@ Path: {0}</value>
   <data name="PingMethod_Help_head" xml:space="preserve"><value>Same proxy route, but requests headers only (HEAD). Requires HTTP 204.</value></data>
   <data name="PingMethod_Help_connect" xml:space="preserve"><value>Tests the entry port via Windows routing, not through the selected proxy. Not applicable to UDP-only servers. This does not test internet access.</value></data>
   <data name="PingMethod_Help_icmp" xml:space="preserve"><value>Pings the entry host via Windows routing, not through the selected proxy. A working server may still block ICMP.</value></data>
+  <data name="Subscription_DamagedData" xml:space="preserve"><value>The subscription data is incomplete or malformed.</value></data>
+  <data name="Subscription_SaveFailed" xml:space="preserve"><value>The subscription update could not be saved.</value></data>
+  <data name="Quality_Title.Text" xml:space="preserve"><value>Server selection</value></data>
+  <data name="Quality_AutoLabel.Text" xml:space="preserve"><value>Auto-select on connect</value></data>
+  <data name="Quality_AutoHelp.Text" xml:space="preserve"><value>Finding a server does not switch your active VPN. Enable auto-select to use a recommendation on your next connection.</value></data>
+  <data name="Quality_ProfileBox.Header" xml:space="preserve"><value>Priority</value></data>
+  <data name="Quality_ProfileBalanced.Content" xml:space="preserve"><value>Balanced</value></data>
+  <data name="Quality_ProfileLatency.Content" xml:space="preserve"><value>Low latency</value></data>
+  <data name="Quality_ProfileSpeed.Content" xml:space="preserve"><value>Download speed</value></data>
+  <data name="Quality_ProfileStability.Content" xml:space="preserve"><value>Stability</value></data>
+  <data name="Quality_ProfileAI.Content" xml:space="preserve"><value>AI access</value></data>
+  <data name="Quality_SpeedHelp.Text" xml:space="preserve"><value>For Balanced and Download speed, the button below downloads up to 256 KiB from Hetzner through each of up to three nodes. It estimates speed to that test server, not your line's maximum.</value></data>
+  <data name="Quality_FindButton.Content" xml:space="preserve"><value>Find best server</value></data>
+  <data name="Quality_CancelButton.Content" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Quality_Exclude" xml:space="preserve"><value>Exclude from auto-select</value></data>
+  <data name="Quality_UseOnce" xml:space="preserve"><value>Use for next connection</value></data>
+  <data name="Quality_Include" xml:space="preserve"><value>Include in auto-select</value></data>
+  <data name="Quality_Progress" xml:space="preserve"><value>Nodes checked: {0} of {1}</value></data>
+  <data name="Quality_Deep" xml:space="preserve"><value>Rechecking candidates: {0}</value></data>
+  <data name="Quality_SpeedTesting" xml:space="preserve"><value>Estimating download speed…</value></data>
+  <data name="Quality_Cancelled" xml:space="preserve"><value>Selection cancelled.</value></data>
+  <data name="Quality_NoCandidates" xml:space="preserve"><value>No eligible servers in this list.</value></data>
+  <data name="Quality_NoResults" xml:space="preserve"><value>No server returned a confirmed response through the proxy.</value></data>
+  <data name="Quality_Failed" xml:space="preserve"><value>Could not finish the check. Try again.</value></data>
+  <data name="Quality_Recommended" xml:space="preserve"><value>Recommended: {0} · {1} ms</value></data>
+  <data name="Quality_Backups" xml:space="preserve"><value>Backups: {0}</value></data>
+  <data name="Quality_Fallback" xml:space="preserve"><value>Not enough data for this profile yet. A balanced score was used.</value></data>
+  <data name="Quality_Done" xml:space="preserve"><value>Selection complete.</value></data>
+  <data name="Quality_SpeedValue" xml:space="preserve"><value>{0} Mbit/s</value></data>
+  <data name="Quality_AIHelp.Text" xml:space="preserve"><value>Uses the response from the OpenAI API without signing in. This does not confirm access to an account or other AI services.</value></data>
+  <data name="Subscription_ActiveWouldDisappear" xml:space="preserve"><value>The new subscription no longer includes the connected server. Disconnect the VPN and refresh again.</value></data>
+  <data name="Check_UnverifiedProbeRoute" xml:space="preserve"><value>Not measured: the test route cannot be verified independently of the active TUN.</value></data>
+  <data name="Latency_NotMeasured" xml:space="preserve"><value>Not measured</value></data>
 </root>

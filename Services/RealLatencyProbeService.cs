@@ -121,16 +121,35 @@ namespace XrayUI.Services
         internal async Task<int> MeasureOneAsync(ServerEntry server, IEnumerable<ServerEntry> nodes, CancellationToken ct, bool head = false)
         {
             var result = HttpLatencyMeasurement.Failed;
-            await WithNodeAsync(server, nodes, async port => { result = await MeasureHttpAsync(port, ct, head); }, ct);
-            return result;
+            bool attributable = await WithNodeAsync(server, nodes, async port => { result = await MeasureHttpAsync(port, ct, head); }, ct);
+            return attributable ? result : ProbePathGuard.Unmeasurable;
         }
 
-        internal async Task WithNodeAsync(ServerEntry server, IEnumerable<ServerEntry> nodes,
+        internal async Task<bool> WithNodeAsync(ServerEntry server, IEnumerable<ServerEntry> nodes,
             Func<int, Task> action, CancellationToken ct)
         {
             await _runGate.WaitAsync(ct);
-            try { await ProbeAllCoreAsync(new[] {server}, nodes, (_, _) => { }, ct, action); }
+            try { return await ProbeAllCoreAsync(new[] {server}, nodes, (_, _) => { }, ct, action); }
             finally { _runGate.Release(); }
+        }
+
+        // Only called by an explicitly requested deep quality check. Cap, deduplication,
+        // per-node timeouts, serialization and cancellation are handled by BoundedSpeedProbe.
+        internal Task<IReadOnlyDictionary<string, double?>> MeasureCandidateSpeedsAsync(
+            IReadOnlyList<ServerEntry> ranked, IReadOnlyList<ServerEntry> nodes, CancellationToken ct)
+        {
+            var snapshot = new List<ServerEntry>(nodes);
+            return BoundedSpeedProbe.MeasureRankedAsync(ranked, async (node, token) =>
+            {
+                double? result = null;
+                bool attributable = await WithNodeAsync(node, snapshot, async port =>
+                {
+                    // Explicit SOCKS on the throwaway core; never the system route.
+                    using var client = ConnectionChecks.Via(port, discardUnreadBody: true);
+                    result = await BoundedSpeedProbe.MeasureHttpAsync(client, token).ConfigureAwait(false);
+                }, token);
+                return attributable ? result : null;
+            }, ct);
         }
 
         // Use the same throwaway core, hop resolution and interface pin as the list.
@@ -156,7 +175,7 @@ namespace XrayUI.Services
             finally { _runGate.Release(); }
         }
 
-        private async Task ProbeAllCoreAsync(
+        private async Task<bool> ProbeAllCoreAsync(
             IReadOnlyList<ServerEntry> servers,
             IEnumerable<ServerEntry> availableServers,
             Action<ServerEntry, int> onResult,
@@ -164,7 +183,7 @@ namespace XrayUI.Services
         {
             LastError = string.Empty;
             if (servers.Count == 0)
-                return;
+                return true;
 
             // Capture the caller's context (the UI thread) so results marshal back to it for safe
             // binding updates, while the timing itself runs off-thread (ConfigureAwait(false)) —
@@ -184,8 +203,8 @@ namespace XrayUI.Services
             {
                 LastError = Loc.Format("Xray_ExeNotFound", XrayService.ExePath);
                 foreach (var s in servers)
-                    Report(s, HttpLatencyMeasurement.Failed);
-                return;
+                    Report(s, ProbePathGuard.Unmeasurable);
+                return false;
             }
 
             // 1. Resolve each node to the hops that carry it (a chain: exit through entry) and
@@ -205,15 +224,32 @@ namespace XrayUI.Services
             if (entries.Count < servers.Count)
                 Debug.WriteLine($"[RealLatencyProbe] 跳过 {servers.Count - entries.Count} 个内核必拒的明文节点或链路不全的链式节点");
             if (entries.Count == 0)
-                return;
+                return true;
 
             // 2. Bind the throwaway core to the physical egress while TUN owns the default
             // route. autoOutboundsInterface belongs to the live core's TUN inbound and does not
             // protect this second xray process, so its proxy outbounds need an explicit sockopt.
             var settings = await _settings.LoadSettingsAsync().ConfigureAwait(false);
-            var outboundInterface = IsTunActive()
-                ? _tunService.ResolveOutboundInterface(settings.TunOutboundInterface)
+            bool tunActive = IsTunActive();
+            var outboundInterface = tunActive
+                ? _tunService.ResolveOutboundInterface(settings.TunOutboundInterface, requireVerifiedHardware: true)
                 : null;
+            if (tunActive)
+            {
+                // WireGuard cannot take the interface pin on the hop that physically dials out.
+                // Never leak a check to the active tunnel or penalize its candidate for a local limitation.
+                entries.RemoveAll(e =>
+                {
+                    if (ProbePathGuard.CanMeasure(true, outboundInterface, (e.ChainEntry ?? e.Exit).Protocol)) return false;
+                    Report(e.Server, ProbePathGuard.Unmeasurable);
+                    return true;
+                });
+                if (entries.Count == 0)
+                {
+                    LastError = Loc.GetString("Check_UnverifiedProbeRoute");
+                    return false;
+                }
+            }
             Debug.WriteLine($"[RealLatencyProbe] 测速出口网卡: {outboundInterface ?? "系统默认路由"}");
 
             Process? process = null;
@@ -253,8 +289,8 @@ namespace XrayUI.Services
                         // Not a failure one node can be blamed for (or far too many of them).
                         LastError = failure;
                         foreach (var e in entries)
-                            Report(e.Server, HttpLatencyMeasurement.Failed);
-                        return;
+                            Report(e.Server, ProbePathGuard.Unmeasurable);
+                        return false;
                     }
 
                     Debug.WriteLine($"[RealLatencyProbe] 内核拒绝节点 {entries[rejected].Server.Name}: {failure}");
@@ -263,14 +299,14 @@ namespace XrayUI.Services
                     if (entries.Count == 0)
                     {
                         LastError = failure;
-                        return;
+                        return true;
                     }
                 }
 
                 if (diagnose != null)
                 {
                     await diagnose(entries[0].Port).ConfigureAwait(false);
-                    return;
+                    return true;
                 }
 
                 // 6. Probe each server through its own socks port (capped concurrency).
@@ -280,6 +316,7 @@ namespace XrayUI.Services
                     tasks.Add(ProbeOneAsync(e.Server, e.Port, throttle, Report, ct, head));
 
                 await Task.WhenAll(tasks).ConfigureAwait(false);
+                return true;
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -290,7 +327,8 @@ namespace XrayUI.Services
                 // entries, not servers: a node the core rejected above already has its result.
                 LastError = ex.Message;
                 foreach (var e in entries)
-                    Report(e.Server, HttpLatencyMeasurement.Failed);
+                    Report(e.Server, ProbePathGuard.Unmeasurable);
+                return false;
             }
             finally
             {

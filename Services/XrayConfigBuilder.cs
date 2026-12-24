@@ -21,7 +21,12 @@ namespace XrayUI.Services
     /// <param name="DialedHost">The host the core connects to directly: the node's own, or a
     /// chain's entry hop as resolved for this build. TUN cleanup is keyed on it.</param>
     public readonly record struct BuiltXrayConfig(
-        string Json, int? SystemProxyPort, RouteTestEndpoint? RouteTest, string DialedHost);
+        string Json, int? SystemProxyPort, RouteTestEndpoint? RouteTest, string DialedHost)
+    {
+        // Strict evidence for per-node health history. Generated non-TUN Global has one
+        // unconditional proxy rule; custom, Smart and TUN rules can have other routes.
+        public bool IsUnconditionalProxyRoute { get; init; }
+    }
 
     /// <summary>
     /// One node of a speed-test config (<see cref="XrayConfigBuilder.BuildSpeedtestConfig"/>).
@@ -82,7 +87,7 @@ namespace XrayUI.Services
                 config.ToJsonString(JsonOpts),
                 ResolveSystemProxyPort(config),
                 routeTest,
-                dialedServer.Host);
+                dialedServer.Host) { IsUnconditionalProxyRoute = profileJson == null && !settings.IsTunMode && settings.RoutingMode == "global" };
         }
 
         /// <summary>

@@ -28,7 +28,7 @@ namespace XrayUI.Services
         /// as an import error). A valid document with no <c>proxies:</c> sequence yields an
         /// empty result rather than throwing.
         /// </summary>
-        public static ClashParseResult Parse(string yamlText)
+        public static ClashParseResult Parse(string yamlText, bool requireComplete = false)
         {
             var nodes = new List<ServerEntry>();
             int skipped = 0;
@@ -44,13 +44,34 @@ namespace XrayUI.Services
             foreach (var item in proxies.Children)
             {
                 if (item is not YamlMappingNode p)
+                {
+                    if (requireComplete) throw new DamagedSubscriptionException();
                     continue;
+                }
 
                 var entry = MapProxy(p);
                 if (entry is null)
+                {
+                    var type = Str(p, "type").ToLowerInvariant();
+                    bool known = type is "ss" or "vmess" or "vless" or "trojan" or "hysteria2" or "socks" or "socks5" or "wireguard";
+                    bool missingAuth = type switch
+                    {
+                        "ss" => Str(p,"cipher").Length == 0 || Str(p,"password").Length == 0,
+                        "vmess" or "vless" => Str(p,"uuid").Length == 0,
+                        "trojan" or "hysteria2" => Str(p,"password").Length == 0,
+                        "wireguard" => Str(p,"public-key").Length == 0 || Str(p,"private-key").Length == 0,
+                        _ => false
+                    };
+                    if (requireComplete && (type.Length == 0 || known &&
+                        (string.IsNullOrWhiteSpace(Str(p,"server")) || Int(p,"port") is <= 0 or > 65535 || missingAuth)))
+                        throw new DamagedSubscriptionException();
                     skipped++;
+                }
                 else
+                {
+                    if (requireComplete) SubscriptionParser.ValidateNode(entry);
                     nodes.Add(entry);
+                }
             }
 
             return new ClashParseResult(nodes, skipped);

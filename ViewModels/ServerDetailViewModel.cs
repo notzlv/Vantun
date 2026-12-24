@@ -286,7 +286,7 @@ namespace XrayUI.ViewModels
                 return;
             }
 
-            LatencyText = newValue.LatencyMs is >= 0
+            LatencyText = newValue.HasLatency
                 ? newValue.LatencyText
                 : L.ServerDetail_NotTested;
         }
@@ -592,6 +592,7 @@ namespace XrayUI.ViewModels
                 LatencyText = result switch
                 {
                     >= 0 => Loc.Format("ServerDetail_LatencyMs", result),
+                    ProbePathGuard.Unmeasurable => Loc.GetString("Latency_NotMeasured"),
                     -1 => L.ServerDetail_Timeout,
                     _                          => L.ServerDetail_Failed
                 };

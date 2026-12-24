@@ -26,7 +26,7 @@ public sealed partial class ServerListViewModel
     public bool IsToolbarRefreshBusy => _toolbarRefreshRunning ||
         (ToolbarSubscription is { } s && _refreshingSubscriptionIds.Contains(s.Id));
     private bool CanRefreshToolbarSubscription() => !IsToolbarRefreshBusy && ToolbarSubscription != null;
-    public bool CanToolbarPing => !IsTestingLatencies && VisibleServers.Any(CanRunServer);
+    public bool CanToolbarPing => !SmartEvaluationRunning && !IsTestingLatencies && VisibleServers.Any(CanRunServer);
 
     public string ToolbarRefreshHint => ToolbarSubscription is { } s
         ? Loc.Format("Toolbar_RefreshOne", SubscriptionLabel(s)) : Loc.GetString("Toolbar_SelectSub");
@@ -105,6 +105,7 @@ public sealed partial class ServerListViewModel
         if (vm.IsToolbarRefreshBusy || calls != 1 || string.IsNullOrWhiteSpace(vm.ToolbarRefreshFeedback))
             throw new InvalidOperationException("The demo refresh did not finish normally.");
         vm.ToolbarRefreshFeedback = string.Empty;
+        await VerifyRefreshPreservationSmokeAsync();
         // Keep the synthetic handler installed. No click in this fixture ever fetches a subscription.
         return vm;
     }
