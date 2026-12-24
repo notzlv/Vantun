@@ -39,6 +39,7 @@ public partial class ControlPanelViewModel
         _monitor?.Cancel();
         _monitor = null;
         _healthText = null;
+        LastDiagnosticHealth = null;
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(ConnectionHeading));
         if (!IsRunning || _activeServer is null || _exiting) return;
@@ -108,6 +109,7 @@ public partial class ControlPanelViewModel
                 try { health = await InspectAsync(ct); }
                 catch (NetworkInformationException) { health = Health.Offline; }
                 if (!Current() || IsReapplying) continue;
+                LastDiagnosticHealth = health;
                 next = DateTimeOffset.UtcNow.AddSeconds(health == Health.Healthy ? 45 : 5);
                 HealthText(health == Health.Healthy ? null : Loc.GetString("Health_" + health));
                 if (confirmation.Observe(health == Health.Healthy && _xray.IsRunning))
@@ -183,10 +185,8 @@ public partial class ControlPanelViewModel
         // Keep the requested server, routing rules and mode. Never fall back to direct.
         if (IsTunMode)
         {
-            await _xray.StopAsync();
-            await CleanupTunStateAsync();
+            await TunTeardownPolicy.StopThenReleaseAsync(_xray.StopAsync, ReleaseTunStateAsync);
             settings.IsTunMode = true;
-            await Task.Run(_tunService.ResetTunDnsServers, ct);
         }
         ct.ThrowIfCancellationRequested();
         if (!await _xray.StartAsync(config)) throw new InvalidOperationException();
@@ -195,7 +195,7 @@ public partial class ControlPanelViewModel
         _qualityRoutesViaNode = config.IsUnconditionalProxyRoute;
         if (IsTunMode)
         {
-            _currentTunServerHost = settings.LastTunServerHost = config.DialedHost;
+            _tunService.DiscardLegacyMarker(settings);
             await TrySaveSettingsAsync(settings, "recovered TUN");
         }
         else ApplySystemProxy(config.SystemProxyPort);

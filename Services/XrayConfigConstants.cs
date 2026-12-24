@@ -26,8 +26,7 @@
         public const string FakeDnsPoolV4 = "198.18.0.0/15";
         public const string FakeDnsPoolV6 = "fc00::/18";
 
-        // TUN adapter: the inbound name in the xray config must match the Windows
-        // interface alias used by TunService for adapter operations (DNS reset, route delete).
+        // Inbound alias for Xray and read-only interface detection; never proof of ownership.
         public const string TunInterfaceName        = "xray-tun";
         public const string TunOutboundInterfaceAuto = "auto";
 

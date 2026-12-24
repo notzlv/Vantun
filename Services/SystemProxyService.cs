@@ -1,90 +1,52 @@
-﻿using System;
+using System;
 using System.Runtime.InteropServices;
-using Microsoft.Win32;
+using XrayUI.Helpers;
 
-namespace XrayUI.Services
+namespace XrayUI.Services;
+
+public static class SystemProxyService
 {
-    // Sets and clears the Windows system proxy (WinInet / IE proxy, honored by browsers and most apps).
-    public static class SystemProxyService
+    private static readonly object Gate = new();
+    private static readonly Lazy<ProxyLeaseMachine> Lease = new(() => new(ProxyOwner.Current(),
+        new ProxyFileJournal(AppPaths.LocalAppDataDir), new WindowsProxyTupleStore()));
+
+    public static bool SetSucceeded(ProxyChangeResult r) => r is ProxyChangeResult.Applied or ProxyChangeResult.AlreadyConfigured;
+    public static bool ClearSucceeded(ProxyChangeResult r) => r is ProxyChangeResult.Restored or ProxyChangeResult.NoLease;
+
+    public static ProxyChangeResult SetProxy(string host,int port)
     {
-        private const string RegPath =
-            @"Software\Microsoft\Windows\CurrentVersion\Internet Settings";
-
-        private const int INTERNET_OPTION_SETTINGS_CHANGED = 39;
-        private const int INTERNET_OPTION_REFRESH          = 37;
-
-        private static readonly object _proxyLock = new();
-        private static readonly SystemProxyOwnership _ownership = new();
-
-        [DllImport("wininet.dll", SetLastError = true)]
-        private static extern bool InternetSetOption(
-            IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBufferLength);
-
-        // ── Public API ────────────────────────────────────────────────────────
-
-        /// <summary>Enables the system proxy and points HTTP/HTTPS traffic to host:port.</summary>
-        public static void SetProxy(string host, int port)
+        if(host!="127.0.0.1" || port is <1 or >65535)return ProxyChangeResult.Refused;
+        lock(Gate)
         {
             try
             {
-                lock (_proxyLock)
-                {
-                    using var key = Registry.CurrentUser.OpenSubKey(RegPath, writable: true)
-                                 ?? throw new InvalidOperationException("无法打开注册表项：" + RegPath);
-
-                    var proxyServer = $"{host}:{port}";
-                    key.SetValue("ProxyEnable", 1, RegistryValueKind.DWord);
-                    key.SetValue("ProxyServer", proxyServer, RegistryValueKind.String);
-                    _ownership.Record(proxyServer);
-                    // Bypass proxy for local addresses.
-                    key.SetValue("ProxyOverride",
-                        "localhost;127.*;10.*;172.16.*;172.17.*;172.18.*;172.19.*;" +
-                        "172.20.*;172.21.*;172.22.*;172.23.*;172.24.*;172.25.*;172.26.*;" +
-                        "172.27.*;172.28.*;172.29.*;172.30.*;172.31.*;192.168.*;<local>",
-                        RegistryValueKind.String);
-
-                    NotifyWindows();
-                }
+                var r=Lease.Value.Set(port);
+                if(r!=ProxyChangeResult.Applied) return r;
+                if(!NotifyWindows())return ProxyChangeResult.NotificationFailed;
+                return Lease.Value.ConfirmApplied();
             }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[SystemProxy] SetProxy 失败: {ex.Message}");
-            }
-        }
-
-        /// <summary>Disables the system proxy only while it still points to the one we set.</summary>
-        public static void ClearProxy()
-        {
-            try
-            {
-                lock (_proxyLock)
-                {
-                    if (!_ownership.HasProxy) return;
-
-                    using var key = Registry.CurrentUser.OpenSubKey(RegPath, writable: true);
-                    if (key == null) return;
-
-                    _ownership.ClearIfOwned(key.GetValue("ProxyServer") as string, () =>
-                    {
-                        key.SetValue("ProxyEnable", 0, RegistryValueKind.DWord);
-                        key.DeleteValue("ProxyServer", throwOnMissingValue: false);
-                        NotifyWindows();
-                    });
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[SystemProxy] ClearProxy 失败: {ex.Message}");
-            }
-        }
-
-        // ── Helpers ───────────────────────────────────────────────────────────
-
-        /// <summary>Notifies Windows that proxy settings changed so they take effect immediately.</summary>
-        private static void NotifyWindows()
-        {
-            InternetSetOption(IntPtr.Zero, INTERNET_OPTION_SETTINGS_CHANGED, IntPtr.Zero, 0);
-            InternetSetOption(IntPtr.Zero, INTERNET_OPTION_REFRESH,          IntPtr.Zero, 0);
+            catch(Exception){return ProxyChangeResult.ReviewRequired;}
         }
     }
+
+    public static ProxyChangeResult ClearProxy()
+    {
+        lock(Gate)
+        {
+            if(!Lease.IsValueCreated)return ProxyChangeResult.NoLease;
+            try
+            {
+                var r=Lease.Value.Clear();
+                return r==ProxyChangeResult.Restored && !NotifyWindows() ? ProxyChangeResult.NotificationFailed : r;
+            }
+            catch(Exception){return ProxyChangeResult.ReviewRequired;}
+        }
+    }
+
+    [DllImport("wininet.dll",SetLastError=true)]
+    [return:MarshalAs(UnmanagedType.Bool)]
+    private static extern bool InternetSetOption(IntPtr handle,int option,IntPtr data,int length);
+
+    private static bool NotifyWindows() =>
+        InternetSetOption(IntPtr.Zero,39,IntPtr.Zero,0) & InternetSetOption(IntPtr.Zero,37,IntPtr.Zero,0);
 }

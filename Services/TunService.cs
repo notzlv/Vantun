@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -12,9 +11,7 @@ namespace XrayUI.Services;
 
 /// <summary>
 /// TUN mode service.
-/// Currently mainly handles wintun.dll detection and fallback route cleanup:
-/// xray adds routes itself at startup with elevated permissions through autoSystemRoutingTable,
-/// so this only acts as a fallback for clearing stale routes after an abnormal xray exit.
+/// Read-only device discovery. Xray, not this UI, owns the TUN routes and DNS changes.
 /// </summary>
 public class TunService
 {
@@ -192,165 +189,11 @@ public class TunService
         return bytes[0] != 169 || bytes[1] != 254; // exclude APIPA/link-local addresses
     }
 
-    /// <summary>
-    /// Best-effort reset of stale DNS server entries that Windows can persist on the
-    /// xray-tun adapter between runs. Done in-process through IP Helper; netsh (~115ms per
-    /// command) is only the fallback when that is unavailable. Safe to call when the adapter
-    /// doesn't exist — the usual case before xray has started — there is nothing to reset.
-    /// Skipped silently when not elevated: a DNS reset isn't worth a UAC prompt, and
-    /// the cleanup-path callers already pay UAC via <see cref="CleanupTunRoutes"/>.
-    /// </summary>
-    public void ResetTunDnsServers()
+    // Older versions saved the dialled host for fallback cleanup. It identifies neither
+    // an adapter/boot nor a route or DNS value created by us; it cannot grant permission
+    // to change the OS. In particular, never infer ownership from the name xray-tun.
+    internal void DiscardLegacyMarker(XrayUI.Models.AppSettings settings)
     {
-        if (!AdminHelper.IsAdministrator())
-            return;
-
-        try
-        {
-            if (TryResetTunDnsInProcess())
-                return;
-
-            RunElevatedBatch(BuildDnsResetBatch());
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[TunService] TUN DNS 重置失败: {ex.Message}");
-        }
-    }
-
-    private static bool TryResetTunDnsInProcess() =>
-        !TunNetworkInterop.TryGetInterfaceLuid(TunInterfaceName, out var luid)
-        || TunNetworkInterop.TryClearDnsServers(luid);
-
-    private static List<string> BuildDnsResetBatch() =>
-    [
-        $"netsh interface ipv4 set dnsservers \"{TunInterfaceName}\" source=dhcp",
-        $"netsh interface ipv6 set dnsservers \"{TunInterfaceName}\" source=dhcp",
-    ];
-
-    /// <summary>
-    /// Fallback cleanup: xray removes its own routes on normal exit, so this is only used
-    /// after an abnormal xray exit or when routes remain after exit. Removes the 0.0.0.0/0
-    /// fallback route plus the direct route to the server, and resets any stale DNS entries
-    /// on the xray-tun adapter. Elevated, this runs in-process through IP Helper; the netsh /
-    /// route.exe batch — one elevated cmd, so the user sees at most one UAC — is kept for the
-    /// unelevated path and as the fallback when the in-process pass reports a failure.
-    /// </summary>
-    public void CleanupTunRoutes(string? serverAddress)
-    {
-        try
-        {
-            if (AdminHelper.IsAdministrator())
-            {
-                var stopwatch = Stopwatch.StartNew();
-                var ok = TryCleanupTunRoutesInProcess(serverAddress, out var deleted);
-                Debug.WriteLine($"[TunService] 进程内兜底清理: ok={ok}, 删除路由 {deleted} 条, 耗时 {stopwatch.ElapsedMilliseconds} ms");
-                if (ok)
-                    return;
-            }
-
-            var batch = new List<string>
-            {
-                // 0.0.0.0/0 is what current xray adds; the /1 split-routes are residue
-                // from earlier routing schemes that may still be lying around.
-                $"netsh interface ipv4 delete route {XrayConfigConstants.TunAutoRouteV4} \"{TunInterfaceName}\" store=active",
-                $"netsh interface ipv4 delete route 0.0.0.0/1 \"{TunInterfaceName}\" store=active",
-                $"netsh interface ipv4 delete route 128.0.0.0/1 \"{TunInterfaceName}\" store=active",
-                // IPv6 default route — present only when TUN IPv6 was enabled; harmless to delete otherwise.
-                $"netsh interface ipv6 delete route {XrayConfigConstants.TunAutoRouteV6} \"{TunInterfaceName}\" store=active",
-                // Legacy route.exe form for the same /1 split-routes.
-                "route delete 0.0.0.0 mask 128.0.0.0",
-                "route delete 128.0.0.0 mask 128.0.0.0",
-            };
-
-            // serverAddress may be a host name (e.g. proxy.example.com), but Windows `route delete`
-            // does not resolve domains. Skip server-IP cleanup unless it is IPv4.
-            if (TryParseSafeIPv4Address(serverAddress, out var serverIPv4))
-            {
-                batch.Add($"netsh interface ipv4 delete route {serverIPv4}/32 \"{TunInterfaceName}\" store=active");
-                batch.Add($"route delete {serverIPv4} mask 255.255.255.255");
-            }
-
-            foreach (var dns in LegacyDnsServers)
-                batch.Add($"route delete {dns} mask 255.255.255.255");
-
-            batch.AddRange(BuildDnsResetBatch());
-
-            RunElevatedBatch(batch);
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[TunService] 清理 TUN 路由失败: {ex.Message}");
-        }
-    }
-
-    // Older versions left direct routes for these public DNS resolvers; clean
-    // them up if they happen to be there. xray no longer adds them.
-    private static readonly string[] LegacyDnsServers = ["223.5.5.5", "119.29.29.29"];
-
-    /// <summary>
-    /// The in-process twin of the batch in <see cref="CleanupTunRoutes"/>, deleting the same
-    /// routes. The default routes xray adds are removed on xray-tun only — the physical adapter's
-    /// own 0.0.0.0/0 must survive — while the /1 split routes, the server /32 and the legacy
-    /// resolver /32s are removed on any interface, as the batch's route.exe lines do (its
-    /// xray-tun-scoped netsh lines for those are a subset). The DNS reset rides along, so a pass
-    /// that returns true leaves the batch nothing to do.
-    /// </summary>
-    private static bool TryCleanupTunRoutesInProcess(string? serverAddress, out int deleted)
-    {
-        IPNetwork[] tunOnly =
-        [
-            IPNetwork.Parse(XrayConfigConstants.TunAutoRouteV4),
-            IPNetwork.Parse(XrayConfigConstants.TunAutoRouteV6),
-        ];
-
-        var anyInterface = new List<IPNetwork> { IPNetwork.Parse("0.0.0.0/1"), IPNetwork.Parse("128.0.0.0/1") };
-        if (TryParseSafeIPv4Address(serverAddress, out var serverIPv4))
-            anyInterface.Add(new IPNetwork(IPAddress.Parse(serverIPv4), 32));
-        foreach (var dns in LegacyDnsServers)
-            anyInterface.Add(new IPNetwork(IPAddress.Parse(dns), 32));
-
-        var hasTun = TunNetworkInterop.TryGetInterfaceLuid(TunInterfaceName, out var tunLuid);
-        var routesOk = TunNetworkInterop.TryDeleteRoutes(
-            route => (hasTun && route.InterfaceLuid == tunLuid && IsRoute(tunOnly, route))
-                     || IsRoute(anyInterface, route),
-            out deleted);
-
-        var dnsOk = !hasTun || TunNetworkInterop.TryClearDnsServers(tunLuid);
-        return routesOk && dnsOk;
-    }
-
-    private static bool IsRoute(IEnumerable<IPNetwork> networks, TunNetworkInterop.RouteEntry route) =>
-        networks.Any(network => network.PrefixLength == route.PrefixLength
-                                && network.BaseAddress.Equals(route.Destination));
-
-    private static bool TryParseSafeIPv4Address(string? value, out string address)
-    {
-        address = string.Empty;
-
-        if (string.IsNullOrWhiteSpace(value))
-            return false;
-
-        if (!IPAddress.TryParse(value, out var parsed) || parsed.AddressFamily != AddressFamily.InterNetwork)
-        {
-            return false;
-        }
-
-        address = parsed.ToString();
-        return true;
-    }
-
-    /// <summary>
-    /// Retains a synchronous entry point for shutdown cleanup. Interactive callers already
-    /// run this on a worker thread. The runner never captures the UI synchronization context.
-    /// </summary>
-    private bool RunElevatedBatch(IReadOnlyList<string> commandLines)
-        => TunCommandRunner.Run(commandLines, !AdminHelper.IsAdministrator(), WriteLog);
-
-    private void WriteLog(string message)
-    {
-        Debug.WriteLine(message);
-        try { _log?.Invoke(message); }
-        catch (Exception ex) { Debug.WriteLine($"[TunService] Logging failed: {ex.Message}"); }
+        TunTeardownPolicy.RetireLegacyMarker(settings.LastTunServerHost, () => settings.LastTunServerHost = null, _log);
     }
 }

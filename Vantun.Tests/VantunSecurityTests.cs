@@ -85,4 +85,17 @@ public sealed class VantunSecurityTests
         Assert.Equal("https://github.com/notzlv/Vantun/releases/tag/v1.0.1-beta.2", update.ReleaseUrl);
         Assert.Null(VantunReleaseSelector.FindNewer(items, new Version(1,0,2), "1.0.2-alpha"));
     }
+
+    [Fact]
+    public void FinalAlphaAndFutureBetaVersionOrderingIsNumeric()
+    {
+        GhRelease[] releases = [new(){TagName="v1.0.9-alpha",Prerelease=true},
+            new(){TagName="v1.0.10-alpha",Prerelease=true},
+            new(){TagName="v1.1.0-beta.1",Prerelease=true,Draft=true}];
+        var next = VantunReleaseSelector.FindNewer(releases,new Version(1,0,9),"1.0.9-alpha");
+        Assert.Equal("v1.0.10-alpha",next!.TagName);
+        Assert.Null(VantunReleaseSelector.FindNewer(releases,new Version(1,0,10),"1.0.10-alpha"));
+        releases[2].Draft=false;
+        Assert.Equal("v1.1.0-beta.1",VantunReleaseSelector.FindNewer(releases,new Version(1,0,10),"1.0.10-alpha")!.TagName);
+    }
 }

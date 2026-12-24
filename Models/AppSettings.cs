@@ -43,6 +43,7 @@ namespace XrayUI.Models
 
         // Session snapshot for the config builder and recovery.
         public bool IsTunMode { get; set; } = false;
+        /// <summary>Legacy marker read only for migration. It never authorizes a Windows network change.</summary>
         public string? LastTunServerHost { get; set; }
         public int TunMtu { get; set; } = XrayConfigConstants.TunMtuDefault;
         public string TunOutboundInterface { get; set; } = XrayConfigConstants.TunOutboundInterfaceAuto;

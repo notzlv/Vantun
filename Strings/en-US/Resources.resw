@@ -1825,4 +1825,24 @@ Path: {0}</value>
   <data name="Usage_Unavailable" xml:space="preserve"><value>Local statistics are unavailable.</value></data>
   <data name="SettingsMode_SectionUsage" xml:space="preserve"><value>Session statistics</value></data>
   <data name="Search_Usage" xml:space="preserve"><value>session statistics uptime connection duration automatic recovery time day week UTC local usage</value></data>
+  <data name="Proxy_OwnershipUnconfirmed" xml:space="preserve"><value>The system proxy change could not be confirmed. Settings that may have changed elsewhere are not restored. Check Windows Settings → Network and internet → Proxy.</value></data>
+  <data name="Maintenance_Title.Text" xml:space="preserve"><value>Diagnostics and recovery</value></data>
+  <data name="Maintenance_Copy.Content" xml:space="preserve"><value>Copy diagnostics</value></data>
+  <data name="Maintenance_CopyHelp.Text" xml:space="preserve"><value>The report includes versions, modes, a probe result and counts. Addresses, node names, links, keys and raw logs are excluded.</value></data>
+  <data name="Maintenance_Restore.Content" xml:space="preserve"><value>Restore network</value></data>
+  <data name="Maintenance_RepairHelp.Text" xml:space="preserve"><value>When disconnected, Vantun can restore only the previous system proxy settings it can prove this process owns. DNS and routes are not changed.</value></data>
+  <data name="Maintenance_KillSwitchState.Text" xml:space="preserve"><value>Kill Switch is unavailable in this version. TUN DNS leak protection does not block all traffic.</value></data>
+  <data name="Maintenance_ConfirmTitle" xml:space="preserve"><value>Restore system proxy settings?</value></data>
+  <data name="Maintenance_ConfirmBody" xml:space="preserve"><value>Vantun will restore the previous system proxy settings only if this process can still prove ownership. Other settings, DNS and routes will not be changed.</value></data>
+  <data name="Maintenance_DoRestore" xml:space="preserve"><value>Restore proxy</value></data>
+  <data name="Maintenance_Cancelled" xml:space="preserve"><value>Cancelled. No settings were changed.</value></data>
+  <data name="Maintenance_Copied" xml:space="preserve"><value>Diagnostics copied.</value></data>
+  <data name="Maintenance_CopyFailed" xml:space="preserve"><value>Could not copy diagnostics.</value></data>
+  <data name="Maintenance_Busy" xml:space="preserve"><value>Disconnect the VPN and wait for startup or shutdown to finish.</value></data>
+  <data name="Maintenance_Restored" xml:space="preserve"><value>Previous system proxy settings restored. DNS and routes were not changed.</value></data>
+  <data name="Maintenance_NoLease" xml:space="preserve"><value>This process has no confirmed proxy ownership record. Nothing was changed.</value></data>
+  <data name="Maintenance_Notification" xml:space="preserve"><value>Previous proxy settings were written, but Windows did not confirm the notification. Review the system proxy in Windows Settings.</value></data>
+  <data name="Maintenance_Review" xml:space="preserve"><value>A safe restore could not be confirmed. Review the system proxy in Windows Settings; no DNS or route reset was performed.</value></data>
+  <data name="Search_Maintenance" xml:space="preserve"><value>diagnostics copy report restore repair network system proxy kill switch DNS routes clipboard privacy</value></data>
+  <data name="SettingsMode_SectionMaintenance" xml:space="preserve"><value>Diagnostics and recovery</value></data>
 </root>

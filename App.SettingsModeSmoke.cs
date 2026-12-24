@@ -70,6 +70,9 @@ public partial class App
             Check(empty.Visibility==Visibility.Visible && hint.Visibility==Visibility.Collapsed,"no matches");
             search.Text=""; await Settle();
             Check(Section("TunAdvanced").Visibility==Visibility.Visible && Section("Profile").Visibility==Visibility.Visible,"advanced index");
+            Check(Section("Maintenance").Visibility==Visibility.Visible,"advanced maintenance visibility");
+            await VerifyMaintenanceSmokeAsync(view,vm,control);
+            File.AppendAllText(log,"PASS safe diagnostic UI, explicit fake clipboard, confirmation and disconnected/start ownership gates; synthetic proxy only.\n");
             vm.SetLocalUsage(new UsageTotals(65,1,90000,2));
             await Settle();
             var usage=(TextBlock)view.FindName("SessionUsageSummary");
@@ -81,7 +84,7 @@ public partial class App
             picker.SelectedIndex=0; await Settle();
             Check(!vm.AdvancedSettings && !settings.Preferences.AdvancedSettings && Section("TunAdvanced").Visibility==Visibility.Collapsed,
                 "return to basic");
-            Check(Section("Usage").Visibility==Visibility.Collapsed,"aggregate belongs in Advanced only");
+            Check(Section("Usage").Visibility==Visibility.Collapsed && Section("Maintenance").Visibility==Visibility.Collapsed,"aggregates and maintenance belong in Advanced only");
             var restored=new PersonalizeViewModel(null!,null!,null!);
             restored.LoadDisplayOptions(settings);
             Check(!restored.AdvancedSettings && restored.ReduceMotion,"mode and motion restored in fresh VM");

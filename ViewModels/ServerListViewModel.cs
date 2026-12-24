@@ -1040,6 +1040,7 @@ namespace XrayUI.ViewModels
         private bool _latencySortRefreshPending;
         private void ApplyLatencyResult(ServerEntry server, string mode, int latencyMs)
         {
+            ObserveDiagnosticProbe(mode,latencyMs);
             _latency.Record(server.Id, mode, latencyMs, DateTimeOffset.UtcNow);
             if (mode != LatencyTestMode) return;
             server.IsCachedLatency = false;

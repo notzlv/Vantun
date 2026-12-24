@@ -97,6 +97,7 @@ namespace XrayUI.ViewModels
             ControlPanel = new ControlPanelViewModel(
                 dialogs, settings, xray, tunService, updateService, new ConfigProfileStore());
             Personalize  = new PersonalizeViewModel(dialogs, settings, startupService);
+            WireMaintenance();
 
             // Wire ControlPanel so it knows the current selected server
             ControlPanel.GetSelectedServer = () => ServerList.SelectedServer;
@@ -557,7 +558,10 @@ namespace XrayUI.ViewModels
         private void OnControlPanelPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName is nameof(ControlPanelViewModel.IsRunning) or nameof(ControlPanelViewModel.IsReapplying))
+            {
                 ObserveUsageState();
+                Personalize.NotifyMaintenanceState();
+            }
             if (e.PropertyName == nameof(ControlPanelViewModel.IsReapplying))
             {
                 SwitchToSelectedServerCommand.NotifyCanExecuteChanged();

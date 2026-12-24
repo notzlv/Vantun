@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.10-alpha] (local release candidate)
+
+- Consolidate the checked quality, UI, performance and network-safety checkpoints; prepare a Windows x64 installer and source archive.
+- Verify numeric update ordering, 680 unit tests, 64 packaged regression checks, isolated WinUI, a same-harness 1000/5000-node comparison, and 100 loopback-only Xray start/auth/stop cycles with released ports. The running VPN was not changed.
+- Beta gates remain open: full real TUN lifecycle, WinINet/PAC crash scenarios, 24-hour stability, Windows 10/11 and DNS/IPv6 testing. No system Kill Switch is enabled.
+
+## [1.0.9-alpha] (local checkpoint)
+
+- Restore only the system-proxy tuple with verified ownership, using a protected write-ahead lease and conditional native transaction; refuse ambiguous or externally modified state.
+- Stop the owned Xray before retiring local TUN state; never delete routes or reset adapter DNS merely by prefix, name or address.
+- Add explicit disconnected-only network maintenance and an allowlisted, manually copied diagnostic report; no credential, host, raw log or user data export. Native transaction tested on a disposable synthetic key, not live Internet Settings.
+
 ## [1.0.8-alpha] (local checkpoint)
 
 - Batch list updates, skip unchanged rows, preserve selection and visible scroll anchor; persist sorting direction.

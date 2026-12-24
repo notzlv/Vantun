@@ -1828,4 +1828,24 @@
   <data name="Usage_Unavailable" xml:space="preserve"><value>本地统计不可用。</value></data>
   <data name="SettingsMode_SectionUsage" xml:space="preserve"><value>会话统计</value></data>
   <data name="Search_Usage" xml:space="preserve"><value>会话 统计 时长 自动恢复 今日 七天 UTC session statistics local usage</value></data>
+  <data name="Proxy_OwnershipUnconfirmed" xml:space="preserve"><value>无法确认系统代理更改。不会恢复可能已被其他程序修改的设置。请检查 Windows 设置 → 网络和 Internet → 代理。</value></data>
+  <data name="Maintenance_Title.Text" xml:space="preserve"><value>诊断和恢复</value></data>
+  <data name="Maintenance_Copy.Content" xml:space="preserve"><value>复制诊断信息</value></data>
+  <data name="Maintenance_CopyHelp.Text" xml:space="preserve"><value>报告仅含版本、模式、探测结果和数量。不包含地址、节点名称、链接、密钥或原始日志。</value></data>
+  <data name="Maintenance_Restore.Content" xml:space="preserve"><value>恢复网络</value></data>
+  <data name="Maintenance_RepairHelp.Text" xml:space="preserve"><value>断开连接后，只有在能证明当前进程仍拥有系统代理设置时，Vantun 才会恢复其原值。不更改 DNS 或路由。</value></data>
+  <data name="Maintenance_KillSwitchState.Text" xml:space="preserve"><value>此版本不提供 Kill Switch。TUN 的 DNS 防泄漏不会阻断所有流量。</value></data>
+  <data name="Maintenance_ConfirmTitle" xml:space="preserve"><value>恢复系统代理设置？</value></data>
+  <data name="Maintenance_ConfirmBody" xml:space="preserve"><value>仅当当前进程能够确认所有权时，Vantun 才会恢复系统代理原值。不会更改其他设置、DNS 或路由。</value></data>
+  <data name="Maintenance_DoRestore" xml:space="preserve"><value>恢复代理</value></data>
+  <data name="Maintenance_Cancelled" xml:space="preserve"><value>已取消。未更改设置。</value></data>
+  <data name="Maintenance_Copied" xml:space="preserve"><value>已复制诊断信息。</value></data>
+  <data name="Maintenance_CopyFailed" xml:space="preserve"><value>无法复制诊断信息。</value></data>
+  <data name="Maintenance_Busy" xml:space="preserve"><value>请断开 VPN 并等待启动或停止操作完成。</value></data>
+  <data name="Maintenance_Restored" xml:space="preserve"><value>已恢复原系统代理设置。未更改 DNS 或路由。</value></data>
+  <data name="Maintenance_NoLease" xml:space="preserve"><value>当前进程没有可确认的代理所有权记录。未作更改。</value></data>
+  <data name="Maintenance_Notification" xml:space="preserve"><value>已写入原代理设置，但 Windows 未确认通知。请在 Windows 设置中检查系统代理。</value></data>
+  <data name="Maintenance_Review" xml:space="preserve"><value>无法确认安全恢复。请在 Windows 设置中检查系统代理；未重置 DNS 或路由。</value></data>
+  <data name="Search_Maintenance" xml:space="preserve"><value>诊断 复制 报告 恢复网络 修复 系统代理 kill switch DNS 路由 clipboard</value></data>
+  <data name="SettingsMode_SectionMaintenance" xml:space="preserve"><value>诊断和恢复</value></data>
 </root>

@@ -4,19 +4,20 @@
 
 Vantun is an Xray-based proxy client for Windows with a native WinUI 3 interface.
 
-[Download Vantun 1.0.5 Alpha](https://github.com/notzlv/Vantun/releases/tag/v1.0.5-alpha) · [Roadmap (in Russian)](docs/ROADMAP.md) · [Server diagnostics (in Russian)](docs/DIAGNOSTICS.md)
+[Download Vantun](https://github.com/notzlv/Vantun/releases) · [Roadmap (in Russian)](docs/ROADMAP.md) · [Server diagnostics (in Russian)](docs/DIAGNOSTICS.md)
 
 > **Alpha.** Vantun is still in development. If something goes wrong, please report it in [Issues](https://github.com/notzlv/Vantun/issues).
 
 ## Site access and latency checks
 
-- **Check sites through a specific server.** From the main screen, select a server and check Google, YouTube, ChatGPT, Claude, Discord, GitHub, Gemini, Telegram and Reddit. Each card shows the status and response time. A successful HTTP response does not guarantee that you can sign in or use every feature of the site.
+- **Check sites through a specific server.** Choose from 23 built-in services, including Google, YouTube, ChatGPT, Claude, Discord, GitHub, Gemini, Telegram and Reddit, or add up to six custom HTTPS addresses. Checks run on demand through the selected server. A successful HTTP response does not guarantee sign-in or full functionality.
 - **Measure latency four ways.** Choose Via Proxy GET (the default), Via Proxy HEAD, TCP or ICMP in Settings. Vantun remembers the method between launches and keeps measurements from different methods separate. [How the latency checks work (in Russian)](docs/PING-METHODS.md).
+- **Smart server selection.** Five quality profiles, manual exclusions and standby candidates. A bounded download sample runs only on request, without switching the active VPN. Auto-selection on connect is opt-in.
 - **Manage subscriptions.** Refresh the selected subscription from the server list, search for servers or sort them by latency. Vantun remembers the selected group and sort order.
 
-![Vantun 1.0.4 Alpha main screen with sample servers and site check results](docs/screenshots/vantun-alpha104.png)
+![Vantun 1.0.10 Alpha main screen with sample servers and site check results](docs/screenshots/vantun-alpha-1.0.10.png)
 
-*The screenshot shows the 1.0.4 Alpha interface. The servers and test results are examples.*
+*The screenshot shows the 1.0.10 Alpha interface. The servers and test results are examples.*
 
 [Manual TUN test results and known limitations](CHANGELOG.md)
 
@@ -26,6 +27,8 @@ Vantun is an Xray-based proxy client for Windows with a native WinUI 3 interface
 - Supports system proxy mode, TUN and hardware IDs (HWID). TUN is the preferred mode for new profiles and may require administrator privileges.
 - Run connection diagnostics from a server's context menu, search the settings or enable automatic reconnection to the same server.
 - Russian localization, light and dark themes, service icons and country flags.
+- Adaptive dashboard, Basic and Advanced settings, persistent selections and more efficient large server lists.
+- Local aggregate connection time and recovery counts; sanitized diagnostics without addresses or keys.
 
 ## Requirements and installation
 

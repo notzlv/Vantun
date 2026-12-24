@@ -1804,4 +1804,24 @@
   <data name="Usage_Unavailable" xml:space="preserve"><value>Локальная статистика недоступна.</value></data>
   <data name="SettingsMode_SectionUsage" xml:space="preserve"><value>Статистика сеансов</value></data>
   <data name="Search_Usage" xml:space="preserve"><value>статистика время соединения сеанс длительность восстановление сутки неделя UTC local usage</value></data>
+  <data name="Proxy_OwnershipUnconfirmed" xml:space="preserve"><value>Изменение системного прокси не подтверждено. Не восстанавливаем параметры, которые могли измениться извне. Проверьте «Параметры Windows → Сеть и Интернет → Прокси-сервер».</value></data>
+  <data name="Maintenance_Title.Text" xml:space="preserve"><value>Диагностика и восстановление</value></data>
+  <data name="Maintenance_Copy.Content" xml:space="preserve"><value>Скопировать диагностику</value></data>
+  <data name="Maintenance_CopyHelp.Text" xml:space="preserve"><value>Отчёт содержит версии, режимы, результат проверки и счётчики. Адреса, имена узлов, ссылки, ключи и текст журналов не включаются.</value></data>
+  <data name="Maintenance_Restore.Content" xml:space="preserve"><value>Восстановить сеть</value></data>
+  <data name="Maintenance_RepairHelp.Text" xml:space="preserve"><value>Когда VPN отключён, Vantun может вернуть только прежние параметры системного прокси, если подтверждено владение ими. DNS и маршруты не меняются.</value></data>
+  <data name="Maintenance_KillSwitchState.Text" xml:space="preserve"><value>Kill Switch в этой версии недоступен. Защита DNS в TUN не блокирует весь трафик.</value></data>
+  <data name="Maintenance_ConfirmTitle" xml:space="preserve"><value>Восстановить системный прокси?</value></data>
+  <data name="Maintenance_ConfirmBody" xml:space="preserve"><value>Будут восстановлены только прежние параметры системного прокси, если Vantun подтвердит, что они по-прежнему принадлежат этому процессу. Чужие настройки, DNS и маршруты не изменятся.</value></data>
+  <data name="Maintenance_DoRestore" xml:space="preserve"><value>Восстановить прокси</value></data>
+  <data name="Maintenance_Cancelled" xml:space="preserve"><value>Отменено. Настройки не изменены.</value></data>
+  <data name="Maintenance_Copied" xml:space="preserve"><value>Диагностика скопирована.</value></data>
+  <data name="Maintenance_CopyFailed" xml:space="preserve"><value>Не удалось скопировать диагностику.</value></data>
+  <data name="Maintenance_Busy" xml:space="preserve"><value>Отключите VPN и дождитесь завершения запуска или остановки.</value></data>
+  <data name="Maintenance_Restored" xml:space="preserve"><value>Прежние параметры системного прокси восстановлены. DNS и маршруты не изменены.</value></data>
+  <data name="Maintenance_NoLease" xml:space="preserve"><value>У этого процесса нет подтверждённой записи владения прокси. Ничего не изменено.</value></data>
+  <data name="Maintenance_Notification" xml:space="preserve"><value>Прежние параметры прокси записаны, но Windows не подтвердила уведомление. Проверьте системный прокси в настройках Windows.</value></data>
+  <data name="Maintenance_Review" xml:space="preserve"><value>Безопасное восстановление не подтверждено. Проверьте системный прокси в настройках Windows; сброс DNS и маршрутов не выполнялся.</value></data>
+  <data name="Search_Maintenance" xml:space="preserve"><value>диагностика скопировать отчёт восстановить сеть ремонт системного прокси kill switch DNS маршруты privacy repair diagnostics clipboard</value></data>
+  <data name="SettingsMode_SectionMaintenance" xml:space="preserve"><value>Диагностика и восстановление</value></data>
 </root>

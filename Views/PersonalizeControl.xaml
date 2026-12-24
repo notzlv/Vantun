@@ -30,7 +30,7 @@
                      HorizontalAlignment="Stretch" TextChanged="Search_Changed" />
             <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
                 <TextBlock x:Name="ModeLabel" x:Uid="SettingsMode_Label" VerticalAlignment="Center"/>
-                <ComboBox x:Name="AdvancedModePicker" AutomationProperties.LabeledBy="{x:Bind ModeLabel}" MinWidth="135"
+                <ComboBox x:Name="AdvancedModePicker" AutomationProperties.LabeledBy="{x:Bind ModeLabel, Mode=OneTime}" MinWidth="135"
                           SelectionChanged="SettingsMode_Changed">
                     <ComboBoxItem x:Uid="SettingsMode_Basic"/>
                     <ComboBoxItem x:Uid="SettingsMode_Advanced"/>
@@ -182,6 +182,23 @@
                 </Grid>
             </Border>
 
+            <Border Tag="Maintenance" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <StackPanel Spacing="8">
+                    <TextBlock x:Uid="Maintenance_Title" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock x:Uid="Maintenance_CopyHelp" FontSize="13" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <Button x:Name="CopyDiagnosticsButton" x:Uid="Maintenance_Copy" HorizontalAlignment="Left"
+                            Command="{x:Bind ViewModel.CopyDiagnosticsCommand}"/>
+                    <TextBlock x:Uid="Maintenance_RepairHelp" FontSize="13" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <Button x:Name="RestoreNetworkButton" x:Uid="Maintenance_Restore" HorizontalAlignment="Left"
+                            Command="{x:Bind ViewModel.RestoreNetworkCommand}"/>
+                    <TextBlock x:Uid="Maintenance_KillSwitchState" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock x:Name="MaintenanceStatus" Text="{x:Bind ViewModel.MaintenanceFeedback, Mode=OneWay}"
+                               FontSize="13" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                </StackPanel>
+            </Border>
             <Border Tag="Usage" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
@@ -245,7 +262,7 @@
                         <TextBlock x:Uid="SettingsMode_MotionHelp" FontSize="13" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                     </StackPanel>
                     <ToggleSwitch x:Name="ReduceMotionToggle" Grid.Column="1" Toggled="ReduceMotion_Toggled" OnContent="" OffContent=""
-                                  AutomationProperties.LabeledBy="{x:Bind MotionLabel}" MinWidth="0" VerticalAlignment="Center"/>
+                                  AutomationProperties.LabeledBy="{x:Bind MotionLabel, Mode=OneTime}" MinWidth="0" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
             <StackPanel Tag="Theme" Spacing="10">

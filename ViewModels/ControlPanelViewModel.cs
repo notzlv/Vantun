@@ -22,9 +22,6 @@ namespace XrayUI.ViewModels
         // Guards OnIsTunModeChanged from firing the dialog when we update internally
         private bool _isTunInternalUpdate;
 
-        // Tracks the server host of the currently active TUN session (for cleanup)
-        private string? _currentTunServerHost;
-
         // The local socks/http port the running config actually exposes, captured at start and
         // on every reapply. The proxy-mode toggle re-points the WinInet registry without
         // rebuilding the config, so it cannot read the port back out of a fresh build the way
@@ -290,11 +287,12 @@ namespace XrayUI.ViewModels
 
         private async Task StopCurrentSessionAsync()
         {
-            await CleanupTunStateAsync();
-            await _xray.StopAsync();
-            if (IsSystemProxyEnabled && !IsTunMode)
-                SystemProxyService.ClearProxy();
+            await TunTeardownPolicy.StopThenReleaseAsync(_xray.StopAsync, ReleaseTunStateAsync);
+            var released = IsSystemProxyEnabled && !IsTunMode
+                ? SystemProxyService.ClearProxy() : ProxyChangeResult.NoLease;
             ClearActiveSession();
+            if (!SystemProxyService.ClearSucceeded(released))
+                await _dialogs.ShowErrorAsync(L.Error_StartFailed, Loc.GetString("Proxy_OwnershipUnconfirmed"));
         }
 
         private void ClearActiveSession()
@@ -350,7 +348,7 @@ namespace XrayUI.ViewModels
             if (tunMode)
             {
                 if (!await RunTunPreflightAsync()) return false;
-                await CleanupPersistedTunRoutesAsync(appSettings);
+                _tunService.DiscardLegacyMarker(appSettings);
             }
 
             var built = await BuildForNextStartAsync(server, appSettings, tunMode);
@@ -367,17 +365,12 @@ namespace XrayUI.ViewModels
 
             if (tunMode)
             {
-                // xray inherits admin from the parent process (HandleTunToggleAsync restarted
-                // the app as admin) and configures the TUN adapter + system routes itself via
-                // autoSystemRoutingTable. C# only remembers the active session for cleanup,
-                // keyed on the host the core dials directly (for a chain, its entry hop).
-                _currentTunServerHost = built.DialedHost;
-                appSettings.LastTunServerHost = built.DialedHost;
+                // Xray creates the interface and routes, not this process. Do not persist a host as an ownership token.
                 await TrySaveSettingsAsync(appSettings, "persist TUN runtime state");
             }
             else
             {
-                appSettings.LastTunServerHost    = null;
+                _tunService.DiscardLegacyMarker(appSettings);
                 ApplySystemProxy(built.SystemProxyPort);
                 await TrySaveSettingsAsync(appSettings, "persist system proxy settings");
             }
@@ -447,14 +440,8 @@ namespace XrayUI.ViewModels
         {
             if (!IsSystemProxyEnabled) return;
 
-            if (port is null)
-            {
-                Debug.WriteLine(
-                    "[ControlPanel] System proxy not set: the config exposes no socks/http inbound on a fixed port.");
-                return;
-            }
-
-            SystemProxyService.SetProxy("127.0.0.1", port.Value);
+            if (port is not int actual || !SystemProxyService.SetSucceeded(SystemProxyService.SetProxy("127.0.0.1", actual)))
+                throw new InvalidOperationException(Loc.GetString("Proxy_OwnershipUnconfirmed"));
         }
 
         /// <summary>
@@ -557,7 +544,7 @@ namespace XrayUI.ViewModels
         /// TUN counterpart of the plain restart in <see cref="ReapplyRoutingAsync"/>: the stop and
         /// start a node switch runs, targeting the live node. xray owns the TUN routes
         /// (autoSystemRoutingTable), so a fresh session re-creates the adapter and its routes on
-        /// its own; the stop half runs the route/DNS cleanup and the start half the preflight,
+        /// its own; the stop half only releases local bookkeeping and the start half runs preflight,
         /// exactly as when switching. Existing connections drop, as they do on a switch.
         ///
         /// Unlike a switch, the session is torn down without <see cref="ClearActiveSession"/>, so
@@ -571,8 +558,7 @@ namespace XrayUI.ViewModels
             IsReapplying = true;
             try
             {
-                await CleanupTunStateAsync();
-                await _xray.StopAsync();
+                await TunTeardownPolicy.StopThenReleaseAsync(_xray.StopAsync, ReleaseTunStateAsync);
                 if (!await StartSelectedServerAsync(activeServer))
                     ClearActiveSession();
             }
@@ -623,119 +609,38 @@ namespace XrayUI.ViewModels
                 return false;
             }
 
-            await Task.Run(_tunService.ResetTunDnsServers);
-            SystemProxyService.ClearProxy();
+            if (!SystemProxyService.ClearSucceeded(SystemProxyService.ClearProxy()))
+            {
+                await _dialogs.ShowErrorAsync(L.Tun_PreflightErrorTitle, Loc.GetString("Proxy_OwnershipUnconfirmed"));
+                return false;
+            }
             return true;
         }
 
-        /// <summary>
-        /// Synchronous on purpose: CleanupTunOnExit (Window.Closed / crash / the elevation
-        /// handoff racing its 800ms self-kill) runs it inline; the WM_ENDSESSION fast path
-        /// uses CleanupCurrentTunRoutesWithoutElevation instead and never reaches here.
-        /// Interactive callers wrap it in Task.Run because the synchronous wrapper waits for
-        /// the command runner (up to 5s when already elevated; the unelevated runas branch can
-        /// additionally block on the UAC prompt).
-        /// </summary>
-        private void CleanupTunRoutesSafely()
+        // An address from a previous run is never a route/DNS write receipt.
+        private async Task ReleaseTunStateAsync()
         {
-            var serverHost = ResolveTunServerHostForCleanup();
-            if (string.IsNullOrWhiteSpace(serverHost)) return;
-            try
-            {
-                _tunService.CleanupTunRoutes(serverHost);
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[TUN] 清理路由失败: {ex.Message}");
-            }
-            finally
-            {
-                _currentTunServerHost = null;
-            }
-        }
-
-        /// <summary>Used by MainWindow.StopBackgroundServicesOnExit to ensure routes are cleaned up on exit.</summary>
-        private string? ResolveTunServerHostForCleanup()
-        {
-            if (!string.IsNullOrWhiteSpace(_currentTunServerHost))
-                return _currentTunServerHost;
-
-            try
-            {
-                return _settings.LoadSettingsAsync().GetAwaiter().GetResult().LastTunServerHost;
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[TUN] 读取持久化 TUN 服务器主机失败: {ex.Message}");
-                return null;
-            }
-        }
-
-        private async Task CleanupPersistedTunRoutesAsync(AppSettings settings)
-        {
-            if (string.IsNullOrWhiteSpace(settings.LastTunServerHost))
-                return;
-
-            await Task.Run(CleanupTunRoutesSafely);
-            settings.LastTunServerHost = null;
-            await TrySaveSettingsAsync(settings, "clear persisted TUN routes");
-        }
-
-        private async Task CleanupTunStateAsync()
-        {
-            await Task.Run(CleanupTunRoutesSafely);
-
             var settings = await _settings.LoadSettingsAsync();
+            _tunService.DiscardLegacyMarker(settings);
             settings.IsTunMode = false;
-            settings.LastTunServerHost = null;
-            await TrySaveSettingsAsync(settings, "clear TUN state");
+            await TrySaveSettingsAsync(settings, "release local TUN state");
         }
 
         public void CleanupTunOnExit(bool fastShutdown = false)
         {
-            if (fastShutdown)
-            {
-                CleanupCurrentTunRoutesWithoutElevation();
-                return;
-            }
-
-            CleanupTunRoutesSafely();
-
+            // MainWindow has already stopped its own Xray handle. During WM_ENDSESSION do
+            // not wait on I/O; no on-disk snapshot (new or legacy) can trigger an OS cleanup.
+            if (fastShutdown) return;
             try
             {
                 var settings = _settings.LoadSettingsAsync().GetAwaiter().GetResult();
+                _tunService.DiscardLegacyMarker(settings);
                 settings.IsTunMode = false;
-                settings.LastTunServerHost = null;
-                TrySaveSettingsAsync(settings, "persist shutdown cleanup").GetAwaiter().GetResult();
+                TrySaveSettingsAsync(settings, "persist shutdown state").GetAwaiter().GetResult();
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[TUN] 退出时保存 TUN 状态失败: {ex.Message}");
-            }
-        }
-
-        private void CleanupCurrentTunRoutesWithoutElevation()
-        {
-            if (string.IsNullOrWhiteSpace(_currentTunServerHost))
-                return;
-
-            if (!AdminHelper.IsAdministrator())
-            {
-                _currentTunServerHost = null;
-                return;
-            }
-
-            try
-            {
-                _tunService.CleanupTunRoutes(_currentTunServerHost);
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[TUN] 关机快速清理路由失败: {ex.Message}");
-            }
-            finally
-            {
-                _currentTunServerHost = null;
+                Debug.WriteLine("[TUN] Could not release local state: " + ex.GetType().Name);
             }
         }
 
@@ -1031,20 +936,22 @@ namespace XrayUI.ViewModels
             // proxy fallback should persist even if the UI already shows that mode.
             if (!changed && want == s.IsSystemProxyEnabled) return;
 
-            IsSystemProxyEnabled = want;
-            s.IsSystemProxyEnabled = IsSystemProxyEnabled;
-            await TrySaveSettingsAsync(s, "persist proxy mode");
-
-            // Apply live if xray is running outside TUN (UI prevents this call in TUN+Running).
-            // Note: system proxy lives in Windows registry, not in xray config — so no
-            // ReapplyRoutingAsync needed; just flip the registry flag.
+            // Keep the previous preference if this live transition was not confirmed.
             if (changed && IsRunning && !IsTunMode)
             {
-                if (IsSystemProxyEnabled)
-                    ApplySystemProxy(_activeLocalProxyPort);
-                else
-                    SystemProxyService.ClearProxy();
+                bool success = want
+                    ? _activeLocalProxyPort is int p && SystemProxyService.SetSucceeded(SystemProxyService.SetProxy("127.0.0.1",p))
+                    : SystemProxyService.ClearSucceeded(SystemProxyService.ClearProxy());
+                if (!success)
+                {
+                    await _dialogs.ShowErrorAsync(L.Error_StartFailed, Loc.GetString("Proxy_OwnershipUnconfirmed"));
+                    OnPropertyChanged(nameof(IsSystemProxyEnabled));
+                    return;
+                }
             }
+            IsSystemProxyEnabled = want;
+            s.IsSystemProxyEnabled = want;
+            await TrySaveSettingsAsync(s, "persist proxy mode");
         }
 
 

@@ -7,6 +7,7 @@
          projection, and the Windows App SDK runtime. -->
     <TargetFramework>net11.0</TargetFramework>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);VANTUN_PROXY_LEASE_TESTS</DefineConstants>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
@@ -63,6 +64,10 @@
     <Compile Include="..\Models\ChangelogFeed.cs" Link="Prod\Models\ChangelogFeed.cs" />
     <Compile Include="..\Services\ChangelogSelector.cs" Link="Prod\Services\ChangelogSelector.cs" />
     <Compile Include="..\Services\NodeLinkParser.cs" Link="Prod\Services\NodeLinkParser.cs" />
+    <Compile Include="..\Services\ProxyLeaseMachine.cs" Link="Prod\Services\ProxyLeaseMachine.cs" />
+    <Compile Include="..\Services\ProxyFileJournal.cs" Link="Prod\Services\ProxyFileJournal.cs" />
+    <Compile Include="..\Services\SystemProxyService.cs" Link="Prod\Services\SystemProxyService.cs" />
+    <Compile Include="..\Services\WindowsProxyTupleStore.cs" Link="Prod\Services\WindowsProxyTupleStore.cs" />
     <Compile Include="..\Services\SystemProxyOwnership.cs" Link="Prod\Services\SystemProxyOwnership.cs" />
     <Compile Include="..\Services\NodeLinkSerializer.cs" Link="Prod\Services\NodeLinkSerializer.cs" />
     <Compile Include="..\Services\ClashConfigParser.cs" Link="Prod\Services\ClashConfigParser.cs" />
@@ -82,10 +87,11 @@
     <Compile Include="..\Services\FinalmaskJson.cs" Link="Prod\Services\FinalmaskJson.cs" />
     <Compile Include="..\Services\SubscriptionReplacement.cs" Link="Prod\Services\SubscriptionReplacement.cs" />
     <Compile Include="..\Services\SubscriptionRefreshBatchRunner.cs" Link="Prod\Services\SubscriptionRefreshBatchRunner.cs" />
-    <Compile Include="..\Services\TunCommandRunner.cs" Link="Prod\Services\TunCommandRunner.cs" />
+    <Compile Include="..\Services\TunTeardownPolicy.cs" Link="Prod\Services\TunTeardownPolicy.cs" />
     <Compile Include="..\Services\JumpListRequest.cs" Link="Prod\Services\JumpListRequest.cs" />
     <Compile Include="..\Services\RecentConnectionHistory.cs" Link="Prod\Services\RecentConnectionHistory.cs" />
     <Compile Include="..\Services\RouteTestProtocol.cs" Link="Prod\Services\RouteTestProtocol.cs" />
+    <Compile Include="..\Services\SafeDiagnosticReport.cs" Link="Prod\Services\SafeDiagnosticReport.cs" />
     <Compile Include="..\Services\CoreStartupDiagnosis.cs" Link="Prod\Services\CoreStartupDiagnosis.cs" />
     <Compile Include="..\Services\PlaintextProxyRule.cs" Link="Prod\Services\PlaintextProxyRule.cs" />
     <Compile Include="..\Helpers\CommandLineArguments.cs" Link="Prod\Helpers\CommandLineArguments.cs" />

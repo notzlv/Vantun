@@ -34,6 +34,22 @@ public partial class App
 
             var list=await ServerListControl.CreateToolbarSmokeAsync();
             var node=list.ViewModel.Servers.First(); node.Name="Germany · Berlin"; node.LatencyMs=42;
+            // README artwork uses only these deterministic synthetic entries. No profile is loaded,
+            // no subscription URL is supplied, and every host is reserved for invalid examples.
+            var demoNodes = new (string Name, string Protocol, int Ms)[]
+            {
+                ("Netherlands · Amsterdam", "vless", 53), ("Finland · Helsinki", "trojan", 48),
+                ("United Kingdom · London", "vless", 67), ("United States · New York", "ss", 104),
+                ("Sweden · Stockholm", "vmess", 58), ("Japan · Tokyo", "vless", 138),
+                ("France · Paris", "trojan", 62),
+            };
+            for (int i=0;i<demoNodes.Length;i++)
+            {
+                var demo=demoNodes[i];
+                list.ViewModel.Servers.Add(new ServerEntry {Name=demo.Name,Protocol=demo.Protocol,
+                    Host=$"node-{i+2}.example.invalid",Port=443,LatencyMs=demo.Ms,SubscriptionId=node.SubscriptionId});
+            }
+            node.IsActive=true;
             list.ViewModel.SelectedServer=node;
             var panelVm=new ControlPanelViewModel(null!,null!,null!,null!,null!,null!);
             panelVm.SetDashboardFixture(node);
@@ -56,7 +72,24 @@ public partial class App
                    ((TextBlock)controls.FindName("QualityMetric")).Text=="75/100" && ((TextBlock)controls.FindName("TimeMetric")).Text=="00:03", "Incorrect session metrics.");
             var technical=(Expander)detail.FindName("TechnicalDetails");
             Assert(!technical.IsExpanded,"Technical details must start collapsed."); technical.IsExpanded=true; technical.IsExpanded=false;
+            detail.PaintSiteSmokeSamples();
             await Capture("dashboard-wide-dark.png");
+            // A taller, wider viewport makes the entire service grid readable in the README
+            // without altering the existing wide/compact/short layout assertions.
+            var originalSize=_window.AppWindow.Size;
+            var scale=canvas.XamlRoot.RasterizationScale;
+            _window.AppWindow.Resize(new SizeInt32((int)Math.Ceiling(1050*scale),(int)Math.Ceiling(890*scale)));
+            canvas.Width=shell.Width=1024;canvas.Height=shell.Height=820;
+            await Task.Delay(350);shell.UpdateLayout();
+            var siteGrid=(Grid)detail.FindName("SiteGrid");
+            var siteBounds=siteGrid.TransformToVisual(canvas).TransformBounds(
+                new Windows.Foundation.Rect(0,0,siteGrid.ActualWidth,siteGrid.ActualHeight));
+            Assert(list.ViewModel.VisibleServers.Count==8 && ReferenceEquals(list.ViewModel.SelectedServer,node) &&
+                   siteGrid.Children.Count==9 && siteBounds.Bottom<=canvas.ActualHeight+1 && siteBounds.Top>=0,
+                   "README fixture must show the selected demo node and all nine site chips.");
+            await Capture("dashboard-readme.png");
+            _window.AppWindow.Resize(originalSize);
+            canvas.Width=shell.Width=930;canvas.Height=shell.Height=580;
             canvas.RequestedTheme=ElementTheme.Light; canvas.Background=new SolidColorBrush(Windows.UI.Color.FromArgb(255,247,247,247));
             canvas.Width=shell.Width=408; await Task.Delay(250);
             Assert(nav.Visibility==Visibility.Visible && shell.ShowsConnection && viewport.Visibility==Visibility.Collapsed, "Compact navigation missing.");

@@ -16,7 +16,9 @@ internal static class UiMotion
     static UiMotion()
     {
         MotionPolicy.Changed += Dispatch;
-        SystemSettings.AnimationsEnabledChanged += (_,_)=>Dispatch();
+        // The property is available on older Windows too; only live notifications require build 19041.
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
+            SystemSettings.AnimationsEnabledChanged += (_, _) => Dispatch();
     }
     private static void Dispatch()
     {
