@@ -1,41 +1,36 @@
-# Vantun · Alpha
+# Vantun
 
-Лёгкий клиент для Windows на базе Xray-core.
+Клиент на базе Xray для Windows с нативным интерфейсом WinUI 3.
 
-[**Скачать для Windows**](https://github.com/notzlv/Vantun/releases/tag/v1.0.0-alpha) · [Все версии](https://github.com/notzlv/Vantun/releases)
+> **Alpha.** Проект ещё в разработке. Если столкнулись с ошибкой, сообщите о ней в [Issues](https://github.com/notzlv/Vantun/issues).
 
-## О проекте
+[Скачать Vantun](https://github.com/notzlv/Vantun/releases/tag/v1.0.0-alpha)
 
-Vantun — приложение для управления VPN-подключениями и прокси-серверами. Проект создан на основе [XrayUI-dev](https://github.com/PhoenixNil/XrayUI-dev) и использует WinUI 3. Основная идея — простой интерфейс и всё необходимое для повседневного использования.
+## Требования
 
-Сейчас проект находится на стадии Alpha и продолжает развиваться.
-
-## Возможности
-
-- Поддержка VLESS, VMess, Shadowsocks, Trojan, Hysteria2, SOCKS, HTTP и WireGuard.
-- Импорт ссылок и подписок, управление серверами и проверка задержки.
-- Системный прокси и режим TUN.
-- Русский интерфейс, светлая и тёмная темы.
-- Поддержка HWID для совместимых подписок.
+Windows 10 (19044+) или Windows 11, x64.
 
 ## Установка
 
-1. Скачайте [Vantun-1.0.0-win-x64-Setup.exe](https://github.com/notzlv/Vantun/releases/download/v1.0.0-alpha/Vantun-1.0.0-win-x64-Setup.exe).
-2. Запустите установщик и следуйте инструкциям.
-3. Откройте Vantun, добавьте свою подписку или ссылку на сервер и подключитесь.
+Скачайте [установщик](https://github.com/notzlv/Vantun/releases/download/v1.0.0-alpha/Vantun-1.0.0-win-x64-Setup.exe), установите приложение и добавьте собственную подписку или ссылку на сервер.
 
-**Требования:** Windows 10 (19044+) или Windows 11, x64. Для TUN нужны права администратора.
+## Возможности
 
-Vantun не предоставляет собственные серверы или подписки. Установщик пока не имеет цифровой подписи, поэтому Windows может показать предупреждение.
+- VLESS, VMess, Shadowsocks, Trojan, Hysteria2, SOCKS, HTTP и WireGuard.
+- Подписки и управление серверами, проверка задержки.
+- Системный прокси, TUN и поддержка HWID.
+- Русский интерфейс, светлая и тёмная темы.
 
-## Обновление
+## Сборка
 
-Скачайте установщик новой версии из [Releases](https://github.com/notzlv/Vantun/releases) и установите поверх предыдущей. Настройки сохранятся.
+[Инструкция по сборке](release/README-SOURCE.md)
+
+## Благодарности
+
+- [XrayUI-dev](https://github.com/PhoenixNil/XrayUI-dev) — основа проекта.
+- [Xray-core](https://github.com/XTLS/Xray-core) — сетевое ядро.
+- [WinUI 3](https://github.com/microsoft/microsoft-ui-xaml) — интерфейс.
 
 ## Лицензия
 
-[Apache-2.0](LICENSE). Vantun основан на XrayUI-dev (PhoenixNil). Лицензии сторонних компонентов и ссылки на их исходники: [Third-party notices](release/THIRD-PARTY-NOTICES.txt).
-
-[Сборка из исходников](release/README-SOURCE.md) · [Сообщить об ошибке](https://github.com/notzlv/Vantun/issues)
-
-Не публикуйте в Issues личные ссылки, пароли и конфигурации серверов.
+[Apache-2.0](LICENSE) · [Лицензии сторонних компонентов](release/THIRD-PARTY-NOTICES.txt)
