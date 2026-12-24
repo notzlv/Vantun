@@ -23,7 +23,7 @@ namespace XrayUI.Services;
 [JsonSerializable(typeof(SubscriptionPresetEntry))]
 [JsonSerializable(typeof(PresetSettings))]
 [JsonSerializable(typeof(GhRelease))]
-[JsonSerializable(typeof(GhAsset))]
+[JsonSerializable(typeof(List<GhRelease>))]
 [JsonSerializable(typeof(ChangelogFeed))]
 [JsonSerializable(typeof(ChangelogVersion))]
 internal partial class AppJsonSerializerContext : JsonSerializerContext

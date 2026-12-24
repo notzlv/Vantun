@@ -794,7 +794,7 @@
     <value>Updating XrayUI</value>
   </data>
   <data name="Update_ConfirmTitle" xml:space="preserve">
-    <value>XrayUI {0} is now available</value>
+    <value>Vantun {0} is now available</value>
   </data>
   <data name="Update_ConfirmNotesHeader" xml:space="preserve">
     <value>What's New</value>
@@ -1613,4 +1613,16 @@ Path: {0}</value>
     <value>Launch manually</value>
   </data>
   <data name="Zlv_ConnectionHeader.Text" xml:space="preserve"><value>Connection</value></data>
-<data name="Subscription_Timeout" xml:space="preserve"><value>Subscription download timed out.</value></data><data name="Subscription_TooLarge" xml:space="preserve"><value>Subscription exceeds the safe limit of 4 MB or 5000 servers.</value></data><data name="Subscription_HttpError" xml:space="preserve"><value>Subscription request failed (HTTP {0}).</value></data><data name="Subscription_HttpsRequired" xml:space="preserve"><value>Use a valid HTTPS subscription link. Insecure HTTP and downgraded redirects are not supported.</value></data><data name="Subscription_UnsupportedProtocol" xml:space="preserve"><value>No servers using a protocol supported by this official Xray core (AnyTLS is not supported).</value></data></root>
+<data name="Subscription_Timeout" xml:space="preserve"><value>Subscription download timed out.</value></data><data name="Subscription_TooLarge" xml:space="preserve"><value>Subscription exceeds the safe limit of 4 MB or 5000 servers.</value></data><data name="Subscription_HttpError" xml:space="preserve"><value>Subscription request failed (HTTP {0}).</value></data><data name="Subscription_HttpsRequired" xml:space="preserve"><value>Use a valid HTTPS subscription link. Insecure HTTP and downgraded redirects are not supported.</value></data><data name="Subscription_UnsupportedProtocol" xml:space="preserve"><value>No servers using a protocol supported by this official Xray core (AnyTLS is not supported).</value></data>  <data name="EditPort_LanCredentials" xml:space="preserve"><value>Username: {0}&#10;Password: {1}</value></data>
+  <data name="EditPort_LanSecurityWarning" xml:space="preserve"><value>Use only on a trusted local network. Password authentication does not encrypt the local connection.</value></data>
+  <data name="Error_InsecureLanProfile" xml:space="preserve"><value>The profile exposes an unauthenticated proxy. Use 127.0.0.1 or require authentication.</value></data>
+  <data name="Update_CheckMenu.Text" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="Update_OpenReleaseMessage" xml:space="preserve"><value>The official Vantun release page will open. Close Vantun before installing.</value></data>
+  <data name="Update_None" xml:space="preserve"><value>No newer version available.</value></data>
+  <data name="Update_CheckFailed" xml:space="preserve"><value>Could not check for updates. Try again later.</value></data>
+  <data name="Update_OpenRelease" xml:space="preserve"><value>Open GitHub</value></data>
+  <data name="Update_NotifyMenu.Text" xml:space="preserve"><value>New version notifications</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Vantun updates</value></data>
+  <data name="StoredData_ServerReadFailed" xml:space="preserve"><value>Could not decrypt or read the server list. The original file is preserved and will not be overwritten.</value></data>
+  <data name="StoredData_Title" xml:space="preserve"><value>Vantun local data</value></data>
+</root>

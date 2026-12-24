@@ -33,6 +33,7 @@ namespace XrayUI.Models
         /// <summary>When true, the local socks/http inbound listens on 0.0.0.0 instead of
         /// 127.0.0.1 so other devices on the LAN can use this machine as a proxy.</summary>
         public bool AllowLanConnections { get; set; } = false;
+        public string? LanPassword { get; set; }
         /// <summary>"smart" | "global"</summary>
         public string RoutingMode { get; set; } = "smart";
         /// <summary>Domestic region treated as direct in smart routing: "cn" | "ru" | "ir".
@@ -52,6 +53,7 @@ namespace XrayUI.Models
         /// other VPNs' DNS, VM NAT name resolution and captive-portal sign-in while TUN is up.</summary>
         public bool TunLeakGuardEnabled { get; set; } = false;
         public bool IsStartupEnabled { get; set; } = false;
+        public bool UpdateNotificationsEnabled { get; set; } = true;
         public bool IsAutoConnect    { get; set; } = false;
         /// <summary>Auto-connect when the user opens the app by hand (not boot, jump list or
         /// TUN relaunch). Independent of <see cref="IsAutoConnect"/>.</summary>

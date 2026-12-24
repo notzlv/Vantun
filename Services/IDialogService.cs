@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,7 +12,7 @@ namespace XrayUI.Services
         Task<SubscriptionEntry?> ShowSubscriptionsDialogAsync(ManageSubscriptionsViewModel vm);
         Task<ServerEntry?> ShowEditServerDialogAsync(ServerEntry? existing);
         Task<ServerEntry?> ShowChainProxyDialogAsync(IEnumerable<ServerEntry> servers, ServerEntry? existing = null);
-        Task<(int port, bool allowLan)?> ShowEditPortDialogAsync(int currentPort, bool currentAllowLan);
+        Task<(int port, bool allowLan, string? password)?> ShowEditPortDialogAsync(int currentPort, bool currentAllowLan, string? currentPassword);
         Task ShowErrorAsync(string title, string message, XamlRoot? xamlRoot = null);
         /// <param name="xamlRoot">Override which window the dialog is rooted in. Null = MainWindow.
         /// A secondary window must pass its own root, or the dialog renders behind it.</param>

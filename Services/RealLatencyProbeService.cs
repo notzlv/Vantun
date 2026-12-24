@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -188,15 +188,15 @@ namespace XrayUI.Services
                 // cipher, a plaintext node step 1 could not rule on). Its error names that
                 // outbound, so that node is reported failed and the core restarted without it;
                 // otherwise one such node in a subscription fails the test for every other.
-                Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
+                try { File.Delete(ConfigPath); } catch { } // Remove obsolete temporary config.
                 int rejectedNodes = 0;
                 while (true)
                 {
                     string configJson = XrayConfigBuilder.BuildSpeedtestConfig(entries, outboundInterface);
-                    await File.WriteAllTextAsync(ConfigPath, configJson, ct).ConfigureAwait(false);
+
 
                     var output = new StringBuilder();
-                    process = await StartCoreAsync(output, ct).ConfigureAwait(false);
+                    process = await StartCoreAsync(configJson, output, ct).ConfigureAwait(false);
                     if (!process.HasExited)
                         break;
 
@@ -268,9 +268,9 @@ namespace XrayUI.Services
         /// returned process and tells the outcomes apart by <see cref="Process.HasExited"/>.
         /// </summary>
         /// <param name="output">Receives everything the core prints; lock it to read.</param>
-        private static async Task<Process> StartCoreAsync(StringBuilder output, CancellationToken ct)
+        private static async Task<Process> StartCoreAsync(string configJson, StringBuilder output, CancellationToken ct)
         {
-            var process = new Process { StartInfo = XrayService.CreateCoreStartInfo(ConfigPath) };
+            var process = new Process { StartInfo = XrayService.CreateCoreStartInfo() };
             try
             {
                 var readySignal = XrayReadySignal.Attach(process);
@@ -286,6 +286,7 @@ namespace XrayUI.Services
                 process.Start();
                 process.BeginOutputReadLine();
                 process.BeginErrorReadLine();
+                await XrayService.SendConfigAsync(process, configJson, ct).ConfigureAwait(false);
 
                 await readySignal.WaitAsync(CoreReadyCap, ct).ConfigureAwait(false);
                 return process;

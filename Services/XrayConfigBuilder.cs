@@ -63,6 +63,9 @@ namespace XrayUI.Services
                 ? BuildGenerated(settings)
                 : ParseProfileOrThrow(profileJson, settings.IsTunMode);
 
+            if (LanAccessPolicy.HasUnauthenticatedExternalProxy(config))
+                throw new InvalidOperationException(Loc.GetString("Error_InsecureLanProfile"));
+
             // outbounds are never the profile's to write: they are the selected node. Injecting
             // them last means the same code path serves both, and a profile cannot desync the
             // config from the server list.
@@ -163,6 +166,8 @@ namespace XrayUI.Services
             // than flip the flag in place: settings is SettingsService's cached instance.
             var scoped = settings.Clone();
             scoped.IsTunMode = tunMode;
+            scoped.AllowLanConnections = false;
+            scoped.LanPassword = null;
 
             var template = BuildGenerated(scoped);
             template.Remove("outbounds");
@@ -234,6 +239,8 @@ namespace XrayUI.Services
             }
 
             AddNode(list, BuildMixedInbound(settings));
+            if (settings.AllowLanConnections)
+                AddNode(list, LanAccessPolicy.BuildInbound(settings.LocalMixedPort, settings.LanPassword));
 
             return list;
         }
@@ -242,7 +249,7 @@ namespace XrayUI.Services
         {
             ["tag"] = XrayConfigConstants.MixedInboundTag,
             ["protocol"] = "socks",
-            ["listen"] = settings.AllowLanConnections ? "0.0.0.0" : "127.0.0.1",
+            ["listen"] = "127.0.0.1",
             ["port"] = settings.LocalMixedPort,
             ["settings"] = new JsonObject
             {

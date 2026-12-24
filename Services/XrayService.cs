@@ -161,23 +161,34 @@ namespace XrayUI.Services
         /// How a core is launched on a config file. Shared with the latency probe's throwaway
         /// core so the two cannot drift apart on arguments, asset location or the orphan guard.
         /// </summary>
-        internal static ProcessStartInfo CreateCoreStartInfo(string configPath)
+        internal static ProcessStartInfo CreateCoreStartInfo()
         {
             var psi = new ProcessStartInfo
             {
                 FileName = ExePath,
-                Arguments = $"run -config \"{configPath}\"",
+                Arguments = "run -config stdin:",
                 WorkingDirectory = Path.GetDirectoryName(ExePath)!,
                 CreateNoWindow = true,
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
+                RedirectStandardInput = true,
+                StandardInputEncoding = new UTF8Encoding(false),
                 // Kernel-level safety net, bound at process creation: if the UI process dies
                 // any way (taskkill /F, AV crash, OOM) the kernel kills xray.exe too.
                 KillOnParentExit = true
             };
             psi.EnvironmentVariables["XRAY_LOCATION_ASSET"] = RulesDir;
             return psi;
+        }
+
+        internal static async Task SendConfigAsync(Process process, string config, CancellationToken ct = default)
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(10));
+            await process.StandardInput.WriteAsync(config.AsMemory(), timeout.Token).ConfigureAwait(false);
+            await process.StandardInput.FlushAsync(timeout.Token).ConfigureAwait(false);
+            process.StandardInput.Close(); // EOF completes config input, without a plaintext file.
         }
 
         /// <summary>
@@ -230,12 +241,11 @@ namespace XrayUI.Services
 
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
-                await File.WriteAllTextAsync(ConfigPath, config.Json);
+                try { File.Delete(ConfigPath); } catch { } // Remove obsolete plaintext config from older releases.
 
                 _process = new Process
                 {
-                    StartInfo = CreateCoreStartInfo(ConfigPath),
+                    StartInfo = CreateCoreStartInfo(),
                     EnableRaisingEvents = true
                 };
                 var readySignal = XrayReadySignal.Attach(_process);
@@ -260,9 +270,10 @@ namespace XrayUI.Services
                 _process.Start();
                 _process.BeginOutputReadLine();
                 _process.BeginErrorReadLine();
+                await SendConfigAsync(_process, config.Json);
 
                 AppendLog(Loc.Format("XrayLog_Started", ExePath));
-                AppendLog(Loc.Format("XrayLog_Config", ConfigPath));
+                AppendLog("[Vantun] Core configuration supplied in memory.");
 
                 // Ready typically lands well under 100ms; Exited surfaces bad configs / port
                 // clashes / TUN elevation failures immediately instead of after a fixed wait.
@@ -304,6 +315,7 @@ namespace XrayUI.Services
             catch (Exception ex)
             {
                 StopStartupLogCapture();
+                try { await StopCoreAsync(); } catch { }
                 LastError = ex.Message;
                 AppendLog(Loc.Format("XrayLog_Exception", ex.Message));
                 return false;

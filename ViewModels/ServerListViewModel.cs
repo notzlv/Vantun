@@ -412,6 +412,8 @@ namespace XrayUI.ViewModels
             var listTask     = _settings.LoadServersAsync();
             var settingsTask = _settings.LoadSettingsAsync();
             await Task.WhenAll(listTask, settingsTask);
+            if (_settings.ServerReadFailed)
+                await _dialogs.ShowErrorAsync(Loc.GetString("StoredData_Title"), Loc.GetString("StoredData_ServerReadFailed"));
 
             _knownSubscriptions = settingsTask.Result.Subscriptions != null
                 ? new List<SubscriptionEntry>(settingsTask.Result.Subscriptions)

@@ -3,6 +3,9 @@ using System.Reflection;
 using System.Runtime.Loader;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Net;
+using System.Net.Sockets;
 
 var pub = Path.GetFullPath(args[0]);
 var outdir = Path.Combine(AppContext.BaseDirectory, "synthetic");
@@ -76,5 +79,65 @@ var policy = asm.GetType("XrayUI.Services.CoreOutboundSettings",true)!;
 var unsupported = (bool)policy.GetMethod("IsSupported",BindingFlags.NonPublic|BindingFlags.Static)!.Invoke(null,new object?[]{"anytls"})!;
 if(!unsupported){Console.WriteLine("OK unsupported AnyTLS blocked by protocol policy");passed++;}
 else{Console.WriteLine("FAIL unsupported AnyTLS allowed");failed++;}
+try
+{
+    const string pass = "0123456789abcdef0123456789abcdef";
+    var settings = Activator.CreateInstance(settingsT)!;
+    Set(settings,"AllowLanConnections",true); Set(settings,"LanPassword",pass);
+    Set(settings,"LocalMixedPort",16890);
+    var built=builderT.GetMethod("Build", BindingFlags.Public|BindingFlags.Static)!.Invoke(null,new object?[]{Node("vless"),settings,29091,null,null})!;
+    var text=(string)built.GetType().GetProperty("Json")!.GetValue(built)!;
+    var cfg=JsonNode.Parse(text)!.AsObject();
+    var inbounds=cfg["inbounds"]!.AsArray();
+    var local=inbounds.First(x=>x!["tag"]!.GetValue<string>()=="mixed-in")!.AsObject();
+    var lan=inbounds.First(x=>x!["tag"]!.GetValue<string>()=="vantun-lan-in")!.AsObject();
+    if(local["listen"]!.GetValue<string>()!="127.0.0.1" || lan["listen"]!.GetValue<string>()!="0.0.0.0" || lan["port"]!.GetValue<int>()!=16891 || lan["settings"]!["auth"]!.GetValue<string>()!="password") throw new Exception("Unexpected LAN/local policy");
+    // Dry-run the exact generated configuration through stdin. No live server contact.
+    var engine=Path.Combine(pub,"Assets","engine","xray.exe");
+    ProcessStartInfo StartInfo(bool test) {
+        var psi=new ProcessStartInfo(engine){UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,StandardInputEncoding=new UTF8Encoding(false)};
+        psi.ArgumentList.Add("run"); if(test)psi.ArgumentList.Add("-test");psi.ArgumentList.Add("-config");psi.ArgumentList.Add("stdin:");
+        psi.Environment["XRAY_LOCATION_ASSET"]=Path.Combine(pub,"Assets","rules"); return psi;
+    }
+    using(var p=Process.Start(StartInfo(true))!){
+        var so=p.StandardOutput.ReadToEndAsync();var se=p.StandardError.ReadToEndAsync();await p.StandardInput.WriteAsync(text);p.StandardInput.Close();if(!p.WaitForExit(15000)){p.Kill();throw new Exception("LAN dry-run timeout");}var logs=(await so)+(await se);if(p.ExitCode!=0||!logs.Contains("Configuration OK",StringComparison.OrdinalIgnoreCase))throw new Exception("LAN dry-run rejected");
+    }
+    Console.WriteLine("OK generated LAN/local config via stdin");passed++;
+    // Real local authentication with a throwaway core, bound ONLY to loopback, using synthetic credentials.
+    int port; using(var reserved=new TcpListener(IPAddress.Loopback,0)){reserved.Start();port=((IPEndPoint)reserved.LocalEndpoint).Port;reserved.Stop();}
+    var isolatedLan=lan.DeepClone().AsObject();isolatedLan["listen"]="127.0.0.1";isolatedLan["port"]=port;
+    var isolated=new JsonObject{["log"]=new JsonObject{["loglevel"]="warning",["access"]="none"},["inbounds"]=new JsonArray(isolatedLan),["outbounds"]=new JsonArray(new JsonObject{["protocol"]="blackhole",["tag"]="block"})};
+    using var proc=Process.Start(StartInfo(false))!;
+    try {
+        var so=proc.StandardOutput.ReadToEndAsync();var se=proc.StandardError.ReadToEndAsync();await proc.StandardInput.WriteAsync(isolated.ToJsonString());proc.StandardInput.Close();
+        using var cts=new CancellationTokenSource(TimeSpan.FromSeconds(10));var ct=cts.Token;
+        async Task<TcpClient> Connect(){while(true){ct.ThrowIfCancellationRequested();if(proc.HasExited)throw new Exception("Auth core exited");var c=new TcpClient();try{await c.ConnectAsync(IPAddress.Loopback,port,ct);return c;}catch(SocketException){c.Dispose();await Task.Delay(50,ct);}}}
+        async Task<byte[]> Exchange(NetworkStream stream,byte[] request,int size){await stream.WriteAsync(request,ct);var result=new byte[size];await stream.ReadExactlyAsync(result,ct);return result;}
+        using(var c=await Connect()){var reply=await Exchange(c.GetStream(),[5,1,0],2);if(reply[0]!=5||reply[1]!=255)throw new Exception("Unauthenticated SOCKS accepted");}
+        foreach(var correct in new[]{false,true}){
+            using var c=await Connect();var stream=c.GetStream();var reply=await Exchange(stream,[5,1,2],2);if(reply[1]!=2)throw new Exception("Password negotiation failed");var user=Encoding.UTF8.GetBytes("vantun");var pw=Encoding.UTF8.GetBytes(correct?pass:"wrong-password");var req=new byte[3+user.Length+pw.Length];req[0]=1;req[1]=(byte)user.Length;user.CopyTo(req,2);req[2+user.Length]=(byte)pw.Length;pw.CopyTo(req,3+user.Length);var auth=await Exchange(stream,req,2);if((auth[1]==0)!=correct)throw new Exception("SOCKS password decision incorrect");
+        }
+        using(var c=await Connect()){var stream=c.GetStream();var req=Encoding.ASCII.GetBytes("CONNECT 127.0.0.1:1 HTTP/1.1\r\nHost: 127.0.0.1:1\r\n\r\n");await stream.WriteAsync(req,ct);using var reader=new StreamReader(stream,Encoding.ASCII);var line=await reader.ReadLineAsync(ct);if(line is null||!line.Contains("407",StringComparison.Ordinal))throw new Exception("Unauthenticated HTTP was not rejected");}
+        Console.WriteLine("OK real loopback SOCKS password and HTTP authorization (isolated core, no external traffic)");passed++;
+    } finally { if(!proc.HasExited){proc.Kill(entireProcessTree:true);proc.WaitForExit(3000);} }
+}
+catch(Exception e){Console.WriteLine("FAIL LAN authentication: "+(e.InnerException?.Message??e.Message));failed++;}
+try {
+    var secure=asm.GetType("XrayUI.Services.SecureLocalConfig",true)!;
+    string Protect(string method,string json) => (string)secure.GetMethod(method)!.Invoke(null,new object[]{json})!;
+    (string,bool) Read(string method,string json) => ((string,bool))secure.GetMethod(method)!.Invoke(null,new object[]{json})!;
+    var settings="{\"Subscriptions\":[{\"Url\":\"https://example.invalid/synthetic-token\"}],\"LanPassword\":\"synthetic-lan-password\",\"Language\":\"ru-RU\"}";
+    var protectedSettings=Protect("ProtectSettings",settings);
+    if(protectedSettings.Contains("synthetic-token") || protectedSettings.Contains("synthetic-lan-password")) throw new Exception("Plaintext settings leaked");
+    var restoredSettings=Read("ReadSettings",protectedSettings);
+    if(restoredSettings.Item2 || !JsonNode.DeepEquals(JsonNode.Parse(settings),JsonNode.Parse(restoredSettings.Item1))) throw new Exception("Settings roundtrip failed");
+    Console.WriteLine("OK trimmed DPAPI settings roundtrip");passed++;
+    var servers="[{\"Name\":\"synthetic-server\",\"Password\":\"synthetic-server-password\"}]";
+    var protectedServers=Protect("ProtectServers",servers);
+    if(protectedServers.Contains("synthetic-server")) throw new Exception("Plaintext server data leaked");
+    var restoredServers=Read("ReadServers",protectedServers);
+    if(restoredServers.Item2 || !JsonNode.DeepEquals(JsonNode.Parse(servers),JsonNode.Parse(restoredServers.Item1))) throw new Exception("Servers roundtrip failed");
+    Console.WriteLine("OK trimmed DPAPI servers roundtrip");passed++;
+} catch(Exception e){Console.WriteLine("FAIL trimmed DPAPI: "+(e.InnerException?.Message??e.Message));failed++;}
 Console.WriteLine($"Passed={passed} Failed={failed}");
 return failed==0 ? 0 : 1;

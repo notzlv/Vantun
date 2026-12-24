@@ -605,7 +605,7 @@ namespace XrayUI.Services
 
         // ── Edit local port ───────────────────────────────────────────────────
 
-        public async Task<(int port, bool allowLan)?> ShowEditPortDialogAsync(int currentPort, bool currentAllowLan)
+        public async Task<(int port, bool allowLan, string? password)?> ShowEditPortDialogAsync(int currentPort, bool currentAllowLan, string? currentPassword)
         {
             var numBox = new NumberBox
             {
@@ -656,20 +656,25 @@ namespace XrayUI.Services
             lanAddressRow.Children.Add(lanAddressText);
             lanAddressRow.Children.Add(lanCopyBtn);
 
+            string lanPassword = LanAccessPolicy.IsValidPassword(currentPassword) ? currentPassword! : LanAccessPolicy.GeneratePassword();
+            var lanCredentials = new TextBlock { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true, Opacity = 0.85 };
+            var lanWarning = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = Loc.GetString("EditPort_LanSecurityWarning"), Opacity = 0.75 };
             var lanAddress = TunService.GetLanDisplayAddress();
-            int CurrentPortValue() => double.IsNaN(numBox.Value) ? currentPort : (int)numBox.Value;
+            int CurrentPortValue() => Math.Clamp(double.IsNaN(numBox.Value) ? currentPort : (int)numBox.Value, 1024, 65535);
 
             void UpdateLanAddressText()
             {
                 if (!lanToggle.IsOn)
                 {
                     lanAddressRow.Visibility = Visibility.Collapsed;
+                    lanCredentials.Visibility = Visibility.Collapsed;
+                    lanWarning.Visibility = Visibility.Collapsed;
                     return;
                 }
 
                 if (lanAddress is not null)
                 {
-                    var address = $"{lanAddress}:{CurrentPortValue()}";
+                    var address = $"{lanAddress}:{LanAccessPolicy.LanPort(CurrentPortValue())}";
                     lanAddressText.Text = Loc.Format("EditPort_LanAddress", address);
                     lanCopyBtn.TextToCopy = address;
                     lanCopyBtn.Visibility = Visibility.Visible;
@@ -680,6 +685,9 @@ namespace XrayUI.Services
                     lanCopyBtn.Visibility = Visibility.Collapsed;
                 }
                 lanAddressRow.Visibility = Visibility.Visible;
+                lanCredentials.Text = Loc.Format("EditPort_LanCredentials", LanAccessPolicy.Username, lanPassword);
+                lanCredentials.Visibility = Visibility.Visible;
+                lanWarning.Visibility = Visibility.Visible;
             }
 
             lanToggle.Toggled += (_, _) => UpdateLanAddressText();
@@ -705,13 +713,15 @@ namespace XrayUI.Services
                     },
                     lanRow,
                     lanAddressRow,
+                    lanCredentials,
+                    lanWarning,
                 }
             };
 
             var result = await dialog.ShowAsync();
             if (result != ContentDialogResult.Primary) return null;
 
-            return (CurrentPortValue(), lanToggle.IsOn);
+            return (CurrentPortValue(), lanToggle.IsOn, lanToggle.IsOn ? lanPassword : null);
         }
 
         // ── Error ─────────────────────────────────────────────────────────────

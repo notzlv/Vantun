@@ -3,7 +3,8 @@ param(
   [Parameter(Mandatory=$true)][ValidatePattern('^[A-Za-z0-9][A-Za-z0-9 -]{0,40}$')][string]$Name,
   [Parameter(Mandatory=$true)][string]$Toolchain,
   [Parameter(Mandatory=$true)][string]$PublishDir,
-  [Parameter(Mandatory=$true)][string]$OutputDir
+  [Parameter(Mandatory=$true)][string]$OutputDir,
+  [ValidateSet('alpha','beta','rc','stable')][string]$Channel = 'alpha'
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
@@ -15,14 +16,15 @@ $env:DOTNET_ROOT=Split-Path $dotnet
 $env:DOTNET_CLI_HOME=Join-Path $Toolchain 'cli'
 $env:NUGET_PACKAGES=Join-Path $Toolchain 'nuget'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
-& $dotnet publish (Join-Path $root 'XrayUI-dev.csproj') -c Release -r win-x64 -p:Platform=x64 -p:PublishAot=false -p:PublishTrimmed=true -p:WindowsAppSDKSelfContained=true -p:SelfContained=true -p:BuildingForCI=true -p:ZlvSmokeTest=false -p:DebugType=none -p:DebugSymbols=false "-p:Version=$Version" "-p:Product=$Name" -o $PublishDir
+$semVersion = if ($Channel -eq 'stable') { $Version } else { "$Version-$Channel" }
+& $dotnet publish (Join-Path $root 'Vantun.csproj') -c Release -r win-x64 -p:Platform=x64 -p:PublishAot=false -p:PublishTrimmed=true -p:WindowsAppSDKSelfContained=true -p:SelfContained=true -p:BuildingForCI=true -p:ZlvSmokeTest=false -p:DebugType=none -p:DebugSymbols=false "-p:Version=$semVersion" "-p:Product=$Name" -o $PublishDir
 if($LASTEXITCODE){throw 'Publish failed.'}
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README-RU.txt'),(Join-Path $PSScriptRoot 'THIRD-PARTY-NOTICES.txt'),(Join-Path $PSScriptRoot 'UPDATING.md') -Destination $PublishDir
 $licenseDest=Join-Path $PublishDir 'licenses'; New-Item -ItemType Directory -Force $licenseDest | Out-Null
 Get-ChildItem (Join-Path $PSScriptRoot 'licenses') -File | Copy-Item -Destination $licenseDest
 Copy-Item (Join-Path $PSScriptRoot 'licenses\NuGet-current') -Destination $licenseDest -Recurse
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
-& $iscc "/DAppName=$Name" "/DAppVersion=$Version" "/DPublishDir=$PublishDir" "/DReleaseOutput=$OutputDir" (Join-Path $PSScriptRoot 'ZLV-Proxy.iss')
+& $iscc "/DAppName=$Name" "/DAppVersion=$Version" "/DPublishDir=$PublishDir" "/DReleaseOutput=$OutputDir" (Join-Path $PSScriptRoot 'Vantun.iss')
 if($LASTEXITCODE){throw 'Installer compilation failed.'}
 $installer=Join-Path $OutputDir "$Name-$Version-win-x64-Setup.exe"
 if(!(Test-Path -LiteralPath $installer)){throw 'Installer missing.'}

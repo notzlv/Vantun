@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
@@ -52,7 +52,7 @@ namespace XrayUI.Services
                 AppJsonSerializerContext.Default.ListServerEntry,
                 "PresetImport").ConfigureAwait(false);
 
-            await _settings.SaveServersAsync(preset).ConfigureAwait(false);
+            await _settings.SaveServersAsync(preset, explicitlyReplaceUnreadable: true).ConfigureAwait(false);
             return preset.Count;
         }
 

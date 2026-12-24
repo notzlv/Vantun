@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Collections.Generic;
 using System.Threading;
@@ -18,7 +18,7 @@ namespace XrayUI.ViewModels
         private readonly ConfigProfileStore _profiles;
         private readonly IUpdateService _update;
         private UpdateInfo? _availableUpdate;
-        private IReadOnlyList<string> _availableUpdateNotes = Array.Empty<string>();
+
         // Guards OnIsTunModeChanged from firing the dialog when we update internally
         private bool _isTunInternalUpdate;
 
@@ -869,14 +869,15 @@ namespace XrayUI.ViewModels
         [RelayCommand]
         private async Task EditLocalPort()
         {
-            var result = await _dialogs.ShowEditPortDialogAsync(LocalPort, AllowLanConnections);
-            if (result.HasValue && (result.Value.port != LocalPort || result.Value.allowLan != AllowLanConnections))
+            var settings = await _settings.LoadSettingsAsync();
+            var result = await _dialogs.ShowEditPortDialogAsync(LocalPort, AllowLanConnections, settings.LanPassword);
+            if (result.HasValue && (result.Value.port != LocalPort || result.Value.allowLan != AllowLanConnections || result.Value.password != settings.LanPassword))
             {
                 LocalPort = result.Value.port;
                 AllowLanConnections = result.Value.allowLan;
-                var settings = await _settings.LoadSettingsAsync();
                 settings.LocalMixedPort = LocalPort;
                 settings.AllowLanConnections = AllowLanConnections;
+                settings.LanPassword = result.Value.password;
                 await TrySaveSettingsAsync(settings, "persist local port");
 
                 // Apply live if xray is currently running (a TUN session is rebuilt).
@@ -1064,11 +1065,39 @@ namespace XrayUI.ViewModels
         /// Pass a null <paramref name="info"/> to clear (e.g. after a failed update
         /// attempt). <paramref name="notes"/> is the already-fetched release notes
         /// shown on the confirm dialog; empty means none.</summary>
-        public void SetAvailableUpdate(UpdateInfo? info, IReadOnlyList<string> notes)
+        public void SetAvailableUpdate(UpdateInfo? info)
         {
             _availableUpdate = info;
-            _availableUpdateNotes = notes;
             IsUpdateAvailable = info is not null;
+        }
+
+        [ObservableProperty]
+        public partial bool UpdateNotificationsEnabled { get; set; } = true;
+
+        [RelayCommand]
+        private async Task ToggleUpdateNotificationsAsync()
+        {
+            var settings = await _settings.LoadSettingsAsync();
+            settings.UpdateNotificationsEnabled = !UpdateNotificationsEnabled;
+            await TrySaveSettingsAsync(settings, "persist update notification preference");
+            UpdateNotificationsEnabled = settings.UpdateNotificationsEnabled;
+            if (UpdateNotificationsEnabled) await CheckForUpdatesAsync();
+        }
+
+        [RelayCommand]
+        private async Task CheckForUpdatesAsync()
+        {
+            try
+            {
+                var info = await _update.CheckAsync(ActiveLocalProxyUrl, CancellationToken.None);
+                SetAvailableUpdate(info);
+                if (info is null) await _dialogs.ShowConfirmationAsync(Loc.GetString("Update_CheckTitle"), Loc.GetString("Update_None"));
+                else await UpdateAppAsync();
+            }
+            catch
+            {
+                await _dialogs.ShowErrorAsync(Loc.GetString("Update_CheckTitle"), Loc.GetString("Update_CheckFailed"));
+            }
         }
 
         [RelayCommand]
@@ -1076,58 +1105,8 @@ namespace XrayUI.ViewModels
         {
             var info = _availableUpdate;
             if (info is null) return;
-
-            if (!await _dialogs.ShowUpdateConfirmDialogAsync(info.NewVersion, _availableUpdateNotes))
-                return;
-
-            // Route the download through xray when it's running so users behind GFW
-            // can still reach github.com / objects.githubusercontent.com.
-            var proxy = ActiveLocalProxyUrl;
-
-            UpdateStaging? staging = null;
-            try
-            {
-                await _dialogs.ShowProgressBarDialogAsync(L.Update_Updating,
-                    async (progress, ct) =>
-                    {
-                        staging = await _update.DownloadVerifyAndExtractAsync(info, proxy, progress, ct);
-                    });
-            }
-            catch (OperationCanceledException ex) when (ex.CancellationToken.IsCancellationRequested)
-            {
-                // User cancel — silent.
-                return;
-            }
-            catch (Exception ex)
-            {
-                await _dialogs.ShowErrorAsync(L.Error_UpdateFailed, ex.Message);
-                return;
-            }
-
-            if (staging is null) return;
-
-            // Start the updater first; it waits for our PID to exit. The normal
-            // interactive stop path can block on route/process cleanup, so update
-            // handoff uses the bounded shutdown cleanup instead.
-            try
-            {
-                _update.LaunchUpdater(staging);
-            }
-            catch (Exception ex)
-            {
-                await _dialogs.ShowErrorAsync(L.Error_UpdateFailed, Loc.Format("Error_UpdaterLaunchFailed", ex.Message));
-                return;
-            }
-
-            if (Application.Current is App app)
-                app.RequestShutdown("Updater handoff", fastShutdown: true);
-            else
-            {
-                SystemProxyService.ClearProxy();
-                _xray.StopForShutdown();
-                CleanupTunOnExit(fastShutdown: true);
-                Environment.Exit(0);
-            }
+            if (await _dialogs.ShowConfirmationAsync(Loc.Format("Update_ConfirmTitle", info.TagName), Loc.GetString("Update_OpenReleaseMessage"), Loc.GetString("Update_OpenRelease")))
+                await Windows.System.Launcher.LaunchUriAsync(new Uri(info.ReleaseUrl));
         }
     }
 }

@@ -54,14 +54,14 @@
     <Page Remove="release\**" />
     <ApplicationDefinition Remove="release\**" />
   </ItemGroup>
-  <!-- The unit test project (XrayUI.Tests) nests inside this project's root;
+  <!-- The unit test project (Vantun.Tests) nests inside this project's root;
        keep its sources out of the app's default globs the same way updater-rs is. -->
   <ItemGroup>
-    <Compile Remove="XrayUI.Tests\**" />
-    <Content Remove="XrayUI.Tests\**" />
-    <None Remove="XrayUI.Tests\**" />
-    <Page Remove="XrayUI.Tests\**" />
-    <ApplicationDefinition Remove="XrayUI.Tests\**" />
+    <Compile Remove="Vantun.Tests\**" />
+    <Content Remove="Vantun.Tests\**" />
+    <None Remove="Vantun.Tests\**" />
+    <Page Remove="Vantun.Tests\**" />
+    <ApplicationDefinition Remove="Vantun.Tests\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -156,7 +156,7 @@
        two must match what updater-rs/build.rs writes. The SDK otherwise appends
        "+<commit sha>" to ProductVersion, which the updater does not carry. -->
   <PropertyGroup>
-    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <Version Condition="'$(Version)' == ''">1.0.1-alpha</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Vantun</Product>
     <Company>notzlv (fork of PhoenixNil XrayUI)</Company>
@@ -185,25 +185,5 @@
     </Content>
   </ItemGroup>
 
-  <!-- Auto-build the standalone (Rust) Updater alongside the main app on local
-       `dotnet publish`, so testing the in-app upgrade flow doesn't require
-       running cargo by hand. CI bypasses this with -p:BuildingForCI=true
-       (it builds the updater explicitly to keep step logs separated).
-       Skipped when no RID is set (e.g. plain `dotnet build`). -->
-  <Target Name="PublishUpdaterAlongside" AfterTargets="Publish" Condition="'$(BuildingForCI)' != 'true' and '$(RuntimeIdentifier)' != ''">
-    <PropertyGroup>
-      <!-- RID -> Rust target triple. -->
-      <RustUpdaterTarget Condition="'$(RuntimeIdentifier)' == 'win-x64'">x86_64-pc-windows-msvc</RustUpdaterTarget>
-      <RustUpdaterTarget Condition="'$(RuntimeIdentifier)' == 'win-arm64'">aarch64-pc-windows-msvc</RustUpdaterTarget>
-      <RustUpdaterTarget Condition="'$(RuntimeIdentifier)' == 'win-x86'">i686-pc-windows-msvc</RustUpdaterTarget>
-    </PropertyGroup>
-    <Error Condition="'$(RustUpdaterTarget)' == ''" Text="No Rust target mapping for RuntimeIdentifier '$(RuntimeIdentifier)'. Add one to the PublishUpdaterAlongside target in XrayUI-dev.csproj." />
-    <!-- Always release-built (size-optimised, rarely debugged). Cargo can't emit a
-         dotted file name, so build xrayui-updater.exe and copy it to the contract
-         name XrayUI.Updater.exe that UpdateService.cs + shipped versions expect. -->
-    <Exec Command="cargo build --release --manifest-path &quot;$(MSBuildThisFileDirectory)updater-rs\Cargo.toml&quot; --bin xrayui-updater --target $(RustUpdaterTarget)" EnvironmentVariables="XRAYUI_VERSION=$(Version)" />
-    <Copy SourceFiles="$(MSBuildThisFileDirectory)updater-rs\target\$(RustUpdaterTarget)\release\xrayui-updater.exe" DestinationFiles="$(PublishDir)XrayUI.Updater.exe" />
-    <Message Text="Bundled XrayUI.Updater.exe (Rust, $(RustUpdaterTarget)) into $(PublishDir)" Importance="high" />
-  </Target>
-
+  <!-- The inherited updater is not built or shipped. Vantun only opens its release page. -->
 </Project>

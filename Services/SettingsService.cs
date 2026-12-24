@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -19,6 +19,7 @@ namespace XrayUI.Services
         private static readonly string ServersFile  = Path.Combine(DataDir, "servers.json");
 
         private AppSettings? _cachedSettings;
+        private bool _serverReadFailed; public bool ServerReadFailed => _serverReadFailed;
 
         // Every write to settings.json / servers.json passes this gate, so a factory reset can
         // wait out a write already in flight before it seals the files.
@@ -100,8 +101,8 @@ namespace XrayUI.Services
                     SkipInitialImport = true,
                 };
                 _cachedSettings = defaultSettings;
-                var settingsJson = JsonSerializer.Serialize(defaultSettings, AppJsonSerializerContext.Readable<AppSettings>());
-                var serversJson = JsonSerializer.Serialize(new List<ServerEntry>(), AppJsonSerializerContext.Readable<List<ServerEntry>>());
+                var settingsJson = SecureLocalConfig.ProtectSettings(JsonSerializer.Serialize(defaultSettings, AppJsonSerializerContext.Readable<AppSettings>()));
+                var serversJson = SecureLocalConfig.ProtectServers(JsonSerializer.Serialize(new List<ServerEntry>(), AppJsonSerializerContext.Readable<List<ServerEntry>>()));
                 await AtomicFile.WriteAllTextAsync(SettingsFile, settingsJson).ConfigureAwait(false);
                 await AtomicFile.WriteAllTextAsync(ServersFile, serversJson).ConfigureAwait(false);
             }
@@ -132,12 +133,31 @@ namespace XrayUI.Services
                     return _cachedSettings;
                 }
 
-                var json = await File.ReadAllTextAsync(SettingsFile).ConfigureAwait(false);
+                var diskText = await File.ReadAllTextAsync(SettingsFile).ConfigureAwait(false);
+                var (json, needsMigration) = SecureLocalConfig.ReadSettings(diskText);
                 // A literal "null" body deserializes to null without throwing. Treat it as a
                 // failed load rather than an empty one, or the next save writes defaults over it.
                 var loaded = JsonSerializer.Deserialize(json, AppJsonSerializerContext.Default.AppSettings)
                              ?? throw new JsonException("settings.json deserialized to null.");
 
+                // Migrate only after successful JSON parsing and DPAPI encryption. The
+                // exact original text must still be on disk before the atomic replacement.
+                if (needsMigration)
+                {
+                    var protectedJson = SecureLocalConfig.ProtectSettings(json);
+                    await _writeGate.WaitAsync().ConfigureAwait(false);
+                    try
+                    {
+                        if (!_writesSealed && File.Exists(SettingsFile) &&
+                            await File.ReadAllTextAsync(SettingsFile).ConfigureAwait(false) == diskText)
+                            await AtomicFile.WriteAllTextAsync(SettingsFile, protectedJson).ConfigureAwait(false);
+                    }
+                    finally { _writeGate.Release(); }
+                }
+                // An older version exposed LAN without authentication. Re-enable explicitly
+                // in the UI to generate a password rather than migrating an open proxy.
+                if (loaded.AllowLanConnections && !LanAccessPolicy.IsValidPassword(loaded.LanPassword))
+                    loaded.AllowLanConnections = false;
                 _cachedSettings = loaded;
 
                 // One-time migration: settings.json written before XrayLogLevel existed only has
@@ -198,7 +218,7 @@ namespace XrayUI.Services
 
             // Serialized before the gate so it still happens on the caller's thread, as before:
             // the instance is live state the UI thread keeps mutating.
-            var json = JsonSerializer.Serialize(settings, AppJsonSerializerContext.Readable<AppSettings>());
+            var json = SecureLocalConfig.ProtectSettings(JsonSerializer.Serialize(settings, AppJsonSerializerContext.Readable<AppSettings>()));
             await _writeGate.WaitAsync().ConfigureAwait(false);
             try
             {
@@ -225,30 +245,36 @@ namespace XrayUI.Services
             try
             {
                 if (!File.Exists(ServersFile))
+                {
+                    _serverReadFailed = false;
                     return new List<ServerEntry>();
+                }
 
-                var json = await File.ReadAllTextAsync(ServersFile).ConfigureAwait(false);
+                var diskText = await File.ReadAllTextAsync(ServersFile).ConfigureAwait(false);
+                var (json, needsMigration) = SecureLocalConfig.ReadServers(diskText);
                 var list = JsonSerializer.Deserialize(json, AppJsonSerializerContext.Default.ListServerEntry)
-                           ?? [];
+                           ?? throw new JsonException("Invalid server list.");
 
+                _serverReadFailed = false;
                 // Persist once if legacy JSON has no Id keys, so field-initializer-generated
                 // Ids don't regenerate on every launch and break LastAutoConnectServerId.
-                if (list.Count > 0 && !json.Contains("\"Id\":", StringComparison.Ordinal))
+                if (needsMigration || (list.Count > 0 && !json.Contains("\"Id\":", StringComparison.Ordinal)))
                     await SaveServersAsync(list).ConfigureAwait(false);
 
                 return list;
             }
-            catch (Exception ex)
+            catch
             {
-                Debug.WriteLine($"[SettingsService] Failed to load servers: {ex.Message}");
+                _serverReadFailed = true;
+                Debug.WriteLine("[SettingsService] Failed to load servers (data preserved).");
                 return [];
             }
         }
 
-        public async Task SaveServersAsync(IEnumerable<ServerEntry> servers)
+        public async Task SaveServersAsync(IEnumerable<ServerEntry> servers, bool explicitlyReplaceUnreadable = false)
         {
             var serverList = servers as List<ServerEntry> ?? servers.ToList();
-            var json = JsonSerializer.Serialize(serverList, AppJsonSerializerContext.Readable<List<ServerEntry>>());
+            var json = SecureLocalConfig.ProtectServers(JsonSerializer.Serialize(serverList, AppJsonSerializerContext.Readable<List<ServerEntry>>()));
             await _writeGate.WaitAsync().ConfigureAwait(false);
             try
             {
@@ -258,7 +284,10 @@ namespace XrayUI.Services
                     return;
                 }
 
+                if (_serverReadFailed && !explicitlyReplaceUnreadable)
+                    throw new InvalidOperationException("Server data could not be restored; original file was not overwritten.");
                 await AtomicFile.WriteAllTextAsync(ServersFile, json).ConfigureAwait(false);
+                _serverReadFailed = false;
             }
             finally
             {

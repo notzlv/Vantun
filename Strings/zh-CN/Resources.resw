@@ -794,7 +794,7 @@
     <value>正在更新 XrayUI</value>
   </data>
   <data name="Update_ConfirmTitle" xml:space="preserve">
-    <value>XrayUI {0} 已发布</value>
+    <value>Vantun {0} 已发布</value>
   </data>
   <data name="Update_ConfirmNotesHeader" xml:space="preserve">
     <value>更新内容</value>
@@ -1616,4 +1616,16 @@
     <value>手动打开时</value>
   </data>
   <data name="Zlv_ConnectionHeader.Text" xml:space="preserve"><value>Connection</value></data>
-<data name="Subscription_Timeout" xml:space="preserve"><value>订阅下载超时。</value></data><data name="Subscription_TooLarge" xml:space="preserve"><value>订阅超过安全限制：4 MB 或 5000 个节点。</value></data><data name="Subscription_HttpError" xml:space="preserve"><value>订阅请求失败 (HTTP {0})。</value></data><data name="Subscription_HttpsRequired" xml:space="preserve"><value>请使用有效的 HTTPS 订阅链接。不支持不安全的 HTTP 重定向。</value></data><data name="Subscription_UnsupportedProtocol" xml:space="preserve"><value>没有官方 Xray 核心支持的节点（不支持 AnyTLS）。</value></data></root>
+<data name="Subscription_Timeout" xml:space="preserve"><value>订阅下载超时。</value></data><data name="Subscription_TooLarge" xml:space="preserve"><value>订阅超过安全限制：4 MB 或 5000 个节点。</value></data><data name="Subscription_HttpError" xml:space="preserve"><value>订阅请求失败 (HTTP {0})。</value></data><data name="Subscription_HttpsRequired" xml:space="preserve"><value>请使用有效的 HTTPS 订阅链接。不支持不安全的 HTTP 重定向。</value></data><data name="Subscription_UnsupportedProtocol" xml:space="preserve"><value>没有官方 Xray 核心支持的节点（不支持 AnyTLS）。</value></data>  <data name="EditPort_LanCredentials" xml:space="preserve"><value>用户名：{0}&#10;密码：{1}</value></data>
+  <data name="EditPort_LanSecurityWarning" xml:space="preserve"><value>仅在可信局域网使用。密码验证不会加密局域网连接。</value></data>
+  <data name="Error_InsecureLanProfile" xml:space="preserve"><value>配置向网络公开未验证的代理。请使用 127.0.0.1 或启用密码验证。</value></data>
+  <data name="Update_CheckMenu.Text" xml:space="preserve"><value>检查更新</value></data>
+  <data name="Update_OpenReleaseMessage" xml:space="preserve"><value>将打开 GitHub 上的官方 Vantun 发布页面。安装前请关闭 Vantun。</value></data>
+  <data name="Update_None" xml:space="preserve"><value>没有新版本。</value></data>
+  <data name="Update_CheckFailed" xml:space="preserve"><value>无法检查更新。请稍后再试。</value></data>
+  <data name="Update_OpenRelease" xml:space="preserve"><value>打开 GitHub</value></data>
+  <data name="Update_NotifyMenu.Text" xml:space="preserve"><value>新版本通知</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Vantun 更新</value></data>
+  <data name="StoredData_ServerReadFailed" xml:space="preserve"><value>无法解密或读取服务器列表。原始文件将保留，不会覆盖。</value></data>
+  <data name="StoredData_Title" xml:space="preserve"><value>Vantun 本地数据</value></data>
+</root>

@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace XrayUI.Models
 {
     /// <summary>
-    /// Shape of <c>https://www.xrayui.site/changelog.json</c> — user-facing release notes,
+    /// Shape of <c>legacy changelog feed</c> — user-facing release notes,
     /// maintained on the website rather than in the GitHub release body so the release
     /// page can stay a plain technical PR list. One entry per version — order is not
     /// meaningful, the client looks its target version up by name — and both languages

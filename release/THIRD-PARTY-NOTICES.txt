@@ -1,4 +1,4 @@
-Vantun 1.0.0 — Third-party notices and source availability
+Vantun 1.0.1 — Third-party notices and source availability
 
 Vantun is an independently modified fork of PhoenixNil/XrayUI-dev 2.0.0 (Apache-2.0).
 Original copyright (c) PhoenixNil; Vantun changes: interface, Russian locale, HWID support, security and packaging.

@@ -52,6 +52,8 @@
                                             Command="{x:Bind ViewModel.UpdateAppCommand}"
                                             Visibility="{x:Bind ViewModel.UpdateBadgeVisibility, Mode=OneWay}" />
                             <MenuFlyoutSeparator Visibility="{x:Bind ViewModel.UpdateBadgeVisibility, Mode=OneWay}" />
+                            <MenuFlyoutItem x:Uid="Update_CheckMenu" Command="{x:Bind ViewModel.CheckForUpdatesCommand}" />
+                            <ToggleMenuFlyoutItem x:Uid="Update_NotifyMenu" IsChecked="{x:Bind ViewModel.UpdateNotificationsEnabled, Mode=OneWay}" Command="{x:Bind ViewModel.ToggleUpdateNotificationsCommand}" />
                             <MenuFlyoutItem x:Uid="ControlPanel_EditPortItem"
                                             Text="编辑本地端口"
                                             IsEnabled="{x:Bind ViewModel.IsBuiltInConfigEnabled, Mode=OneWay}"

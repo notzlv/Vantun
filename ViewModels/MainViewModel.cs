@@ -152,6 +152,7 @@ namespace XrayUI.ViewModels
             var s = await _settings.LoadSettingsAsync();
             ControlPanel.LocalPort             = s.LocalMixedPort;
             ControlPanel.AllowLanConnections   = s.AllowLanConnections;
+            ControlPanel.UpdateNotificationsEnabled = s.UpdateNotificationsEnabled;
             ControlPanel.RoutingMode           = s.RoutingMode;
             ControlPanel.IsSystemProxyEnabled  = s.IsSystemProxyEnabled;
             // Gates the gear items a config profile owns, and the "custom" routing label.
@@ -203,7 +204,7 @@ namespace XrayUI.ViewModels
 
             // Fire-and-forget background tasks. Failures here must never block
             // startup or surface as dialogs (per the auto-update failure policy).
-            if (UpdateService.ZlvReleaseUpdatesConfigured) _ = Task.Run(() => _updateService.CleanupOldStagingDirs());
+
             QueueUpdateCheck(ControlPanel.ActiveLocalProxyUrl);
         }
 
@@ -312,7 +313,7 @@ namespace XrayUI.ViewModels
 
         private void QueueUpdateCheck(string? proxyUrl)
         {
-            if (!UpdateService.ZlvReleaseUpdatesConfigured || _updateCheckQueued) return;
+            if (!ControlPanel.UpdateNotificationsEnabled || _updateCheckQueued) return;
             _updateCheckQueued = true;
 
             _ = Task.Run(async () =>
@@ -329,14 +330,8 @@ namespace XrayUI.ViewModels
                         return;
                     }
 
-                    // Fetch the notes here, off the UI thread, so the confirm dialog opens
-                    // instantly with them already in hand. Best-effort per the
-                    // IUpdateService contract: a failed fetch returns an empty list
-                    // rather than throwing, so it can never cost the notification.
-                    var notes = await _updateService.FetchChangelogAsync(
-                        info, L.Update_ChangelogLanguage, proxyUrl, CancellationToken.None);
-
-                    _uiDispatcher?.TryEnqueue(() => ControlPanel.SetAvailableUpdate(info, notes));
+                    // Only display a notification; updates are installed manually by the user.
+                    _uiDispatcher?.TryEnqueue(() => ControlPanel.SetAvailableUpdate(info));
                 }
                 catch
                 {
@@ -472,6 +467,7 @@ namespace XrayUI.ViewModels
                 var s = await _settings.LoadSettingsAsync();
                 ControlPanel.LocalPort            = s.LocalMixedPort;
                 ControlPanel.AllowLanConnections  = s.AllowLanConnections;
+                ControlPanel.UpdateNotificationsEnabled = s.UpdateNotificationsEnabled;
                 ControlPanel.RoutingMode          = s.RoutingMode;
                 ControlPanel.IsSystemProxyEnabled = s.IsSystemProxyEnabled;
                 ControlPanel.ApplyConfigProfileState(s.UseTunConfigProfile, s.UseProxyConfigProfile);
