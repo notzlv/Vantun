@@ -14,10 +14,11 @@ namespace XrayUI;
 
 public partial class App
 {
-    private static bool IsSiteCardSmoke => Array.Exists(Environment.GetCommandLineArgs(), a => a is "--test-sites" or "--test-controls");
+    private static bool IsSiteCardSmoke => Array.Exists(Environment.GetCommandLineArgs(), a => a is "--test-sites" or "--test-controls" or "--test-dashboard");
 
     private async Task RunSiteCardSmokeAsync()
     {
+        if (Array.Exists(Environment.GetCommandLineArgs(), a => a == "--test-dashboard")) { await RunDashboardSmokeAsync(); return; }
         if (Array.Exists(Environment.GetCommandLineArgs(), a => a == "--test-controls")) { await RunListControlsSmokeAsync(); return; }
         var output = AppContext.BaseDirectory;
         var log = Path.Combine(output, "site-card-smoke.log");
@@ -40,6 +41,7 @@ public partial class App
             await view.VerifyProbeLabelBindingsAsync();
             File.AppendAllText(log, "PASS details label and help: GET, HEAD, TCP, ICMP, unknown fallback. No network requests.\n");
             await VerifySiteStateSmokeAsync(view, sample, log);
+            await view.VerifySiteCatalogSmokeAsync(log);
             await VerifyConnectionHeadingSmokeAsync(host, log);
             view.PaintSiteSmokeSamples();
             async Task Capture(string filename, ElementTheme theme, double width)

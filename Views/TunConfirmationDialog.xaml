@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <UserControl
     x:Class="XrayUI.Views.TunConfirmationDialog"
@@ -11,7 +11,7 @@
     <StackPanel Spacing="12" Width="280">
         <!-- UAC warning message -->
         <TextBlock Text="TUN 模式需要管理员权限，程序将会重启，是否继续？"
-                   x:Uid="Tun_EnableMsg"
+                   x:Name="EnableMessage" x:Uid="Tun_EnableMsg"
                    TextWrapping="Wrap" />
 
         <HyperlinkButton x:Name="MoreOptionsButton"

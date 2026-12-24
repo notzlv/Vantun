@@ -16,10 +16,10 @@ public sealed partial class SiteStatusChip : UserControl
         ActualThemeChanged += (_, _) => RefreshIcon();
     }
 
-    internal void Configure(string name)
+    internal void Configure(string name, string? icon=null)
     {
         ServiceName.Text = name;
-        _slug = name.ToLowerInvariant();
+        _slug = icon ?? name.ToLowerInvariant();
         RefreshIcon();
         Paint(null);
     }
@@ -53,9 +53,9 @@ public sealed partial class SiteStatusChip : UserControl
             detail = Loc.GetString(reason);
             if (r.StatusCode > 0) detail += " · HTTP " + r.StatusCode;
             string elapsed = Loc.Format("Sites_Elapsed", r.ElapsedMs);
-            detail += " · " + elapsed;
+            if(r.Evidence != SiteEvidence.CustomNotPublic) detail += " · " + elapsed;
             // Do not display a timeout as a measured site response time.
-            metric = r.State switch
+            metric = r.Evidence==SiteEvidence.CustomNotPublic ? Loc.GetString("Sites_CompactUnclear") : r.State switch
             {
                 SiteState.Available => elapsed,
                 SiteState.Failed => Loc.GetString("Sites_CompactFailed"),

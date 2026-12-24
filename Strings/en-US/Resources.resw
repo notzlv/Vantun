@@ -1765,4 +1765,56 @@ Path: {0}</value>
   <data name="Subscription_ActiveWouldDisappear" xml:space="preserve"><value>The new subscription no longer includes the connected server. Disconnect the VPN and refresh again.</value></data>
   <data name="Check_UnverifiedProbeRoute" xml:space="preserve"><value>Not measured: the test route cannot be verified independently of the active TUN.</value></data>
   <data name="Latency_NotMeasured" xml:space="preserve"><value>Not measured</value></data>
+  <data name="SettingsMode_Label.Text" xml:space="preserve"><value>Settings mode</value></data>
+  <data name="SettingsMode_Basic.Content" xml:space="preserve"><value>Basic</value></data>
+  <data name="SettingsMode_Advanced.Content" xml:space="preserve"><value>Advanced</value></data>
+  <data name="SettingsMode_ShowMatches.Content" xml:space="preserve"><value>Open in advanced mode</value></data>
+  <data name="SettingsMode_FoundAdvanced" xml:space="preserve"><value>Advanced settings: {0}</value></data>
+  <data name="SettingsMode_SaveErrorText.Text" xml:space="preserve"><value>Could not save this setting. Please try again.</value></data>
+  <data name="SettingsMode_SaveFailed" xml:space="preserve"><value>Could not save this setting. Please try again.</value></data>
+  <data name="SettingsMode_TunEditorTitle" xml:space="preserve"><value>TUN options</value></data>
+  <data name="SettingsMode_TunEditorHelp" xml:space="preserve"><value>Saved values take effect the next time you connect using TUN.</value></data>
+  <data name="SettingsMode_TunAdvanced.Text" xml:space="preserve"><value>TUN options</value></data>
+  <data name="SettingsMode_TunAdvancedHelp.Text" xml:space="preserve"><value>MTU, outbound network adapter, IPv6 and DNS leak protection. Disconnect before editing.</value></data>
+  <data name="SettingsMode_Motion.Text" xml:space="preserve"><value>Reduce animations</value></data>
+  <data name="SettingsMode_MotionHelp.Text" xml:space="preserve"><value>Turn off optional Vantun effects. Windows' disabled animations always stay off.</value></data>
+  <data name="SettingsMode_SmartRules.Text" xml:space="preserve"><value>Custom rules (smart routing)…</value></data>
+  <data name="Search_TunAdvanced" xml:space="preserve"><value>TUN options MTU IPv6 adapter interface DNS protection leak guard</value></data>
+  <data name="Search_Motion" xml:space="preserve"><value>animations effects reduce motion accessibility</value></data>
+  <data name="SettingsMode_SectionTunAdvanced" xml:space="preserve"><value>TUN options</value></data>
+  <data name="SettingsMode_SectionPort" xml:space="preserve"><value>Local port and LAN</value></data>
+  <data name="SettingsMode_SectionRules" xml:space="preserve"><value>Custom rules</value></data>
+  <data name="SettingsMode_SectionDns" xml:space="preserve"><value>DNS and FakeDNS</value></data>
+  <data name="SettingsMode_SectionProfile" xml:space="preserve"><value>JSON profiles</value></data>
+  <data name="SettingsMode_SectionLog" xml:space="preserve"><value>Logs and diagnostics</value></data>
+  <data name="SettingsMode_SectionBackdrop" xml:space="preserve"><value>Window backdrop</value></data>
+  <data name="SettingsMode_SectionColors" xml:space="preserve"><value>Protocol colors</value></data>
+  <data name="SettingsMode_SectionHotkeys" xml:space="preserve"><value>Hotkeys</value></data>
+  <data name="SettingsMode_SectionData" xml:space="preserve"><value>Backup and data</value></data>
+  <data name="SettingsMode_CustomTunOwns" xml:space="preserve"><value>The selected JSON profile controls TUN options. Change them in the profile editor.</value></data>
+  <data name="Sites_Configure.Content" xml:space="preserve"><value>Choose</value></data>
+  <data name="Sites_Select" xml:space="preserve"><value>Choose sites to show</value></data>
+  <data name="Sites_SelectHelp" xml:space="preserve"><value>Select the sites to show. No requests are sent until you choose Check sites.</value></data>
+  <data name="Sites_CustomHeader" xml:space="preserve"><value>Custom HTTPS address</value></data>
+  <data name="Sites_CustomPrivacy" xml:space="preserve"><value>Add up to 6 addresses. Do not enter links containing tokens or other secrets. During a check, Google Public DNS resolves the domain through the selected proxy. The probe does not sign in, send cookies or follow redirects.</value></data>
+  <data name="Sites_Add" xml:space="preserve"><value>Add address</value></data>
+  <data name="Sites_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Sites_Defaults" xml:space="preserve"><value>Select the original 9</value></data>
+  <data name="Sites_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Sites_InvalidUrl" xml:space="preserve"><value>Enter a new public HTTPS address: no IP literals, user info, query, fragment or port other than 443. Limit: 6.</value></data>
+  <data name="Sites_AddFirst" xml:space="preserve"><value>Add the address or clear the field before saving.</value></data>
+  <data name="Sites_Empty" xml:space="preserve"><value>No sites selected. Choose sites to get started.</value></data>
+  <data name="Sites_SettingsFailed" xml:space="preserve"><value>Could not load or save your site selection.</value></data>
+  <data name="Sites_EvidenceCustomNotPublic" xml:space="preserve"><value>No public address could be confirmed. The site was not contacted.</value></data>
+  <data name="Sites_EvidenceRateLimited" xml:space="preserve"><value>The service rate-limited the request; access is unconfirmed.</value></data>
+  <data name="Dash_ServersTab.Content" xml:space="preserve"><value>Servers</value></data>
+  <data name="Dash_ConnectionTab.Content" xml:space="preserve"><value>Connection</value></data>
+  <data name="Dash_Technical.Header" xml:space="preserve"><value>Node details</value></data>
+  <data name="Dash_Country.Text" xml:space="preserve"><value>Country</value></data>
+  <data name="Dash_Ping.Text" xml:space="preserve"><value>Latency</value></data>
+  <data name="Dash_Quality.Text" xml:space="preserve"><value>Quality</value></data>
+  <data name="Dash_Time.Text" xml:space="preserve"><value>Connected for</value></data>
+  <data name="Dash_CountryHint" xml:space="preserve"><value>Inferred from the server name, not the exit IP.</value></data>
+  <data name="Dash_QualityHint" xml:space="preserve"><value>Balanced score from recent proxy checks, 0 to 100. A dash means no data.</value></data>
+  <data name="Dash_TimeHint" xml:space="preserve"><value>Current session duration in hours:minutes.</value></data>
 </root>

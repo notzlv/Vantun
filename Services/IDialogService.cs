@@ -22,7 +22,7 @@ namespace XrayUI.Services
         /// <paramref name="settings"/>.TunOutboundInterface, and <paramref name="settings"/>.TunIpv6Enabled
         /// in-place on confirm. Returns true if the user confirmed (caller must persist), false if cancelled.
         /// </summary>
-        Task<bool> ShowTunConfirmationDialogAsync(AppSettings settings);
+        Task<bool> ShowTunConfirmationDialogAsync(AppSettings settings, bool settingsOnly = false);
         Task ShowShareLinkDialogAsync(string serverName, string link);
 
         /// <summary>

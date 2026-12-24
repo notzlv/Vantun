@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.NetworkInformation;
@@ -15,7 +15,7 @@ namespace XrayUI.Views
         private static string AutoInterfaceLabel => L.Tun_AutoInterfaceLabel;
 
         public TunConfirmationDialog(
-            int currentMtu, string currentInterface, bool currentIpv6Enabled, bool currentLeakGuardEnabled)
+            int currentMtu, string currentInterface, bool currentIpv6Enabled, bool currentLeakGuardEnabled, bool settingsOnly = false)
         {
             this.InitializeComponent();
             ToolTipService.SetToolTip(InterfaceComboBox, L.Tun_InterfaceTooltip);
@@ -25,6 +25,12 @@ namespace XrayUI.Views
             PopulateInterfaceComboBox(currentInterface);
             Ipv6ToggleSwitch.IsOn = currentIpv6Enabled;
             LeakGuardToggleSwitch.IsOn = currentLeakGuardEnabled;
+            if (settingsOnly)
+            {
+                EnableMessage.Text = Loc.GetString("SettingsMode_TunEditorHelp");
+                MoreOptionsButton.Visibility = Visibility.Collapsed;
+                AdvancedSettingsPanel.Visibility = Visibility.Visible;
+            }
         }
 
         public int Mtu => XrayConfigConstants.NormalizeTunMtu(

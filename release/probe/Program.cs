@@ -49,13 +49,21 @@ try
     Set(prefs, "Sort", "Latency");
     Set(prefs, "Group", "synthetic-group");
     Set(prefs, "Probe", "connect");
+    Set(prefs, "AdvancedSettings", true); Set(prefs, "ReduceMotion", true);
+    Set(prefs, "SmartAutoEnabled", true); Set(prefs, "QualityProfileIndex", 2);
+    Set(prefs, "VisibleSiteIds", new[] { "gmail", "custom:https://public.org/" });
+    Set(prefs, "CustomSiteUrls", new[] { "https://public.org/" });
     Set(original, "IsTunMode", false);
     var restored = JsonSerializer.Deserialize(JsonSerializer.Serialize(original, settingsT, serializer), settingsT, serializer)!;
     var saved = preferences.GetValue(restored)!;
     saved.GetType().GetMethod("Normalize")!.Invoke(saved, [false]);
     object? Read(string key) => saved.GetType().GetProperty(key)!.GetValue(saved);
     if (Read("PreferTun") is not true || Read("Sort") is not "Latency"
-        || Read("Group") is not "synthetic-group" || Read("Probe") is not "connect")
+        || Read("Group") is not "synthetic-group" || Read("Probe") is not "connect"
+        || Read("AdvancedSettings") is not true || Read("ReduceMotion") is not true
+        || Read("SmartAutoEnabled") is not true || Read("QualityProfileIndex") is not 2
+        || Read("VisibleSiteIds") is not string[] siteIds || !siteIds.SequenceEqual(new[]{"gmail","custom:https://public.org/"})
+        || Read("CustomSiteUrls") is not string[] customUrls || !customUrls.SequenceEqual(new[]{"https://public.org/"}))
         throw new Exception("Lost preferences on shutdown");
     Console.WriteLine("OK trimmed settings migration and restart"); passed++;
 

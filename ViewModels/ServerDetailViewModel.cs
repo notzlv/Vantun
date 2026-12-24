@@ -16,6 +16,8 @@ namespace XrayUI.ViewModels
         private static SolidColorBrush GetBrush(string key) =>
             (SolidColorBrush)Application.Current.Resources[key];
 
+        internal Func<Task<ClientPreferences>> LoadSitePreferences { get; set; } = () => Task.FromResult(new ClientPreferences());
+        internal Func<string[],string[],Task<bool>> SaveSitePreferences { get; set; } = (_,_) => Task.FromResult(false);
         internal readonly RealLatencyProbeService NodeProbe;
         private readonly AiUnlockCheckService _aiUnlockCheck;
         private CancellationTokenSource? _latencyTestCts;

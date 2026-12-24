@@ -1768,4 +1768,56 @@
   <data name="Subscription_ActiveWouldDisappear" xml:space="preserve"><value>新订阅中没有当前连接的服务器。请断开 VPN 后重试更新。</value></data>
   <data name="Check_UnverifiedProbeRoute" xml:space="preserve"><value>未测量：启用 TUN 时无法验证独立的测试路由。</value></data>
   <data name="Latency_NotMeasured" xml:space="preserve"><value>未测量</value></data>
+  <data name="SettingsMode_Label.Text" xml:space="preserve"><value>设置模式</value></data>
+  <data name="SettingsMode_Basic.Content" xml:space="preserve"><value>基础</value></data>
+  <data name="SettingsMode_Advanced.Content" xml:space="preserve"><value>高级</value></data>
+  <data name="SettingsMode_ShowMatches.Content" xml:space="preserve"><value>在高级模式中打开</value></data>
+  <data name="SettingsMode_FoundAdvanced" xml:space="preserve"><value>高级设置：{0}</value></data>
+  <data name="SettingsMode_SaveErrorText.Text" xml:space="preserve"><value>无法保存设置，请重试。</value></data>
+  <data name="SettingsMode_SaveFailed" xml:space="preserve"><value>无法保存设置，请重试。</value></data>
+  <data name="SettingsMode_TunEditorTitle" xml:space="preserve"><value>TUN 选项</value></data>
+  <data name="SettingsMode_TunEditorHelp" xml:space="preserve"><value>保存的设置将在下次使用 TUN 连接时生效。</value></data>
+  <data name="SettingsMode_TunAdvanced.Text" xml:space="preserve"><value>TUN 选项</value></data>
+  <data name="SettingsMode_TunAdvancedHelp.Text" xml:space="preserve"><value>MTU、出口网卡、IPv6 和 DNS 防泄漏。请断开连接后再编辑。</value></data>
+  <data name="SettingsMode_Motion.Text" xml:space="preserve"><value>减少动画</value></data>
+  <data name="SettingsMode_MotionHelp.Text" xml:space="preserve"><value>关闭 Vantun 的附加效果。Windows 禁用动画时不会播放。</value></data>
+  <data name="SettingsMode_SmartRules.Text" xml:space="preserve"><value>自定义规则（智能路由）…</value></data>
+  <data name="Search_TunAdvanced" xml:space="preserve"><value>TUN 选项 MTU IPv6 网卡 接口 DNS 防泄漏 leak guard</value></data>
+  <data name="Search_Motion" xml:space="preserve"><value>动画 效果 减少动态效果 辅助功能 motion animation</value></data>
+  <data name="SettingsMode_SectionTunAdvanced" xml:space="preserve"><value>TUN 选项</value></data>
+  <data name="SettingsMode_SectionPort" xml:space="preserve"><value>本地端口和局域网</value></data>
+  <data name="SettingsMode_SectionRules" xml:space="preserve"><value>自定义规则</value></data>
+  <data name="SettingsMode_SectionDns" xml:space="preserve"><value>DNS 和 FakeDNS</value></data>
+  <data name="SettingsMode_SectionProfile" xml:space="preserve"><value>JSON 配置</value></data>
+  <data name="SettingsMode_SectionLog" xml:space="preserve"><value>日志和诊断</value></data>
+  <data name="SettingsMode_SectionBackdrop" xml:space="preserve"><value>窗口背景</value></data>
+  <data name="SettingsMode_SectionColors" xml:space="preserve"><value>协议颜色</value></data>
+  <data name="SettingsMode_SectionHotkeys" xml:space="preserve"><value>快捷键</value></data>
+  <data name="SettingsMode_SectionData" xml:space="preserve"><value>备份和数据</value></data>
+  <data name="SettingsMode_CustomTunOwns" xml:space="preserve"><value>所选 JSON 配置负责 TUN 选项。请在配置编辑器中调整。</value></data>
+  <data name="Sites_Configure.Content" xml:space="preserve"><value>选择</value></data>
+  <data name="Sites_Select" xml:space="preserve"><value>选择要显示的网站</value></data>
+  <data name="Sites_SelectHelp" xml:space="preserve"><value>选择要显示的网站。仅在点击检查后才会发送请求。</value></data>
+  <data name="Sites_CustomHeader" xml:space="preserve"><value>自定义 HTTPS 地址</value></data>
+  <data name="Sites_CustomPrivacy" xml:space="preserve"><value>最多添加 6 个地址。请勿输入含令牌或密钥的链接。检查时，通过所选代理访问 Google 公共 DNS 解析域名；不会登录、发送 Cookie 或跟随重定向。</value></data>
+  <data name="Sites_Add" xml:space="preserve"><value>添加地址</value></data>
+  <data name="Sites_Remove" xml:space="preserve"><value>移除</value></data>
+  <data name="Sites_Defaults" xml:space="preserve"><value>选择默认的 9 项</value></data>
+  <data name="Sites_Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Sites_InvalidUrl" xml:space="preserve"><value>请输入新的公共 HTTPS 地址：不能含 IP、登录信息、查询参数、片段或 443 以外的端口。最多 6 个。</value></data>
+  <data name="Sites_AddFirst" xml:space="preserve"><value>请先添加地址或清空输入框再保存。</value></data>
+  <data name="Sites_Empty" xml:space="preserve"><value>尚未选择网站。请先选择。</value></data>
+  <data name="Sites_SettingsFailed" xml:space="preserve"><value>无法加载或保存网站选择。</value></data>
+  <data name="Sites_EvidenceCustomNotPublic" xml:space="preserve"><value>无法确认公共地址，未向该网站发送请求。</value></data>
+  <data name="Sites_EvidenceRateLimited" xml:space="preserve"><value>服务限制了请求频率，尚未确认访问权限。</value></data>
+  <data name="Dash_ServersTab.Content" xml:space="preserve"><value>服务器</value></data>
+  <data name="Dash_ConnectionTab.Content" xml:space="preserve"><value>连接</value></data>
+  <data name="Dash_Technical.Header" xml:space="preserve"><value>节点参数</value></data>
+  <data name="Dash_Country.Text" xml:space="preserve"><value>国家</value></data>
+  <data name="Dash_Ping.Text" xml:space="preserve"><value>延迟</value></data>
+  <data name="Dash_Quality.Text" xml:space="preserve"><value>质量</value></data>
+  <data name="Dash_Time.Text" xml:space="preserve"><value>连接时长</value></data>
+  <data name="Dash_CountryHint" xml:space="preserve"><value>根据节点名称推断，并非出口 IP 所在地。</value></data>
+  <data name="Dash_QualityHint" xml:space="preserve"><value>根据近期代理检测计算的均衡评分（0 至 100）。横线表示暂无数据。</value></data>
+  <data name="Dash_TimeHint" xml:space="preserve"><value>本次会话持续时间，小时:分钟。</value></data>
 </root>

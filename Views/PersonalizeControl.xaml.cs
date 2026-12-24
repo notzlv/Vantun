@@ -16,19 +16,7 @@ namespace XrayUI.Views
 
         private void Search_Changed(object sender, TextChangedEventArgs args)
         {
-            if (Sections == null) return;
-            var query = Search.Text.Trim();
-            int found = 0;
-            foreach (var item in Sections.Children)
-            {
-                if (item is not FrameworkElement { Tag: string key } section) continue;
-                var text = Loc.GetString("Search_" + key);
-                var show = SettingsSearch.Matches(text, query);
-                section.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-                if (show) found++;
-            }
-            NoMatches.Visibility = found == 0 ? Visibility.Visible : Visibility.Collapsed;
-            SettingsScroller.ScrollTo(0, 0);
+            FilterInterfaceSections();
         }
 
         private async void Recovery_Toggled(object sender, RoutedEventArgs args)
@@ -54,6 +42,8 @@ namespace XrayUI.Views
         public PersonalizeControl()
         {
             this.InitializeComponent();
+            Loaded += InterfaceView_Loaded;
+            Unloaded += InterfaceView_Unloaded;
 
             AutomationProperties.SetName(AppLanguageExpander, L.Personalize_LanguageRegionExpanderAutomationName);
             AutomationProperties.SetName(ExportPresetButton, L.Personalize_ExportTooltip);

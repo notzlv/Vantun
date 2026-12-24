@@ -22,15 +22,31 @@
 
     <Grid RowSpacing="16">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-        <Grid ColumnSpacing="24">
+        <Grid RowSpacing="8" ColumnSpacing="16">
+            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <TextBlock x:Uid="Settings_Title" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
             <TextBox x:Name="Search" x:Uid="Settings_Search" Grid.Column="1" MaxWidth="420"
                      HorizontalAlignment="Stretch" TextChanged="Search_Changed" />
+            <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
+                <TextBlock x:Name="ModeLabel" x:Uid="SettingsMode_Label" VerticalAlignment="Center"/>
+                <ComboBox x:Name="AdvancedModePicker" AutomationProperties.LabeledBy="{x:Bind ModeLabel}" MinWidth="135"
+                          SelectionChanged="SettingsMode_Changed">
+                    <ComboBoxItem x:Uid="SettingsMode_Basic"/>
+                    <ComboBoxItem x:Uid="SettingsMode_Advanced"/>
+                </ComboBox>
+            </StackPanel>
         </Grid>
         <ScrollView x:Name="SettingsScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto">
         <StackPanel x:Name="Sections" Spacing="10" Padding="0,0,12,24">
             <TextBlock x:Name="NoMatches" x:Uid="Settings_Empty" Visibility="Collapsed" />
+            <StackPanel x:Name="AdvancedMatches" Visibility="Collapsed" Spacing="5">
+                <TextBlock x:Name="AdvancedMatchesText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                <Button x:Name="ShowAdvancedMatches" x:Uid="SettingsMode_ShowMatches" HorizontalAlignment="Left"
+                        Click="ShowAdvancedMatches_Click"/>
+            </StackPanel>
+            <TextBlock x:Name="InterfaceSaveError" x:Uid="SettingsMode_SaveErrorText" Visibility="Collapsed"
+                       TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive"/>
 
             <Border Tag="Recovery" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
@@ -79,6 +95,18 @@
                 </Grid>
             </Border>
 
+            <Border Tag="TunAdvanced" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid ColumnSpacing="12" ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Uid="SettingsMode_TunAdvanced" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="SettingsMode_TunAdvancedHelp" FontSize="13" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" x:Uid="Settings_Open" VerticalAlignment="Center" Command="{x:Bind ViewModel.EditAdvancedTunCommand}"
+                            IsEnabled="{x:Bind Control.IsTunToggleEnabled, Mode=OneWay}"/>
+                </Grid>
+            </Border>
             <Border Tag="Port" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
@@ -104,7 +132,7 @@
                         <TextBlock x:Uid="Settings_RoutingHelp" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <DropDownButton Content="{x:Bind Control.RoutingModeText, Mode=OneWay}" IsEnabled="{x:Bind Control.IsBuiltInConfigEnabled, Mode=OneWay}"><DropDownButton.Flyout><MenuFlyout><MenuFlyoutItem x:Uid="ControlPanel_RoutingSmartItem" Command="{x:Bind Control.SetRoutingModeCommand}" CommandParameter="smart"/><MenuFlyoutItem x:Uid="ControlPanel_RoutingGlobalItem" Command="{x:Bind Control.SetRoutingModeCommand}" CommandParameter="global"/></MenuFlyout></DropDownButton.Flyout></DropDownButton>
+                        <DropDownButton Content="{x:Bind Control.RoutingModeText, Mode=OneWay}" IsEnabled="{x:Bind Control.IsBuiltInConfigEnabled, Mode=OneWay}"><DropDownButton.Flyout><MenuFlyout><MenuFlyoutItem x:Uid="ControlPanel_RoutingSmartItem" Command="{x:Bind Control.SetRoutingModeCommand}" CommandParameter="smart"/><MenuFlyoutItem x:Uid="ControlPanel_RoutingGlobalItem" Command="{x:Bind Control.SetRoutingModeCommand}" CommandParameter="global"/><MenuFlyoutSeparator/><MenuFlyoutItem x:Uid="SettingsMode_SmartRules" Command="{x:Bind Control.ShowCustomRulesCommand}"/></MenuFlyout></DropDownButton.Flyout></DropDownButton>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -200,6 +228,17 @@
             </Border>
 
             <!-- ── Theme ───────────────────────────────────────────────────── -->
+            <Border Tag="Motion" Padding="16,12" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid ColumnSpacing="12" ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="4">
+                        <TextBlock x:Name="MotionLabel" x:Uid="SettingsMode_Motion" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="SettingsMode_MotionHelp" FontSize="13" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    </StackPanel>
+                    <ToggleSwitch x:Name="ReduceMotionToggle" Grid.Column="1" Toggled="ReduceMotion_Toggled" OnContent="" OffContent=""
+                                  AutomationProperties.LabeledBy="{x:Bind MotionLabel}" MinWidth="0" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
             <StackPanel Tag="Theme" Spacing="10">
 
                 <TextBlock x:Uid="Personalize_Theme"

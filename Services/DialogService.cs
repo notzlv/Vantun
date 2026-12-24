@@ -744,15 +744,15 @@ namespace XrayUI.Services
             return result == ContentDialogResult.Primary;
         }
 
-        public async Task<bool> ShowTunConfirmationDialogAsync(AppSettings settings)
+        public async Task<bool> ShowTunConfirmationDialogAsync(AppSettings settings, bool settingsOnly = false)
         {
             var content = new TunConfirmationDialog(
-                settings.TunMtu, settings.TunOutboundInterface, settings.TunIpv6Enabled, settings.TunLeakGuardEnabled);
+                settings.TunMtu, settings.TunOutboundInterface, settings.TunIpv6Enabled, settings.TunLeakGuardEnabled, settingsOnly);
 
             var dialog = CreateDialog();
-            dialog.Title = L.Tun_EnableTitle;
+            dialog.Title = settingsOnly ? Loc.GetString("SettingsMode_TunEditorTitle") : L.Tun_EnableTitle;
             dialog.Content = content;
-            dialog.PrimaryButtonText = L.Dialog_Confirm;
+            dialog.PrimaryButtonText = settingsOnly ? L.Dialog_Save : L.Dialog_Confirm;
             dialog.CloseButtonText = L.Dialog_Cancel;
             dialog.DefaultButton = ContentDialogButton.Primary;
 

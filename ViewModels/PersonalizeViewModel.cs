@@ -565,6 +565,7 @@ namespace XrayUI.ViewModels
 
         public void LoadDisplayOptions(AppSettings settings)
         {
+            LoadInterfacePreferences(settings.Preferences);
             ShowLatencyInDetails = settings.ShowLatencyInDetails;
             ShowAiUnlockInDetails = settings.ShowAiUnlockInDetails;
             ShowGroupInDetails = settings.ShowGroupInDetails;

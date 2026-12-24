@@ -30,7 +30,7 @@
              the card was silently clipped from the bottom whenever it outgrew the row instead of
              becoming scrollable. No bottom padding — the control panel below brings its own
              breathing room, and every pixel here is one the card can't use. -->
-        <ScrollView Grid.Row="1"
+        <Grid Grid.Row="1"
                     Padding="0">
 
             <Border
@@ -126,13 +126,16 @@
                             </Button>
                         </Grid>
 
-                        <Grid ColumnDefinitions="*,Auto">
+                        <Grid ColumnDefinitions="*,Auto,Auto">
                             <TextBlock x:Uid="Sites_Title" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="15" />
-                            <Button x:Name="CheckSites" Grid.Column="1" Click="CheckSites_Click" FontSize="13" Padding="12,4" />
+                            <Button x:Name="EditSiteCatalog" Grid.Column="1" x:Uid="Sites_Configure" Click="EditSiteCatalog_Click" FontSize="13" Padding="10,4" Margin="0,0,6,0" />
+                            <Button x:Name="CheckSites" Grid.Column="2" Click="CheckSites_Click" FontSize="13" Padding="12,4" />
                         </Grid>
                         <Grid x:Name="SiteGrid" RowSpacing="6" ColumnSpacing="7" />
                         <TextBlock x:Name="SiteSummary" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <Border Height="1" Background="{ThemeResource ControlStrokeColorDefaultBrush}" />
+                        <Expander x:Name="TechnicalDetails" x:Uid="Dash_Technical" Header="Connection details"
+                                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,8">
                         <Grid
                             ColumnSpacing="12"
                             RowSpacing="10">
@@ -209,6 +212,8 @@
 
 
                         </Grid>
+
+                        </Expander>
 
                         <!-- AI service check area. Spacing is 0 with the gap carried on the label
                              instead: AIShadowCastGrid is a zero-height shadow receiver, and under
@@ -472,6 +477,6 @@
                 </Grid>
             </Border>
 
-        </ScrollView>
+        </Grid>
     </Grid>
 </UserControl>

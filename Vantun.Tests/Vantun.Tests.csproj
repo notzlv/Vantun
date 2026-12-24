@@ -38,10 +38,13 @@
     <Compile Include="..\Models\LatencyCache.cs" Link="Prod\Models\LatencyCache.cs" />
     <Compile Include="..\Services\CountryFlag.cs" Link="Prod\Services\CountryFlag.cs" />
     <Compile Include="..\Services\FlagData.cs" Link="Prod\Services\FlagData.cs" />
+    <Compile Include="..\Services\SiteCatalog.cs" Link="Prod\Services\SiteCatalog.cs" />
+    <Compile Include="..\Services\CustomSiteProbe.cs" Link="Prod\Services\CustomSiteProbe.cs" />
     <Compile Include="..\Services\SiteChecks.cs" Link="Prod\Services\SiteChecks.cs" />
     <Compile Include="..\Services\SiteSelectionIdentity.cs" Link="Prod\Services\SiteSelectionIdentity.cs" />
     <Compile Include="..\Services\ProbeGroups.cs" Link="Prod\Services\ProbeGroups.cs" />
     <Compile Include="..\Services\SettingsSearch.cs" Link="Prod\Services\SettingsSearch.cs" />
+    <Compile Include="..\Helpers\MotionPolicy.cs" Link="Prod\Helpers\MotionPolicy.cs" />
     <Compile Include="..\Services\ConnectionChecks.cs" Link="Prod\Services\ConnectionChecks.cs" />
     <Compile Include="..\Services\RecoveryPolicy.cs" Link="Prod\Services\RecoveryPolicy.cs" />
     <Compile Include="..\Services\LatencyProbeResult.cs" Link="Prod\Services\LatencyProbeResult.cs" />

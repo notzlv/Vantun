@@ -1,0 +1,64 @@
+using System.Text.Json;
+using XrayUI.Helpers;
+using XrayUI.Models;
+using XrayUI.Services;
+
+namespace XrayUI.Tests;
+
+public sealed class SettingsModeTests
+{
+    [Theory]
+    [InlineData("Tun","",true)]
+    [InlineData("Proxy","",true)]
+    [InlineData("Routing","",true)]
+    [InlineData("Recovery","",true)]
+    [InlineData("Language","",true)]
+    [InlineData("Motion","",true)]
+    [InlineData("Start","",true)]
+    [InlineData("Notify","",true)]
+    [InlineData("Log","",false)]
+    [InlineData("Port","",false)]
+    [InlineData("Dns","",false)]
+    [InlineData("TunAdvanced","",false)]
+    [InlineData("Rules","",false)]
+    [InlineData("Profile","",false)]
+    [InlineData("unlisted-future-diagnostic","",false)]
+    public void BasicVisibilityIsAnExplicitAllowList(string tag,string query,bool basic)
+    {
+        Assert.Equal(basic?SettingsSectionState.Visible:SettingsSectionState.Hidden,SettingsSearch.Classify(tag,tag,query,false));
+        Assert.Equal(SettingsSectionState.Visible,SettingsSearch.Classify(tag,tag,query,true));
+    }
+
+    [Fact]
+    public void BasicSearchReportsHiddenAdvancedMatchBeforeChangingMode()
+    {
+        Assert.Equal(SettingsSectionState.AdvancedMatch,SettingsSearch.Classify("Dns","dns fakedns settings","FakeDNS",false));
+        Assert.Equal(SettingsSectionState.Visible,SettingsSearch.Classify("Dns","dns fakedns settings","FakeDNS",true));
+        Assert.Equal(SettingsSectionState.Hidden,SettingsSearch.Classify("Dns","dns fakedns settings","unrelated",true));
+        Assert.Equal(SettingsSectionState.Visible,SettingsSearch.Classify("Tun","tun connection","TUN",false));
+    }
+    [Theory]
+    [InlineData(false,false,false)]
+    [InlineData(false,true,true)]
+    [InlineData(true,false,false)]
+    [InlineData(true,true,false)]
+    public void WindowsAlwaysHasAVeto(bool reduced,bool systemAnimations,bool expected)
+    {
+        bool old=MotionPolicy.ReduceMotion;
+        try { MotionPolicy.ReduceMotion=reduced; Assert.Equal(expected,MotionPolicy.Allow(systemAnimations)); }
+        finally { MotionPolicy.ReduceMotion=old; }
+    }
+    [Fact]
+    public void LegacyPreferencesDefaultToBasicAndSwitchingKeepsNetworkAndListChoices()
+    {
+        var p=JsonSerializer.Deserialize<ClientPreferences>("""{"AutoRecover":true,"Probe":"head","PreferTun":false,"Sort":"Latency","Group":"manual"}""")!;
+        p.Normalize(true);
+        Assert.False(p.AdvancedSettings); Assert.False(p.ReduceMotion);
+        p.AdvancedSettings=true; p.ReduceMotion=true;
+        var restored=JsonSerializer.Deserialize<ClientPreferences>(JsonSerializer.Serialize(p))!;
+        restored.Normalize(true);
+        Assert.True(restored.AdvancedSettings); Assert.True(restored.ReduceMotion);
+        Assert.True(restored.AutoRecover); Assert.False(restored.PreferTun);
+        Assert.Equal("head",restored.Probe); Assert.Equal("Latency",restored.Sort);Assert.Equal("manual",restored.Group);
+    }
+}

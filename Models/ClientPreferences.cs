@@ -18,12 +18,16 @@ internal static class ProbeMethods
 public sealed class ClientPreferences
 {
     public bool AutoRecover { get; set; }
+    public bool AdvancedSettings { get; set; } // Only affects which controls are shown.
+    public bool ReduceMotion { get; set; } // Windows' accessibility preference still takes precedence.
     public bool SmartAutoEnabled { get; set; } // Off until the user explicitly enables it.
     public int QualityProfileIndex { get; set; }
     public string[] QualityExcludedIds { get; set; } = [];
     public bool? PreferTun { get; set; }
     public string Sort { get; set; } = "Default";
     public string? Group { get; set; }
+    public string[]? VisibleSiteIds { get; set; } // null retains the original nine; [] means none.
+    public string[] CustomSiteUrls { get; set; } = [];
     public string Probe { get; set; } = "real";
 
     public static ClientPreferences Fresh() => new() { PreferTun = true };

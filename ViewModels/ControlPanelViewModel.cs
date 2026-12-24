@@ -153,6 +153,7 @@ namespace XrayUI.ViewModels
 
         partial void OnIsRunningChanged(bool value)
         {
+            TrackSessionClock(value);
             MonitorSession();
             StartStopButtonContent = value ? L.ControlPanel_Stop : L.ControlPanel_Start;
             StartStopButtonChecked = value;

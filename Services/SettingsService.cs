@@ -78,6 +78,19 @@ namespace XrayUI.Services
             finally { _writeGate.Release(); }
         }
 
+        internal async Task SaveDashboardPlacementAsync(Windows.Graphics.RectInt32 r)
+        {
+            await _writeGate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                if (_writesSealed || !DashboardPlacement.Valid(r)) return;
+                await AtomicFile.WriteAllTextAsync(DashboardPlacement.FilePath,
+                    FormattableString.Invariant($"[{r.X},{r.Y},{r.Width},{r.Height}]")).ConfigureAwait(false);
+            }
+            catch(Exception) { /* Geometry is best-effort; do not block shutdown or surface networking errors. */ }
+            finally { _writeGate.Release(); }
+        }
+
         private AppSettings? _cachedSettings;
         private bool _serverReadFailed; public bool ServerReadFailed => _serverReadFailed;
 
@@ -150,6 +163,7 @@ namespace XrayUI.Services
                 // The taskbar's recent list itself is emptied by the startup refresh after the
                 // restart, which prunes every ID the (now empty) server list no longer has.
                 File.Delete(AppPaths.RecentConnectionsPath);
+                File.Delete(DashboardPlacement.FilePath);
                 File.Delete(LatencyFile);
                 File.Delete(QualityFile);
                 // Jump-list launches put the node ID in the lifecycle log's START lines, i.e. the

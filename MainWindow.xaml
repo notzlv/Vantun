@@ -160,17 +160,10 @@
             </Grid>
         </Grid>
 
-        <Grid x:Name="FullModePanel"
-              Grid.Row="1"
-              Visibility="{x:Bind ViewModel.FullModeVisibility, Mode=OneWay}"
-              Margin="16,8,16,16"
-              ColumnSpacing="16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.2*" MinWidth="380" MaxWidth="600" />
-                <ColumnDefinition Width="1.5*" MinWidth="400" />
-            </Grid.ColumnDefinitions>
-
-            <Border Grid.Column="0" Background="{ThemeResource LayerFillColorDefaultBrush}"
+        <views:DashboardShell x:Name="FullModePanel" Grid.Row="1"
+              Visibility="{x:Bind ViewModel.FullModeVisibility, Mode=OneWay}" Margin="12,6,12,12">
+          <views:DashboardShell.ServerPane>
+            <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1"
                     CornerRadius="16" Padding="14">
                 <views:ServerListControl x:Name="ServerList"
@@ -178,15 +171,14 @@
                     SwitchToSelectedServerCommand="{x:Bind ViewModel.SwitchToSelectedServerCommand, Mode=OneTime}" />
             </Border>
 
-            <Grid Grid.Column="1"
-                  VerticalAlignment="Stretch">
+          </views:DashboardShell.ServerPane>
+          <views:DashboardShell.ConnectionPane>
+            <Grid VerticalAlignment="Stretch">
 
                 <!-- Main view: server detail + control panel -->
-                <Grid Visibility="{x:Bind ViewModel.MainContentVisibility, Mode=OneWay}" RowSpacing="16">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+                <ScrollViewer Visibility="{x:Bind ViewModel.MainContentVisibility, Mode=OneWay}"
+                              HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                  <StackPanel Spacing="12">
                     <Border Grid.Row="0" Background="{ThemeResource LayerFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1"
                             CornerRadius="16" Padding="16">
@@ -195,7 +187,8 @@
                     </Border>
                     <views:ServerDetailControl Grid.Row="1" x:Name="ServerDetail"
                         ViewModel="{x:Bind ViewModel.ServerDetail, Mode=OneTime}" />
-                </Grid>
+                  </StackPanel>
+                </ScrollViewer>
 
                 <!-- Personalize view — lazily realized in code-behind on first show
                      (see RealizePersonalizeIfNeeded in MainWindow.xaml.cs). x:Load
@@ -205,6 +198,7 @@
                       Visibility="{x:Bind ViewModel.PersonalizeVisibility, Mode=OneWay}" />
 
             </Grid>
-        </Grid>
+          </views:DashboardShell.ConnectionPane>
+        </views:DashboardShell>
     </Grid>
 </Window>

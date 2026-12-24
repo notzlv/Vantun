@@ -142,6 +142,7 @@ namespace XrayUI
             SetTitleBar(AppTitleBar);
             ConfigureTray();
 
+            AttachDashboardWindow(settingsService);
             ApplyWindowMode(isMini: false);
             UpdateCaptionButtonColors();
 
@@ -387,7 +388,9 @@ namespace XrayUI
                 return false;
             }
 
+            RememberNormalBounds();
             _isHiddenToTray = true;
+            UpdateDashboardRendering();
             ControlPanel?.CloseLogWindow();
             ControlPanel?.CloseCustomRulesWindow();
             ControlPanel?.CloseConfigProfileWindow();
@@ -429,7 +432,7 @@ namespace XrayUI
             if (_needsCenterOnFirstShow)
             {
                 _needsCenterOnFirstShow = false;
-                CenterOnPrimaryDisplay();
+                if (!TryRestoreDashboardPlacement()) CenterOnPrimaryDisplay();
             }
 
             Activate();
@@ -577,8 +580,9 @@ namespace XrayUI
         private void SetMiniMode(bool isMini)
         {
             if (ViewModel.IsMiniMode == isMini) return;
+            if (isMini) RememberNormalBounds();
 
-            var incoming = isMini ? MiniModePanel : FullModePanel;
+            FrameworkElement incoming = isMini ? MiniModePanel : FullModePanel;
 
             // Snap to the new mode immediately so the click feels as instant as it
             // did before — no blocking fade-out. The only animation is a quick
@@ -588,6 +592,7 @@ namespace XrayUI
             WindowModeTransition.PrepareHidden(incoming);
             ViewModel.IsMiniMode = isMini;
             ApplyWindowMode(isMini);
+            UpdateDashboardRendering();
             WindowModeTransition.FadeIn(incoming);
         }
 
@@ -617,7 +622,7 @@ namespace XrayUI
             presenter.IsResizable = !isMini;
             presenter.IsMaximizable = !isMini;
             AppTitleBar.Visibility = isMini ? Visibility.Collapsed : Visibility.Visible;
-            this.SetWindowSize(width, height);
+            if (isMini || !TryRestoreDashboardPlacement()) this.SetWindowSize(width, height);
 
             // Maximize only after the normal rect above is in place, so the restore
             // rect the system captures is the windowed size, not the mini rect.
@@ -677,6 +682,9 @@ namespace XrayUI
 
         private void OnClosed(object sender, WindowEventArgs args)
         {
+            _saveBoundsTimer?.Stop();
+            AppWindow.Changed-=DashboardWindowChanged;
+            FullModePanel.PaneChanged-=UpdateDashboardRendering;
             CancelUiResourceRelease();
             ViewModel.StopSubscriptionRefreshScheduler();
             ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
@@ -713,6 +721,8 @@ namespace XrayUI
                 return;
             }
 
+            if (e.PropertyName == nameof(MainViewModel.PersonalizeVisibility) && ViewModel.PersonalizeVisibility == Visibility.Visible) FullModePanel.ShowConnection();
+            if (e.PropertyName == nameof(MainViewModel.PersonalizeVisibility)) UpdateDashboardRendering();
             if (_personalizeRealized) return;
             if (e.PropertyName != nameof(MainViewModel.PersonalizeVisibility)) return;
             if (ViewModel.PersonalizeVisibility != Visibility.Visible) return;

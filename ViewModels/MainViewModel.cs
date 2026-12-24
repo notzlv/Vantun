@@ -104,11 +104,32 @@ namespace XrayUI.ViewModels
             ControlPanel.CanStartSelectedServer = () => ServerList.CanRunSelectedServer;
             ControlPanel.ResolveInteractiveStart = ServerList.ResolveInteractiveQualityTarget;
             ControlPanel.RecordRouteHealth = ServerList.RecordQualityHealth;
+            ControlPanel.ReadDashboardScore = ServerList.ReadDashboardScore;
+            ControlPanel.ReadDashboardMethod = () => ServerList.LatencyTestMode;
             ServerList.ServersChanged += (_, _) => _ = _jumpList.RefreshAsync(ServerList.Servers);
             ServerDetail.RecordDetailMeasurementAsync = ServerList.RecordDetailMeasurementAsync;
             ServerDetail.MeasureDetailAsync = ServerList.MeasureDetailAsync;
             ServerDetail.CurrentProbeMode = () => ServerList.LatencyTestMode;
             ServerDetail.GetAllServers = () => ServerList.Servers;
+            ServerDetail.LoadSitePreferences = async () =>
+            {
+                var current=await settings.LoadSettingsAsync();
+                if(current.IsFailedLoadFallback) throw new InvalidOperationException("Site preferences unavailable");
+                return current.Preferences;
+            };
+            ServerDetail.SaveSitePreferences = async (ids,urls) =>
+            {
+                var current=await settings.LoadSettingsAsync();
+                if(current.IsFailedLoadFallback) return false;
+                var p=current.Preferences;
+                var oldIds=p.VisibleSiteIds; var oldUrls=p.CustomSiteUrls;
+                p.VisibleSiteIds=ids; p.CustomSiteUrls=urls;
+                try { if(await settings.SaveSettingsAsync(current)) return true; }
+                catch (Exception) { }
+                if(ReferenceEquals(p.VisibleSiteIds,ids)) p.VisibleSiteIds=oldIds;
+                if(ReferenceEquals(p.CustomSiteUrls,urls)) p.CustomSiteUrls=oldUrls;
+                return false;
+            };
             ServerDetail.GetActiveLocalProxyPort = () => ControlPanel.ActiveLocalProxyPort;
             ServerDetail.ResolveGroupName = ServerList.GetGroupDisplayName;
             ServerDetail.OpenSubscriptions = ServerList.OpenSubscriptionsOnManagePageAsync;

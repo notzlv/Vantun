@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.7-alpha] (local checkpoint)
+
+- Adaptive dashboard, short-window navigation, active session metrics, collapsible technical details and saved window bounds.
+- Basic and Advanced settings with a saved mode, search guidance and reduced-motion preference; configuration remains unchanged when switching modes.
+- Expand the selectable website catalog to 23 services and up to six explicitly added HTTPS sites, with no background requests or account-access claims. Custom targets use public DNS over the selected proxy and a pinned public destination.
+- Verified 606 unit tests, 64 packaged regression checks and actual isolated WinUI controls; working VPN left unchanged.
+
 ## [1.0.6-alpha] (local checkpoint)
 
 - Add bounded, protected per-node quality history, five profiles, explicit server selection, standby nodes and opt-in selection at connect. Never infer speed from ping.

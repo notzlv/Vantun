@@ -32,3 +32,4 @@ License: licenses/LICENSE-Inno-Setup.txt
 Country flag PNGs rendered at 64x48 from flag-icons 7.9.0, https://github.com/lipis/flag-icons (MIT). See licenses/LICENSE-flag-icons.txt.
 
 Site identifiers: local vector artwork derived from Simple Icons 14.0.0, https://github.com/simple-icons/simple-icons/tree/14.0.0 (CC0 1.0; see licenses/LICENSE-simple-icons.txt). Brand and trademark rights remain with their respective owners; inclusion identifies the probed service and implies no affiliation or endorsement.
+Expanded catalog: Gmail, OpenAI (OpenAI API), WhatsApp, GitLab, npm, Docker (Docker Hub), Instagram, X, Spotify, Netflix, Twitch, Steam and Epic Games use paths from the same Simple Icons release, with theme-specific colors. Grok and custom sites use original generic chat/site symbols, not official logos.

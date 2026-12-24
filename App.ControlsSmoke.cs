@@ -73,6 +73,8 @@ public partial class App
             await Capture("toolbar-dark.png", ElementTheme.Dark, 440);
             await Capture("toolbar-light.png", ElementTheme.Light, 440);
             await Capture("toolbar-narrow.png", ElementTheme.Dark, 236);
+            host.Width=440;
+            await VerifySettingsModeSmokeAsync(host, log);
         }
         catch (Exception ex) { File.AppendAllText(log,"FAIL " + ex + Environment.NewLine); }
         finally { Exit(); }

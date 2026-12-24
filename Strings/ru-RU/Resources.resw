@@ -1744,4 +1744,56 @@
   <data name="Subscription_ActiveWouldDisappear" xml:space="preserve"><value>В новой подписке нет подключённого сервера. Отключите VPN и повторите обновление.</value></data>
   <data name="Check_UnverifiedProbeRoute" xml:space="preserve"><value>Не измерено: нельзя подтвердить независимый маршрут проверки при активном TUN.</value></data>
   <data name="Latency_NotMeasured" xml:space="preserve"><value>Не измерено</value></data>
+  <data name="SettingsMode_Label.Text" xml:space="preserve"><value>Режим настроек</value></data>
+  <data name="SettingsMode_Basic.Content" xml:space="preserve"><value>Простой</value></data>
+  <data name="SettingsMode_Advanced.Content" xml:space="preserve"><value>Расширенный</value></data>
+  <data name="SettingsMode_ShowMatches.Content" xml:space="preserve"><value>Открыть в расширенном режиме</value></data>
+  <data name="SettingsMode_FoundAdvanced" xml:space="preserve"><value>В расширенном режиме: {0}</value></data>
+  <data name="SettingsMode_SaveErrorText.Text" xml:space="preserve"><value>Не удалось сохранить настройку. Попробуйте ещё раз.</value></data>
+  <data name="SettingsMode_SaveFailed" xml:space="preserve"><value>Не удалось сохранить настройку. Попробуйте ещё раз.</value></data>
+  <data name="SettingsMode_TunEditorTitle" xml:space="preserve"><value>Параметры TUN</value></data>
+  <data name="SettingsMode_TunEditorHelp" xml:space="preserve"><value>Сохранённые значения применятся при следующем подключении с TUN.</value></data>
+  <data name="SettingsMode_TunAdvanced.Text" xml:space="preserve"><value>Параметры TUN</value></data>
+  <data name="SettingsMode_TunAdvancedHelp.Text" xml:space="preserve"><value>MTU, выходной сетевой адаптер, IPv6 и защита DNS. Изменяйте при отключённом VPN.</value></data>
+  <data name="SettingsMode_Motion.Text" xml:space="preserve"><value>Уменьшить анимации</value></data>
+  <data name="SettingsMode_MotionHelp.Text" xml:space="preserve"><value>Отключает дополнительные эффекты Vantun. Если анимации отключены в Windows, Vantun их не включает.</value></data>
+  <data name="SettingsMode_SmartRules.Text" xml:space="preserve"><value>Свои правила (умный режим)…</value></data>
+  <data name="Search_TunAdvanced" xml:space="preserve"><value>параметры TUN MTU IPv6 адаптер интерфейс сеть защита DNS Leak Guard утечки</value></data>
+  <data name="Search_Motion" xml:space="preserve"><value>анимации эффекты движение motion animation доступность</value></data>
+  <data name="SettingsMode_SectionTunAdvanced" xml:space="preserve"><value>Параметры TUN</value></data>
+  <data name="SettingsMode_SectionPort" xml:space="preserve"><value>Локальный порт и LAN</value></data>
+  <data name="SettingsMode_SectionRules" xml:space="preserve"><value>Свои правила</value></data>
+  <data name="SettingsMode_SectionDns" xml:space="preserve"><value>DNS и FakeDNS</value></data>
+  <data name="SettingsMode_SectionProfile" xml:space="preserve"><value>Профили JSON</value></data>
+  <data name="SettingsMode_SectionLog" xml:space="preserve"><value>Журнал и диагностика</value></data>
+  <data name="SettingsMode_SectionBackdrop" xml:space="preserve"><value>Фон окна</value></data>
+  <data name="SettingsMode_SectionColors" xml:space="preserve"><value>Цвета протоколов</value></data>
+  <data name="SettingsMode_SectionHotkeys" xml:space="preserve"><value>Горячие клавиши</value></data>
+  <data name="SettingsMode_SectionData" xml:space="preserve"><value>Резервная копия и данные</value></data>
+  <data name="SettingsMode_CustomTunOwns" xml:space="preserve"><value>Параметрами TUN управляет выбранный профиль JSON. Измените их в редакторе профиля.</value></data>
+  <data name="Sites_Configure.Content" xml:space="preserve"><value>Выбрать</value></data>
+  <data name="Sites_Select" xml:space="preserve"><value>Какие сайты показывать</value></data>
+  <data name="Sites_SelectHelp" xml:space="preserve"><value>Отметьте нужные сайты. Запросы отправляются только после нажатия «Проверить».</value></data>
+  <data name="Sites_CustomHeader" xml:space="preserve"><value>Свой HTTPS-адрес</value></data>
+  <data name="Sites_CustomPrivacy" xml:space="preserve"><value>До 6 адресов. Не добавляйте ссылки с токенами или другими секретами. При проверке домен уточняется через публичный Google DNS внутри выбранного прокси. Сайт проверяется без входа, cookies и переходов по перенаправлениям.</value></data>
+  <data name="Sites_Add" xml:space="preserve"><value>Добавить адрес</value></data>
+  <data name="Sites_Remove" xml:space="preserve"><value>Удалить</value></data>
+  <data name="Sites_Defaults" xml:space="preserve"><value>Выбрать исходные 9</value></data>
+  <data name="Sites_Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="Sites_InvalidUrl" xml:space="preserve"><value>Нужен новый публичный HTTPS-адрес без IP, порта кроме 443, логина, параметров или #. Лимит: 6.</value></data>
+  <data name="Sites_AddFirst" xml:space="preserve"><value>Нажмите «Добавить адрес» или очистите поле перед сохранением.</value></data>
+  <data name="Sites_Empty" xml:space="preserve"><value>Сайты не выбраны. Нажмите «Выбрать».</value></data>
+  <data name="Sites_SettingsFailed" xml:space="preserve"><value>Не удалось загрузить или сохранить выбор сайтов.</value></data>
+  <data name="Sites_EvidenceCustomNotPublic" xml:space="preserve"><value>Публичный адрес не подтверждён. Запрос сайту не отправлен.</value></data>
+  <data name="Sites_EvidenceRateLimited" xml:space="preserve"><value>Сервис ограничил частоту запросов; доступ не подтверждён.</value></data>
+  <data name="Dash_ServersTab.Content" xml:space="preserve"><value>Серверы</value></data>
+  <data name="Dash_ConnectionTab.Content" xml:space="preserve"><value>Подключение</value></data>
+  <data name="Dash_Technical.Header" xml:space="preserve"><value>Параметры узла</value></data>
+  <data name="Dash_Country.Text" xml:space="preserve"><value>Страна</value></data>
+  <data name="Dash_Ping.Text" xml:space="preserve"><value>Задержка</value></data>
+  <data name="Dash_Quality.Text" xml:space="preserve"><value>Качество</value></data>
+  <data name="Dash_Time.Text" xml:space="preserve"><value>В сеансе</value></data>
+  <data name="Dash_CountryHint" xml:space="preserve"><value>Страна определяется по названию сервера, а не по выходному IP.</value></data>
+  <data name="Dash_QualityHint" xml:space="preserve"><value>Сбалансированная оценка из недавних замеров через прокси, от 0 до 100. Прочерк означает, что данных нет.</value></data>
+  <data name="Dash_TimeHint" xml:space="preserve"><value>Длительность текущего сеанса, часы:минуты.</value></data>
 </root>

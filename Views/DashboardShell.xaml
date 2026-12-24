@@ -1,0 +1,19 @@
+<UserControl x:Class="XrayUI.Views.DashboardShell"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" SizeChanged="OnShellSizeChanged">
+  <Grid RowDefinitions="Auto,*">
+    <Grid x:Name="PanesNav" ColumnDefinitions="*,*" ColumnSpacing="6" Margin="0,0,0,8" Visibility="Collapsed">
+      <RadioButton x:Name="ServersTab" x:Uid="Dash_ServersTab" Content="Servers" Checked="OnTab" MinWidth="0"
+                   AutomationProperties.AutomationId="DashboardServersTab" GroupName="DashboardNavigation" />
+      <RadioButton x:Name="ConnectionTab" x:Uid="Dash_ConnectionTab" Content="Connection" Checked="OnTab" Grid.Column="1"
+                   MinWidth="0" AutomationProperties.AutomationId="DashboardConnectionTab" GroupName="DashboardNavigation" />
+    </Grid>
+    <Grid x:Name="Panes" Grid.Row="1" ColumnSpacing="12" SizeChanged="OnPanesSizeChanged">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*" MaxWidth="600"/><ColumnDefinition Width="1.4*"/></Grid.ColumnDefinitions>
+      <ScrollViewer x:Name="ServerViewport" Grid.Column="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <Border x:Name="ServerHolder" Height="450"/>
+      </ScrollViewer>
+      <Border x:Name="ConnectionHolder" Grid.Column="1"/>
+    </Grid>
+  </Grid>
+</UserControl>

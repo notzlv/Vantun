@@ -17,6 +17,10 @@ namespace XrayUI.Views
         public ControlPanelControl()
         {
             this.InitializeComponent();
+            ToolTipService.SetToolTip(CountryMetric,Loc.GetString("Dash_CountryHint"));
+            ToolTipService.SetToolTip(QualityMetric,Loc.GetString("Dash_QualityHint"));
+            ToolTipService.SetToolTip(TimeMetric,Loc.GetString("Dash_TimeHint"));
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PersonalizeButton,Loc.GetString("Settings_Name"));
             ToolTipService.SetToolTip(PersonalizeButton, Loc.GetString("Settings_Name"));
         }
 
@@ -24,6 +28,7 @@ namespace XrayUI.Views
         // We wire the event in the Loaded handler to be safe.
         private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
+            ConnectSessionUi();
             ViewModel.ShowLogsRequested         += OnShowLogsRequested;
             ViewModel.ShowCustomRulesRequested  += OnShowCustomRulesRequested;
             ViewModel.ShowConfigProfilesRequested += OnShowConfigProfilesRequested;
@@ -31,6 +36,7 @@ namespace XrayUI.Views
 
         private void UserControl_Unloaded(object sender, RoutedEventArgs e)
         {
+            DisconnectSessionUi();
             ViewModel.ShowLogsRequested         -= OnShowLogsRequested;
             ViewModel.ShowCustomRulesRequested  -= OnShowCustomRulesRequested;
             ViewModel.ShowConfigProfilesRequested -= OnShowConfigProfilesRequested;

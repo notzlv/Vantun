@@ -18,7 +18,11 @@ public sealed partial class ServerDetailControl
     private string? _siteSelectionKey;
     private ServerEntry? _siteEntryHop, _siteExitHop;
     private INotifyCollectionChanged? _siteNodes;
-    private readonly XrayUI.Controls.SiteStatusChip[] _siteChips = new XrayUI.Controls.SiteStatusChip[SiteChecks.Targets.Length];
+    private XrayUI.Controls.SiteStatusChip[] _siteChips = [];
+    private SiteTarget[] _siteTargets = [];
+    private ClientPreferences _sitePrefs = new();
+    private int _siteLoadVersion;
+    private bool _sitePrefsReady;
 
     public static ImageSource? Flag(string name) => CountryFlag.Code(name) is string code
         ? new BitmapImage(new Uri("ms-appx:///Assets/Flags/"+code+".png")) : null;
@@ -27,26 +31,21 @@ public sealed partial class ServerDetailControl
 
     private void InitSites()
     {
-        for (int i = 0; i < SiteChecks.Targets.Length; i++)
-        {
-            var chip = new XrayUI.Controls.SiteStatusChip();
-            chip.Configure(SiteChecks.Targets[i].Name);
-            _siteChips[i] = chip;
-            SiteGrid.Children.Add(chip);
-        }
-
+        ApplySiteTargets(SiteCatalog.Defaults);
         // Reflow when the detail pane narrows rather than clipping the brand, name or status.
         LayoutSites(SiteGrid.ActualWidth);
         SiteGrid.SizeChanged += (_, e) => LayoutSites(e.NewSize.Width);
         Loaded += (_,_) =>
         {
             _siteLoaded = true;
+            _sitePrefsReady = false; CheckSites.IsEnabled = EditSiteCatalog.IsEnabled = false;
             ViewModel.PropertyChanged += SiteSelectionChanged;
             SyncSiteSelection();
+            _ = LoadSiteCatalogAsync();
         };
         Unloaded += (_,_) =>
         {
-            _siteLoaded = false;
+            _siteLoaded = false; ++_siteLoadVersion;
             ViewModel.PropertyChanged -= SiteSelectionChanged;
             WatchSiteHops(null, null, null);
             _siteRun?.Cancel();
@@ -136,9 +135,9 @@ public sealed partial class ServerDetailControl
     {
         _siteRun?.Cancel();
         _siteRun = null;
-        CheckSites.IsEnabled = ViewModel.SelectedServer != null;
+        CheckSites.IsEnabled = _sitePrefsReady && _siteTargets.Length > 0 && ViewModel.SelectedServer != null;
         CheckSites.Content = Loc.GetString("Sites_Run");
-        SiteSummary.Text = Loc.GetString("Sites_Help");
+        SiteSummary.Text = Loc.GetString(_siteTargets.Length==0 ? "Sites_Empty" : "Sites_Help");
         for(int i=0;i<_siteChips.Length;i++) Paint(i,null);
     }
 
@@ -148,7 +147,7 @@ public sealed partial class ServerDetailControl
     // Deterministic preview for the isolated UI smoke test. Never probes or changes a real connection.
     internal void PaintSiteSmokeSamples()
     {
-        foreach (var (target, i) in SiteChecks.Targets.Select((t, i) => (t, i)))
+        foreach (var (target, i) in _siteTargets.Select((t, i) => (t, i)))
         {
             SiteResult? sample = target.Name switch
             {
@@ -171,7 +170,7 @@ public sealed partial class ServerDetailControl
     {
         SyncSiteSelection();
         if (_siteRun != null) { _siteRun.Cancel(); return; }
-        if (ViewModel.SelectedServer is not ServerEntry node) return;
+        if (!_sitePrefsReady || _siteTargets.Length==0 || ViewModel.SelectedServer is not ServerEntry node) return;
         ResetSites();
         using var source = new CancellationTokenSource();
         _siteRun = source;
@@ -179,11 +178,12 @@ public sealed partial class ServerDetailControl
         CheckSites.Content = L.Dialog_Cancel;
         SiteSummary.Text = L.ServerDetail_Testing;
         var queue = DispatcherQueue;
-        var results = new SiteResult?[SiteChecks.Targets.Length];
+        var targets=_siteTargets;
+        var results = new SiteResult?[targets.Length];
         try
         {
             await ViewModel.NodeProbe.WithNodeAsync(node, ViewModel.GetAllServers().ToArray(),
-                port => SiteChecks.RunAsync(port,(index,status) =>
+                port => SiteChecks.RunAsync(port,targets,(index,status) =>
                 {
                     results[index] = status;
                     queue.TryEnqueue(() => { if (_siteRun == source && !ct.IsCancellationRequested) Paint(index,status); });

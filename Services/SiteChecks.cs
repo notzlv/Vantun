@@ -12,7 +12,7 @@ namespace XrayUI.Services;
 
 internal enum SiteState { Available, Restricted, Redirect, Unclear, Failed }
 
-internal enum SiteEvidence { None, GeminiShell, SignInRequired, RegionRestricted }
+internal enum SiteEvidence { None, GeminiShell, SignInRequired, RegionRestricted, CustomNotPublic, RateLimited }
 
 internal readonly record struct SiteResult(
     int StatusCode, SiteState State, int ElapsedMs, CheckState? Error = null, bool BrowserChallenge = false,
@@ -20,12 +20,7 @@ internal readonly record struct SiteResult(
 
 internal static class SiteChecks
 {
-    internal static readonly (string Name,string Host)[] Targets =
-    [
-        ("Google","www.google.com"), ("YouTube","www.youtube.com"), ("ChatGPT","chatgpt.com"),
-        ("Claude","claude.ai"), ("Discord","discord.com"), ("GitHub","github.com"),
-        ("Gemini","gemini.google.com"), ("Telegram","telegram.org"), ("Reddit","www.reddit.com")
-    ];
+    internal static SiteTarget[] Targets => SiteCatalog.Defaults;
 
     internal static SiteState Classify(int status) => status switch
     {
@@ -97,13 +92,35 @@ internal static class SiteChecks
             || location.AbsolutePath.StartsWith("/v3/signin/", StringComparison.OrdinalIgnoreCase));
 
 
-    internal static async Task<SiteResult> TestAsync(HttpClient client, string host, CancellationToken ct)
+    internal static Task<SiteResult> TestAsync(HttpClient client, string host, CancellationToken ct) =>
+        TestAsync(client,SiteCatalog.BuiltIns.First(t=>t.Host.Equals(host,StringComparison.OrdinalIgnoreCase)),ct);
+
+    internal static async Task<SiteResult> TestAsync(HttpClient client, SiteTarget target, CancellationToken ct)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(TimeSpan.FromSeconds(8));
-        bool gemini = string.Equals(host, "gemini.google.com", StringComparison.OrdinalIgnoreCase);
-        using var request = new HttpRequestMessage(HttpMethod.Get, new UriBuilder("https", host) { Path = gemini ? "/app" : "/" }.Uri);
-        if (gemini) request.Headers.AcceptLanguage.ParseAdd("en");
+        bool gemini = target.Id=="gemini";
+        var address=target.Url;
+        if(target.Custom)
+        {
+            if(!SiteCatalog.TryCustom(address.AbsoluteUri,out var safe)) return new(0,SiteState.Unclear,0,Evidence:SiteEvidence.CustomNotPublic);
+            try
+            {
+                var ip=await CustomSiteProbe.ResolveAsync(client,safe.Host,limit.Token).ConfigureAwait(false);
+                if(ip==null) return new(0,SiteState.Unclear,0,Evidence:SiteEvidence.CustomNotPublic);
+                address=new UriBuilder(safe.Url){Host=ip.ToString()}.Uri;
+            }
+            catch(Exception ex) when(ex is HttpRequestException or IOException or OperationCanceledException or System.Text.Json.JsonException or InvalidOperationException)
+            {
+                ct.ThrowIfCancellationRequested();
+                return new(0,SiteState.Unclear,0,Evidence:SiteEvidence.CustomNotPublic);
+            }
+        }
+        using var request = new HttpRequestMessage(HttpMethod.Get,address);
+        // SocketsHttpHandler uses the Host override for TLS SNI/certificate name as well.
+        // No certificate bypass; transport destination remains the verified public address.
+        if(target.Custom) request.Headers.Host=target.Host;
+        if(gemini) request.Headers.AcceptLanguage.ParseAdd("en");
         request.Headers.UserAgent.ParseAdd("Vantun");
         request.Headers.CacheControl = new() { NoCache = true };
         long start = Stopwatch.GetTimestamp();
@@ -119,6 +136,8 @@ internal static class SiteChecks
             var elapsed = Elapsed(); // time to headers; optional page prefix inspection is not network latency.
             var state = Classify(code);
             if (challenge) return new(code, SiteState.Restricted, elapsed, BrowserChallenge: true);
+            if (code==401) return new(code,SiteState.Restricted,elapsed,Evidence:SiteEvidence.SignInRequired);
+            if (code==429) return new(code,SiteState.Unclear,elapsed,Evidence:SiteEvidence.RateLimited);
             if (!gemini) return new(code, state, elapsed);
             if (code == 401 || (state == SiteState.Redirect && IsGoogleAccountSignIn(response.Headers.Location)))
                 return new(code, SiteState.Restricted, elapsed, Evidence: SiteEvidence.SignInRequired);
@@ -141,11 +160,14 @@ internal static class SiteChecks
         }
     }
 
-    internal static async Task RunAsync(int port, Action<int,SiteResult> report, CancellationToken ct)
+    internal static Task RunAsync(int port, Action<int,SiteResult> report, CancellationToken ct) =>
+        RunAsync(port,SiteCatalog.Defaults,report,ct);
+
+    internal static async Task RunAsync(int port, SiteTarget[] targets, Action<int,SiteResult> report, CancellationToken ct)
     {
         using var client = ConnectionChecks.Via(port, discardUnreadBody: true);
-        await Parallel.ForAsync(0, Targets.Length, new ParallelOptions { CancellationToken=ct, MaxDegreeOfParallelism=3 },
-            async (i,token) => report(i, await TestAsync(client, Targets[i].Host, token).ConfigureAwait(false)))
+        await Parallel.ForAsync(0, targets.Length, new ParallelOptions { CancellationToken=ct, MaxDegreeOfParallelism=3 },
+            async (i,token) => report(i, await TestAsync(client, targets[i], token).ConfigureAwait(false)))
             .ConfigureAwait(false);
     }
 }
