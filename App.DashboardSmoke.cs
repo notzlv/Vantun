@@ -55,6 +55,8 @@ public partial class App
             panelVm.SetDashboardFixture(node);
             controls=new ControlPanelControl{ViewModel=panelVm};
             var detail=new ServerDetailControl{ViewModel=new ServerDetailViewModel(null!,null!) {SelectedServer=node}};
+            detail.ViewModel.ActiveServer=node;
+            detail.ViewModel.OnProxyRunningChanged(true); // no legacy AI probes in this synthetic fixture
             var right=new StackPanel{Spacing=12}; right.Children.Add(new Border{Padding=new Thickness(12),Child=controls}); right.Children.Add(detail);
             var shell=new DashboardShell{Width=930,Height=580,
                 ServerPane=new Border{Padding=new Thickness(12),Child=list},
@@ -72,6 +74,11 @@ public partial class App
                    ((TextBlock)controls.FindName("QualityMetric")).Text=="75/100" && ((TextBlock)controls.FindName("TimeMetric")).Text=="00:03", "Incorrect session metrics.");
             var technical=(Expander)detail.FindName("TechnicalDetails");
             Assert(!technical.IsExpanded,"Technical details must start collapsed."); technical.IsExpanded=true; technical.IsExpanded=false;
+            var targetCaption=(TextBlock)detail.FindName("ServiceTargetCaption");
+            Assert(targetCaption.Text==XrayUI.Helpers.Loc.GetString("PreviewConnection_ProbeActive"),"Active probe target unclear.");
+            detail.ViewModel.SelectedServer=list.ViewModel.Servers.Skip(1).First(); await Task.Yield();
+            Assert(targetCaption.Text.Contains("Amsterdam") && panelVm.ActiveServer==node && panelVm.IsRunning,"A preview selection switched or mislabeled the live session.");
+            detail.ViewModel.SelectedServer=node; await Task.Yield();
             detail.PaintSiteSmokeSamples();
             await Capture("dashboard-wide-dark.png");
             // A taller, wider viewport makes the entire service grid readable in the README

@@ -37,6 +37,17 @@ public sealed class SettingsModeTests
     public void HiddenOrMinimizedWindowsDoNotRender(bool visible,bool minimized,bool hidden,bool expected)
         => Assert.Equal(expected, MotionPolicy.CanRender(visible,minimized,hidden));
 
+    [Theory]
+    [InlineData("Recovery","Connection")][InlineData("Tun","Connection")][InlineData("PingMethod","Connection")]
+    [InlineData("Theme","Appearance")][InlineData("Backdrop","Appearance")][InlineData("Colors","Appearance")]
+    [InlineData("Subscriptions","Subscriptions")][InlineData("SecuritySummary","Security")][InlineData("Port","Security")]
+    [InlineData("Maintenance","Security")][InlineData("Usage","More")][InlineData("Hotkeys","More")][InlineData("Data","More")]
+    public void SettingsCategoryMapKeepsSensitiveCommandsInTheirOriginalMode(string key,string category)
+    {
+        Assert.Equal(category,SettingsSearch.CategoryOf(key));
+        if(key is "Port" or "Maintenance" or "Colors" or "Data")
+            Assert.Equal(SettingsSectionState.Hidden,SettingsSearch.Classify(key,key,"",false));
+    }
     [Fact]
     public void BasicSearchReportsHiddenAdvancedMatchBeforeChangingMode()
     {

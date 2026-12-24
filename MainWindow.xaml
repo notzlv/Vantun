@@ -48,7 +48,7 @@
                     Width="30" Height="28"
                     Padding="0"
                     VerticalAlignment="Center">
-                <FontIcon Glyph="&#xE72B;"  FontSize="12" />
+                <PathIcon Data="{StaticResource FluentArrowLeftPath}"  Width="12" Height="12" />
             </Button>
 
             <TextBlock x:Uid="MainWindow_TitleText"
@@ -155,7 +155,7 @@
                         Padding="0"
                         BorderThickness="0"
                         Background="Transparent">
-                    <FontIcon Glyph="&#xE711;" FontSize="12" />
+                    <PathIcon Data="{StaticResource FluentDismissPath}" Width="12" Height="12" />
                 </Button>
             </Grid>
         </Grid>

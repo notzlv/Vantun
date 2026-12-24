@@ -17,6 +17,7 @@ namespace XrayUI.Views
         public ControlPanelControl()
         {
             this.InitializeComponent();
+            ToolTipService.SetToolTip(LockedModeLabel,Loc.GetString("PreviewConnection_ModeLocked"));
             ToolTipService.SetToolTip(CountryMetric,Loc.GetString("Dash_CountryHint"));
             ToolTipService.SetToolTip(QualityMetric,Loc.GetString("Dash_QualityHint"));
             ToolTipService.SetToolTip(TimeMetric,Loc.GetString("Dash_TimeHint"));
@@ -47,6 +48,15 @@ namespace XrayUI.Views
             await Launcher.LaunchUriAsync(new Uri("https://github.com/notzlv/Vantun"));
         }
 
+        // A mode change is a deliberate click only. Never write a preference from
+        // flyout initialization or an IsChecked/selection binding. Keep the existing UAC guard.
+        private void SelectConnectionMode(object sender, RoutedEventArgs args)
+        {
+            if (ViewModel is null || !ViewModel.IsTunToggleEnabled || sender is not MenuFlyoutItem { Tag: string value }) return;
+            if (value is not ("tun" or "proxy")) return;
+            bool tun = value == "tun";
+            if (ViewModel.IsTunMode != tun) ViewModel.IsTunMode = tun;
+        }
         public void CloseLogWindow()
         {
             var logWindow = _logWindow;

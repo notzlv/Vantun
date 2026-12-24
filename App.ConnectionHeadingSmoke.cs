@@ -13,7 +13,14 @@ namespace XrayUI.ViewModels
     public partial class ControlPanelViewModel
     {
         // Only present in the smoke build. Never executes a connection/reapply command.
-        internal void SetReapplyingForHeadingSmoke(bool value) => IsReapplying = value;
+        internal void SetHeadingSmokeState(string state)
+        {
+            if (state=="starting") BeginDashboardWork(DashboardWork.Start);
+            else if (state=="retry") BeginDashboardWork(DashboardWork.Recover);
+            else if (state=="stopping") BeginDashboardWork(DashboardWork.Stop);
+            else if (state=="failed") MarkDashboardFailed();
+            else IsReapplying=false;
+        }
     }
 }
 
@@ -32,32 +39,30 @@ namespace XrayUI
             try
             {
                 await loaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
-                string neutral = Loc.GetString("ControlPanel_ConnectionHeading"), connected = L.TrayPanel_Connected;
-                if (string.IsNullOrWhiteSpace(neutral) || string.IsNullOrWhiteSpace(connected) || neutral == connected)
-                    throw new InvalidOperationException("Distinct connection heading translations required.");
-                static IEnumerable<TextBlock> TextNodes(DependencyObject node)
+                var heading = (TextBlock)panel.FindName("SessionHeading");
+                var button = (Microsoft.UI.Xaml.Controls.Primitives.ToggleButton)panel.FindName("ConnectAction");
+                var mode = (DropDownButton)panel.FindName("ConnectionModePicker");
+                var lockedLabel=(TextBlock)panel.FindName("LockedModeLabel");
+                async Task Expect(string text, bool locked)
                 {
-                    if (node is TextBlock text) yield return text;
-                    for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
-                        foreach (var child in TextNodes(VisualTreeHelper.GetChild(node, i))) yield return child;
+                    panel.UpdateLayout(); await Task.Delay(80); panel.UpdateLayout();
+                    if (heading.Text!=text || (locked && (mode.IsEnabled || lockedLabel.Visibility!=Visibility.Visible || lockedLabel.Text!=vm.DashboardModeName)) || (vm.IsReapplying && button.IsEnabled))
+                        throw new InvalidOperationException($"Connection interlock/state expected=[{text}] actual=[{heading.Text}] VM=[{vm.ConnectionHeading}] locked={locked} modeEnabled={mode.IsEnabled} running={vm.IsRunning} applying={vm.IsReapplying} actionEnabled={button.IsEnabled}");
                 }
-                // Verify a single real rendered element all the way through, not just VM strings.
-                var heading = TextNodes(panel).Single(t => t.Text == neutral);
-                async Task Expect(string expected, string state)
-                {
-                    await Task.Yield();
-                    if (heading.Text != expected)
-                        throw new InvalidOperationException("Connection heading incorrect during " + state);
-                }
-                vm.IsRunning = true;
-                await Expect(connected, "connected");
-                vm.SetReapplyingForHeadingSmoke(true);
-                await Expect(neutral, "reapplying");
-                vm.SetReapplyingForHeadingSmoke(false);
-                await Expect(connected, "reapplied");
-                vm.IsRunning = false;
-                await Expect(neutral, "disconnected");
-                File.AppendAllText(log, "PASS live connection heading: disconnected, connected, reapplying, reconnected, disconnected. Synthetic VM only.\n");
+                await Expect(Loc.GetString("PreviewConnection_Disconnected"),false);
+                vm.SetHeadingSmokeState("starting"); await Expect(Loc.GetString("PreviewConnection_Starting"),true);
+                vm.IsRunning=true; vm.SetHeadingSmokeState("idle"); await Expect(L.TrayPanel_Connected,true);
+                vm.SetHeadingSmokeState("retry"); await Expect(Loc.GetString("PreviewConnection_Reconnecting"),true);
+                vm.SetHeadingSmokeState("stopping"); await Expect(Loc.GetString("PreviewConnection_Stopping"),true);
+                vm.IsRunning=false; vm.SetHeadingSmokeState("idle"); await Expect(Loc.GetString("PreviewConnection_Disconnected"),false);
+                vm.SetHeadingSmokeState("failed"); await Expect(Loc.GetString("PreviewConnection_Failed"),false);
+                if (button.Width!=140 || !mode.IsEnabled || mode.Content?.ToString()!=Loc.GetString("PreviewConnection_SystemProxy"))
+                    throw new InvalidOperationException("Stable action/mode caption failed.");
+                vm.IsSystemProxyEnabled=false;
+                await Task.Yield();
+                if (mode.Content?.ToString()!=Loc.GetString("PreviewConnection_ManualProxy"))
+                    throw new InvalidOperationException("Manual proxy advertised as system proxy.");
+                File.AppendAllText(log, "PASS live connection heading: disconnected, starting, connected, reconnecting, stopping, failed. Manual vs system proxy and disabled mode during a session. Synthetic VM only.\n");
             }
             finally { host.Children.Remove(panel); }
         }

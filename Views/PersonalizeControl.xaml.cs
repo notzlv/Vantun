@@ -45,6 +45,11 @@ namespace XrayUI.Views
             Loaded += InterfaceView_Loaded;
             Unloaded += InterfaceView_Unloaded;
 
+            SizeChanged += SettingsSizeChanged;
+        }
+
+        private void LanguageBodyLoaded(object sender, RoutedEventArgs e)
+        {
             AutomationProperties.SetName(AppLanguageExpander, L.Personalize_LanguageRegionExpanderAutomationName);
         }
 

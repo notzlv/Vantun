@@ -6,7 +6,7 @@ using Windows.UI.ViewManagement;
 namespace XrayUI.Helpers;
 
 // A palette changes only the window surface. Controls, focus cues, status colours and
-// light/dark/system behaviour remain native. No resource tree rewrites, timers or animations.
+// light/dark/system behaviour remain native. No resource tree rewrites or idle timers; a single native brush transition is optional.
 internal static class WindowPalette
 {
     internal static string Current { get; private set; } = "Default";
@@ -53,7 +53,9 @@ internal static class WindowPalette
     {
         if (root is not Panel panel) return;
         var original = panel.Background;
-        var tint = new SolidColorBrush();
+        SolidColorBrush? tint = null;
+        ElementTheme appliedTheme = ElementTheme.Default;
+        var grid = root as Grid;
         Microsoft.UI.System.ThemeSettings? accessibility = null;
         var ui = new UISettings();
         var dispatcher = root.DispatcherQueue;
@@ -63,12 +65,31 @@ internal static class WindowPalette
             if (closed) return;
             Color accent = default; bool highContrast = true;
             try { highContrast = accessibility?.HighContrast != false; if (Current == "Material") accent = ui.GetColorValue(UIColorType.Accent); } catch(Exception) { highContrast = true; }
-            if (Surface(Current, root.ActualTheme == ElementTheme.Dark, highContrast, accent) is { } color)
+            var actualTheme = root.ActualTheme;
+            if (Surface(Current, actualTheme == ElementTheme.Dark, highContrast, accent) is { } color)
             {
-                if (tint.Color != color) tint.Color = color;
-                if (!ReferenceEquals(panel.Background, tint)) panel.Background = tint;
+                // Never blend across light/dark brightness: text changes immediately and must
+                // keep its contrast. Only two custom opaque surfaces of the same brightness
+                // may use one short native transition, with no repeating animation.
+                bool animate = grid != null && tint != null && ReferenceEquals(panel.Background,tint)
+                    && appliedTheme == actualTheme && root.IsLoaded && root.Visibility == Visibility.Visible
+                    && UiMotion.Allowed;
+                if (tint == null || tint.Color != color)
+                {
+                    if(grid != null) grid.BackgroundTransition = animate ? new BrushTransition{Duration=TimeSpan.FromMilliseconds(150)} : null;
+                    tint = new SolidColorBrush(color);
+                    panel.Background = tint;
+                }
+                else if(!animate && grid != null) grid.BackgroundTransition=null;
             }
-            else if (!ReferenceEquals(panel.Background, original)) panel.Background = original;
+            else
+            {
+                if(grid!=null) grid.BackgroundTransition=null;
+                var previousTint=tint;
+                tint=null;
+                if(previousTint!=null && ReferenceEquals(panel.Background,previousTint)) panel.Background=original;
+            }
+            appliedTheme=actualTheme;
         }
         void OnTheme(FrameworkElement _, object args) => Refresh();
         void OnContrast(Microsoft.UI.System.ThemeSettings _, object args) => dispatcher.TryEnqueue(Refresh);
@@ -86,11 +107,14 @@ internal static class WindowPalette
         catch (Exception) { /* Current accent is still read on theme changes. */ }
         Refresh();
         Changed += Refresh;
+        UiMotion.Changed += Refresh;
         root.ActualThemeChanged += OnTheme;
         window.Closed += (_, _) =>
         {
             closed = true;
             Changed -= Refresh;
+            UiMotion.Changed -= Refresh;
+            if(grid != null) grid.BackgroundTransition=null;
             if(accentSubscribed) { try { ui.ColorValuesChanged -= OnAccent; } catch(Exception) { } }
             root.ActualThemeChanged -= OnTheme;
             if(accessibility != null) { try { accessibility.Changed -= OnContrast; } catch(Exception) { } }

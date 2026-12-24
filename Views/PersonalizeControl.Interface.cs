@@ -17,6 +17,7 @@ public sealed partial class PersonalizeControl
         if (_modeVm!=null) _modeVm.PropertyChanged-=InterfaceViewModelChanged;
         _modeVm=ViewModel;
         if (_modeVm!=null) _modeVm.PropertyChanged+=InterfaceViewModelChanged;
+        InitializeCategoryNavigation();
         SyncInterfaceControls();
         FilterInterfaceSections();
     }
@@ -40,7 +41,7 @@ public sealed partial class PersonalizeControl
         try
         {
             AdvancedModePicker.SelectedIndex=_modeVm.AdvancedSettings?1:0;
-            ReduceMotionToggle.IsOn=_modeVm.ReduceMotion;
+            if(ReduceMotionToggle!=null) ReduceMotionToggle.IsOn=_modeVm.ReduceMotion;
         }
         finally { _syncingInterfaceControls=false; }
     }
@@ -48,12 +49,21 @@ public sealed partial class PersonalizeControl
     {
         if(Sections==null || Search==null || ViewModel==null)return;
         var query=Search.Text.Trim();
+        bool searching=query.Length!=0;
+        var category=CategoryItems[_categoryIndex];
+        SearchScopeHint.Visibility=searching?Visibility.Visible:Visibility.Collapsed;
+        CategoryHeading.Text=searching?Loc.GetString("SettingsCategory_Results"):category.Label;
         int visible=0;
         var advanced=new List<string>();
         foreach(var element in Sections.Children)
         {
             if(element is not FrameworkElement { Tag: string key } section)continue;
-            var state=SettingsSearch.Classify(key,Loc.GetString("Search_"+key),query,ViewModel.AdvancedSettings);
+            string group=SettingsSearch.CategoryOf(key);
+            var state=searching
+                ? SettingsSearch.Classify(key,Loc.GetString("Search_"+key)+" "+Loc.GetString("SettingsCategory_"+group),query,ViewModel.AdvancedSettings)
+                : group==category.Key && (ViewModel.AdvancedSettings || SettingsSearch.IsBasic(key))
+                    ? SettingsSectionState.Visible : SettingsSectionState.Hidden;
+            Deferred.Update(key,state==SettingsSectionState.Visible,ViewModel.AdvancedSettings);
             section.Visibility=state==SettingsSectionState.Visible?Visibility.Visible:Visibility.Collapsed;
             if(state==SettingsSectionState.Visible) visible++;
             if(state==SettingsSectionState.AdvancedMatch)

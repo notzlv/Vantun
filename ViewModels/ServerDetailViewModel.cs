@@ -89,6 +89,12 @@ namespace XrayUI.ViewModels
         [ObservableProperty]
         public partial bool IsProxyRunning { get; private set; }
 
+        // Always name the actual target of a user-initiated probe. No identity guess
+        // from the displayed name; two distinct nodes may have identical labels.
+        public string ServiceTargetCaption => SelectedServer is not { } target ? Loc.GetString("PreviewConnection_NoProbeTarget")
+            : IsProxyRunning && ActiveServer is { } active && target == active
+                ? Loc.GetString("PreviewConnection_ProbeActive")
+                : Loc.Format("PreviewConnection_ProbeSelected", target.Name);
         public string SelectedName => SelectedServer?.Name ?? L.ServerDetail_NoServer;
 
         public string SelectedHostLabel
@@ -293,9 +299,9 @@ namespace XrayUI.ViewModels
                 : L.ServerDetail_NotTested;
         }
 
-        partial void OnActiveServerChanged(ServerEntry? value) => UpdateAiUnlockDisplay();
+        partial void OnActiveServerChanged(ServerEntry? value) { OnPropertyChanged(nameof(ServiceTargetCaption)); UpdateAiUnlockDisplay(); }
 
-        partial void OnIsProxyRunningChanged(bool value) => UpdateAiUnlockDisplay();
+        partial void OnIsProxyRunningChanged(bool value) { OnPropertyChanged(nameof(ServiceTargetCaption)); UpdateAiUnlockDisplay(); }
 
         partial void OnIsTestingLatencyChanged(bool value)
         {
@@ -319,6 +325,7 @@ namespace XrayUI.ViewModels
                     if (!IsTestingLatency && sender is ServerEntry server) LatencyText = server.HasLatency ? server.LatencyText : L.ServerDetail_NotTested;
                     break;
                 case nameof(ServerEntry.Name):
+                    OnPropertyChanged(nameof(ServiceTargetCaption));
                     OnPropertyChanged(nameof(SelectedName));
                     OnPropertyChanged(nameof(SelectedNameAutomationText));
                     break;
@@ -391,6 +398,7 @@ namespace XrayUI.ViewModels
 
         private void NotifySelectedServerFieldsChanged()
         {
+            OnPropertyChanged(nameof(ServiceTargetCaption));
             OnPropertyChanged(nameof(SelectedName));
             OnPropertyChanged(nameof(SelectedHostLabel));
             OnPropertyChanged(nameof(SelectedHost));

@@ -1709,7 +1709,7 @@
   <data name="Health_Port" xml:space="preserve"><value>端口已被占用。请关闭占用端口的应用或在设置中选择其他本地端口。</value></data>
   <data name="Sites_Title.Text" xml:space="preserve"><value>服务状态</value></data>
   <data name="Sites_Run" xml:space="preserve"><value>检查</value></data>
-  <data name="Sites_Help" xml:space="preserve"><value>通过所选服务器检查网站首页，不登录账号。</value></data>
+  <data name="Sites_Help" xml:space="preserve"><value>检查服务主页，无需登录。</value></data>
   <data name="Sites_Result" xml:space="preserve"><value>未遇到明确限制：{0}/{1} · {2}。悬停查看详情。</value></data>
   <data name="Sites_Available" xml:space="preserve"><value>首页已响应。未测试登录和服务功能。</value></data>
   <data name="Sites_Restricted" xml:space="preserve"><value>需要登录或访问受限，不一定是地区限制。</value></data>
@@ -1859,4 +1859,50 @@
   <data name="Tun_KeepProxy" xml:space="preserve"><value>继续使用 TUN</value></data>
   <data name="Tun_KeepProxyMessage" xml:space="preserve"><value>Vantun 无法安全地恢复系统代理。是否保留当前 Windows 代理设置并启动 TUN？使用旧代理的应用可能无法连接。</value></data>
   <data name="Maintenance_RecordRetired" xml:space="preserve"><value>已删除 Vantun 的旧记录，保留了 Windows 设置。现在可以重新连接。</value></data>
+  <data name="PreviewConnection_Mode.Text" xml:space="preserve"><value>模式</value></data>
+  <data name="PreviewConnection_Starting" xml:space="preserve"><value>正在连接…</value></data>
+  <data name="PreviewConnection_Stopping" xml:space="preserve"><value>正在断开…</value></data>
+  <data name="PreviewConnection_Reconnecting" xml:space="preserve"><value>正在重新连接…</value></data>
+  <data name="PreviewConnection_Failed" xml:space="preserve"><value>连接失败</value></data>
+  <data name="PreviewConnection_Attention" xml:space="preserve"><value>连接状态</value></data>
+  <data name="PreviewConnection_Active" xml:space="preserve"><value>当前服务器：{0}</value></data>
+  <data name="PreviewConnection_TryAgain" xml:space="preserve"><value>请查看错误信息后重试。</value></data>
+  <data name="PreviewConnection_StartHint" xml:space="preserve"><value>选择服务器，然后连接。</value></data>
+  <data name="PreviewConnection_Wait" xml:space="preserve"><value>请稍候…</value></data>
+  <data name="PreviewConnection_SystemProxy" xml:space="preserve"><value>系统代理</value></data>
+  <data name="PreviewConnection_ManualProxy" xml:space="preserve"><value>手动代理</value></data>
+  <data name="PreviewConnection_NoProbeTarget" xml:space="preserve"><value>请选择要检测的服务器。</value></data>
+  <data name="PreviewConnection_ProbeActive" xml:space="preserve"><value>通过当前服务器检测。</value></data>
+  <data name="PreviewConnection_ProbeSelected" xml:space="preserve"><value>通过所选服务器检测：{0}。</value></data>
+  <data name="PreviewList_All.Content" xml:space="preserve"><value>全部</value></data>
+  <data name="PreviewList_Favorites.Content" xml:space="preserve"><value>收藏</value></data>
+  <data name="PreviewList_Subscriptions" xml:space="preserve"><value>订阅</value></data>
+  <data name="PreviewList_SubscriptionScope" xml:space="preserve"><value>订阅：{0}</value></data>
+  <data name="PreviewList_Selected" xml:space="preserve"><value>已选择</value></data>
+  <data name="PreviewList_RowActions" xml:space="preserve"><value>{0} 的操作</value></data>
+  <data name="PreviewList_DeleteSelected" xml:space="preserve"><value>删除所选项（{0}）</value></data>
+  <data name="PreviewList_NoServers" xml:space="preserve"><value>请添加服务器或导入订阅。</value></data>
+  <data name="PreviewList_NoFavorites" xml:space="preserve"><value>尚无收藏。打开服务器的 ⋯ 菜单，将其加入收藏。</value></data>
+  <data name="PreviewList_EmptyGroup" xml:space="preserve"><value>此组没有服务器。</value></data>
+  <data name="PreviewList_NoMatches" xml:space="preserve"><value>此组中没有匹配的服务器。</value></data>
+  <data name="SettingsCategory_Label" xml:space="preserve"><value>分类</value></data>
+  <data name="SettingsCategory_Connection" xml:space="preserve"><value>连接</value></data>
+  <data name="SettingsCategory_Appearance" xml:space="preserve"><value>外观</value></data>
+  <data name="SettingsCategory_Subscriptions" xml:space="preserve"><value>订阅</value></data>
+  <data name="SettingsCategory_Security" xml:space="preserve"><value>安全</value></data>
+  <data name="SettingsCategory_More" xml:space="preserve"><value>更多</value></data>
+  <data name="SettingsCategory_Results" xml:space="preserve"><value>搜索结果</value></data>
+  <data name="RedesignModePicker.Header" xml:space="preserve"><value>设置模式</value></data>
+  <data name="RedesignSearchScope.Text" xml:space="preserve"><value>搜索所有分类</value></data>
+  <data name="RedesignSubscriptionTitle.Text" xml:space="preserve"><value>管理订阅</value></data>
+  <data name="RedesignSubscriptionHelp.Text" xml:space="preserve"><value>在订阅管理器中添加服务器来源，或修改地址和更新间隔。</value></data>
+  <data name="RedesignSubscriptionOpen.Content" xml:space="preserve"><value>打开管理器</value></data>
+  <data name="RedesignSecurityTitle.Text" xml:space="preserve"><value>隐私与访问</value></data>
+  <data name="RedesignSecurityHelp.Text" xml:space="preserve"><value>保存的服务器列表由此账户的 Windows 保护。局域网访问与代理恢复选项位于高级模式。</value></data>
+  <data name="SettingsCategory_LanAllowed" xml:space="preserve"><value>设置中已允许局域网访问，需要密码。</value></data>
+  <data name="SettingsCategory_LanOff" xml:space="preserve"><value>设置中已禁用局域网访问。</value></data>
+  <data name="Search_Subscriptions" xml:space="preserve"><value>订阅 服务器来源 链接 自动更新 更新间隔 管理器</value></data>
+  <data name="Search_SecuritySummary" xml:space="preserve"><value>隐私 安全 密码 局域网 LAN 存储 DPAPI</value></data>
+  <data name="PreviewConnection_Disconnected" xml:space="preserve"><value>未连接</value></data>
+  <data name="PreviewConnection_ModeLocked" xml:space="preserve"><value>请先断开连接，再切换模式。</value></data>
 </root>

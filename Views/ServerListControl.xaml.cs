@@ -22,10 +22,9 @@ namespace XrayUI.Views
             this.InitializeComponent();
 
             // Localize attached properties that x:Uid does not address cleanly.
-            AutomationProperties.SetName(FilterToggle, L.ServerList_FilterTooltip);
+            ToolTipService.SetToolTip(SortButton, L.ServerList_SortTooltip);
             AutomationProperties.SetName(TestLatencyButton, Loc.GetString("Toolbar_PingHint"));
             AutomationProperties.SetName(SortButton,   L.ServerList_SortTooltip);
-            ToolTipService.SetToolTip(FilterToggle, L.ServerList_FilterTooltip);
             ToolTipService.SetToolTip(TestLatencyButton, Loc.GetString("Toolbar_PingHint"));
             ToolTipService.SetToolTip(SortActiveItem,  L.ServerList_SortActiveHint);
         }
@@ -49,7 +48,7 @@ namespace XrayUI.Views
 
         private void ServerSearchBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
         {
-            if (args.SelectedItem is ServerEntry server)
+            if (args.SelectedItem is ServerEntry server && ViewModel.VisibleServers.Contains(server))
             {
                 ViewModel.SelectedServer = server;
                 sender.Text = server.Name;
@@ -58,7 +57,7 @@ namespace XrayUI.Views
 
         private void ServerSearchBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
         {
-            if (args.ChosenSuggestion is ServerEntry chosenServer)
+            if (args.ChosenSuggestion is ServerEntry chosenServer && ViewModel.VisibleServers.Contains(chosenServer))
             {
                 ViewModel.SelectedServer = chosenServer;
                 return;
@@ -67,10 +66,10 @@ namespace XrayUI.Views
             var query = args.QueryText?.Trim();
             if (string.IsNullOrEmpty(query)) return;
 
-            var match = ViewModel.Servers.FirstOrDefault(s =>
+            var match = ViewModel.VisibleServers.FirstOrDefault(s =>
                 string.Equals(s.Name, query, StringComparison.OrdinalIgnoreCase));
 
-            match ??= ViewModel.Servers.FirstOrDefault(s =>
+            match ??= ViewModel.VisibleServers.FirstOrDefault(s =>
                 !string.IsNullOrEmpty(s.Name) &&
                 s.Name.Contains(query, StringComparison.OrdinalIgnoreCase));
 
@@ -204,6 +203,8 @@ namespace XrayUI.Views
             if (sender is not FrameworkElement element)
                 return;
 
+            if (IsButtonOrigin(e.OriginalSource as DependencyObject,element)) { e.Handled=true; return; }
+
             if (element.DataContext is not ServerEntry server)
                 return;
 
@@ -269,27 +270,28 @@ namespace XrayUI.Views
             var flyout = new MenuFlyout();
 
             var server = ViewModel.SelectedServer;
+            bool StillTarget() => server != null && ReferenceEquals(ViewModel.SelectedServer, server) && !ViewModel.HasMultipleSelectedServers;
 
             var testLatencyItem = CreateMenuItem(L.ServerList_TestNodeLatency, "\uF42F");
             testLatencyItem.IsEnabled = server is not null && ViewModel.CanTestServerLatency(server);
-            testLatencyItem.Click += (_, _) => ViewModel.TestServerLatencyCommand.Execute(server);
+            testLatencyItem.Click += (_, _) => { if(StillTarget() && ViewModel.CanTestServerLatency(server!)) ViewModel.TestServerLatencyCommand.Execute(server); };
 
             var isFavorite = server?.IsFavorite == true;
             var favoriteItem = CreateMenuItem(
                 isFavorite ? L.ServerList_RemoveFavorite : L.ServerList_AddFavorite,
                 isFavorite ? "\uE8D9" : "\uE734");
-            favoriteItem.Click += (_, _) => ViewModel.ToggleFavoriteCommand.Execute(null);
+            favoriteItem.Click += (_, _) => { if(StillTarget()) ViewModel.ToggleFavoriteCommand.Execute(null); };
 
             var editItem = CreateMenuItem(L.ServerList_Edit, "\uE70F");
             editItem.IsEnabled = ViewModel.CanEditSelectedServer;
-            editItem.Click += (_, _) => ViewModel.EditServerCommand.Execute(null);
+            editItem.Click += (_, _) => { if(StillTarget() && ViewModel.CanEditSelectedServer) ViewModel.EditServerCommand.Execute(null); };
 
             var shareItem = CreateMenuItem(L.ServerList_Share, "\uE72D");
-            shareItem.Click += (_, _) => ViewModel.ShareServerCommand.Execute(null);
+            shareItem.Click += (_, _) => { if(StillTarget()) ViewModel.ShareServerCommand.Execute(null); };
 
             var deleteItem = CreateMenuItem(L.ServerList_Delete, "\uE74D");
             deleteItem.IsEnabled = ViewModel.CanRemoveSelectedServer;
-            deleteItem.Click += (_, _) => ViewModel.RemoveServerCommand.Execute(null);
+            deleteItem.Click += (_, _) => { if(StillTarget() && ViewModel.CanRemoveSelectedServer) ViewModel.RemoveServerCommand.Execute(null); };
 
             flyout.Items.Add(testLatencyItem);
             var diagnose = CreateMenuItem(Loc.GetString("Diag_Title"), "\uE9D9");

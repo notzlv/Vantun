@@ -42,6 +42,7 @@ public partial class ControlPanelViewModel
         LastDiagnosticHealth = null;
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(ConnectionHeading));
+        NotifyDashboardPresentation();
         if (!IsRunning || _activeServer is null || _exiting) return;
         _monitor = new CancellationTokenSource();
         _ = WatchAsync(_activeServer, _monitor);
@@ -85,6 +86,7 @@ public partial class ControlPanelViewModel
         _healthText = text;
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(ConnectionHeading));
+        NotifyDashboardPresentation();
         if (text != null) _xray.AppendDiagnosticLog("[Vantun] " + text);
     }
 
@@ -134,7 +136,7 @@ public partial class ControlPanelViewModel
                 try
                 {
                     if (!Current() || IsReapplying) continue;
-                    IsReapplying = true;
+                    BeginDashboardWork(step == RecoveryStep.Stop ? DashboardWork.Stop : DashboardWork.Recover);
                     if (step == RecoveryStep.Stop)
                     {
                         if (!_xray.IsRunning || health == Health.TunMissing)

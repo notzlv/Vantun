@@ -75,7 +75,7 @@ public partial class App
             {
                 ThemeHelper.ApplyTheme(mode);
                 WindowPalette.Select(key);
-                await Task.Delay(70);
+                await Task.Delay(190);
                 var effective=key=="Amoled"?ElementTheme.Dark:mode;
                 if (root.ActualTheme!=effective || ThemeHelper.CurrentTheme!=mode) throw new InvalidOperationException("Brightness override and preference diverged incorrectly.");
                 var expected=WindowPalette.Surface(key,effective==ElementTheme.Dark,highContrast,accent);
@@ -99,6 +99,14 @@ public partial class App
                 }
                 await capture($"palette-{key.ToLowerInvariant()}-{mode.ToString().ToLowerInvariant()}.png");
             }
+            bool oldMotion=MotionPolicy.ReduceMotion;
+            try
+            {
+                MotionPolicy.ReduceMotion=true;
+                WindowPalette.Select("Graphite"); WindowPalette.Select("Fjord");
+                if(root.BackgroundTransition!=null) throw new InvalidOperationException("Reduced motion did not disable the palette transition.");
+            }
+            finally { MotionPolicy.ReduceMotion=oldMotion; }
             WindowPalette.Select("Default");
             if (!ReferenceEquals(root.Background,original) || root.ActualTheme!=ElementTheme.Light) throw new InvalidOperationException("Classic backdrop or saved brightness was lost.");
             File.WriteAllText(Path.Combine(AppContext.BaseDirectory,"palette-dashboard.log"),

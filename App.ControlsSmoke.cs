@@ -64,6 +64,8 @@ public partial class App
             }
             await ServerListViewModel.ExerciseSmartSelectionSmokeAsync();
             File.AppendAllText(log, "PASS smart selection orchestration with synthetic probes.\n");
+            toolbar.ExercisePreviewScopes();
+            File.AppendAllText(log,"PASS preview list: scoped search, Favorites, subscription management and no implicit VPN switch.\n");
             await toolbar.ExerciseQualityPanelAsync();
             File.AppendAllText(log, "PASS smart selection controls: five localized profiles, explicit opt-in, per-node exclusion/include, explicit manual target used exactly once, and real command bindings; synthetic profile only.\n");
             await Capture("quality-dark.png", ElementTheme.Dark, 440);

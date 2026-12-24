@@ -11,125 +11,59 @@
              Loaded="UserControl_Loaded"
              Unloaded="UserControl_Unloaded">
 
-    <Grid RowSpacing="12">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-
-        <!-- ── Row 0: small button ─────────────────────────────────── -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <TextBlock Text="{x:Bind ViewModel.ConnectionHeading, Mode=OneWay}" TextWrapping="Wrap" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
-            <StackPanel Grid.Column="1" Orientation="Horizontal"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Spacing="2">
-
-                <Button x:Name="PersonalizeButton" Background="Transparent" BorderBrush="Transparent"
-                        Padding="8" Command="{x:Bind ViewModel.ShowPersonalizeCommand}">
-                    <Grid Width="20" Height="20">
-                        <FontIcon Glyph="&#xE713;" FontSize="16"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center" />
-                        <InfoBadge Style="{StaticResource AttentionDotInfoBadgeStyle}"
-                                   HorizontalAlignment="Right" VerticalAlignment="Top"
-                                   Height="6" Width="6"
-                                   Visibility="{x:Bind ViewModel.UpdateBadgeVisibility, Mode=OneWay}" />
-                    </Grid>
-                </Button>
-                <!-- GitHub button -->
-                <Button Background="Transparent"
-                        BorderBrush="Transparent"
-                        VerticalAlignment="Center"
-                        Padding="8"
-                        Click="GitHubButton_Click"
-                        ToolTipService.ToolTip="GitHub">
-                    <Viewbox Width="16" Height="16">
-                        <Path Data="{StaticResource GitHubIconPath}"
-                              Fill="{ThemeResource TextFillColorPrimaryBrush}" />
-                    </Viewbox>
-                </Button>
-
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="12">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+            <Border Width="32" Height="32" CornerRadius="8" Background="{ThemeResource ControlFillColorDefaultBrush}" VerticalAlignment="Center">
+                <FontIcon x:Name="StatusGlyph" motion:MotionEffect.Kind="Status"
+                    Glyph="{x:Bind ViewModel.DashboardGlyph, Mode=OneWay}" FontSize="17"
+                    AutomationProperties.AccessibilityView="Raw"
+                    Opacity="{x:Bind views:ControlPanelControl.StatusOpacity(ViewModel.IsRunning), Mode=OneWay}"/>
+            </Border>
+            <TextBlock x:Name="SessionHeading" Grid.Column="1" Text="{x:Bind ViewModel.ConnectionHeading, Mode=OneWay}"
+                       TextWrapping="Wrap" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite"/>
+            <Button x:Name="PersonalizeButton" Grid.Column="2" Background="Transparent" BorderBrush="Transparent" Padding="6"
+                    Command="{x:Bind ViewModel.ShowPersonalizeCommand}">
+                <Grid Width="20" Height="20">
+                    <PathIcon Data="{StaticResource FluentSettingsPath}" Width="16" Height="16"/>
+                    <InfoBadge Style="{StaticResource AttentionDotInfoBadgeStyle}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                         Height="6" Width="6" Visibility="{x:Bind ViewModel.UpdateBadgeVisibility, Mode=OneWay}"/>
+                </Grid>
+            </Button>
+            <Button x:Name="ProjectLinkButton" Grid.Column="3" Background="Transparent" BorderBrush="Transparent" Padding="6"
+                    Click="GitHubButton_Click" ToolTipService.ToolTip="GitHub" AutomationProperties.Name="GitHub">
+                <Viewbox Width="16" Height="16"><Path Data="{StaticResource GitHubIconPath}" Fill="{ThemeResource TextFillColorPrimaryBrush}"/></Viewbox>
+            </Button>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <TextBlock x:Name="SessionCaption" Text="{x:Bind ViewModel.DashboardCaption, Mode=OneWay}"
+                FontSize="13" VerticalAlignment="Center" TextWrapping="WrapWholeWords"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            <ToggleButton x:Name="ConnectAction" Grid.Column="1" Width="140" Height="40" CornerRadius="8" FontSize="14" FontWeight="SemiBold"
+                Content="{x:Bind ViewModel.DashboardActionText, Mode=OneWay}"
+                IsChecked="{x:Bind ViewModel.StartStopButtonChecked, Mode=OneWay}"
+                IsEnabled="{x:Bind ViewModel.CanStartStop, Mode=OneWay}" Command="{x:Bind ViewModel.StartStopCommand}"/>
+        </Grid>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <StackPanel Spacing="3">
+                <TextBlock x:Name="RouteModeLabel" x:Uid="PreviewConnection_Mode" FontSize="12"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                <DropDownButton x:Name="ConnectionModePicker" HorizontalAlignment="Left"
+                    Content="{x:Bind ViewModel.DashboardModeName, Mode=OneWay}" AutomationProperties.LabeledBy="{Binding ElementName=RouteModeLabel}"
+                    IsEnabled="{x:Bind ViewModel.IsTunToggleEnabled, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsTunToggleEnabled, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" Padding="8,4">
+                    <DropDownButton.Flyout><MenuFlyout>
+                        <MenuFlyoutItem Text="TUN" Tag="tun" Click="SelectConnectionMode"/>
+                        <MenuFlyoutItem Text="{x:Bind ViewModel.DashboardProxyName, Mode=OneWay}" Tag="proxy" Click="SelectConnectionMode"/>
+                    </MenuFlyout></DropDownButton.Flyout>
+                </DropDownButton>
+                <TextBlock x:Name="LockedModeLabel" Text="{x:Bind ViewModel.DashboardModeName, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" MinHeight="28" TextWrapping="Wrap" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsTunToggleEnabled, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" AutomationProperties.LabeledBy="{Binding ElementName=RouteModeLabel}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                <TextBlock x:Uid="ControlPanel_RoutingLbl" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                <TextBlock Text="{x:Bind ViewModel.RoutingModeText, Mode=OneWay}" FontSize="13" FontWeight="SemiBold"/>
             </StackPanel>
         </Grid>
-
-        <!-- Row 1: main control area laid out left, center, and right -->
-        <Grid Grid.Row="1" RowSpacing="12" ColumnSpacing="10">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Row="0" Grid.ColumnSpan="2"
-                        Orientation="Horizontal"
-                        VerticalAlignment="Center"
-                        Spacing="12">
-                <ToggleButton MinWidth="146" Height="44" CornerRadius="12" FontSize="15" FontWeight="SemiBold"
-                              Content="{x:Bind ViewModel.StartStopButtonContent, Mode=OneWay}"
-                              IsChecked="{x:Bind ViewModel.StartStopButtonChecked, Mode=OneWay}"
-                              IsEnabled="{x:Bind ViewModel.CanStartStop, Mode=OneWay}"
-                              Command="{x:Bind ViewModel.StartStopCommand}" />
-                <StackPanel Orientation="Horizontal"
-                            VerticalAlignment="Center"
-                            Spacing="6">
-                    <FontIcon x:Name="StatusGlyph" motion:MotionEffect.Kind="Status" Glyph="&#xECCC;" FontSize="14" Opacity="{x:Bind views:ControlPanelControl.StatusOpacity(ViewModel.IsRunning), Mode=OneWay}"
-                              Foreground="{x:Bind ViewModel.IsRunning, Mode=OneWay, Converter={StaticResource RunningStatusBrushConverter}}">
-                    </FontIcon>
-                    <TextBlock FontSize="14"
-                               Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
-                               MaxWidth="125"
-                               TextTrimming="CharacterEllipsis"
-                               VerticalAlignment="Center">
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind ViewModel.StatusText, Mode=OneWay}"
-                                     Visibility="{x:Bind ViewModel.IsRunning, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
-                </StackPanel>
-            </StackPanel>
-
-            <StackPanel Grid.Row="1" Grid.Column="0"
-                        Orientation="Horizontal"
-                        Spacing="8"
-                        VerticalAlignment="Center"
-                        HorizontalAlignment="Left">
-                <TextBlock x:Uid="ControlPanel_TunModeLabel"
-                           Text="TUN 模式"
-                           FontSize="14"
-                           FontWeight="SemiBold"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           VerticalAlignment="Center" />
-                <ToggleSwitch IsOn="{x:Bind ViewModel.IsTunMode, Mode=TwoWay}"
-                              IsEnabled="{x:Bind ViewModel.IsTunToggleEnabled, Mode=OneWay}"
-                              OnContent=""
-                              OffContent=""
-                              MinWidth="0"
-                              VerticalAlignment="Center" />
-            </StackPanel>
-
-            <StackPanel Grid.Row="1" Grid.Column="1"
-                        Orientation="Horizontal"
-                        Spacing="4"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Center">
-                <TextBlock x:Uid="ControlPanel_RoutingLbl"
-                           Text="路由:"
-                           FontSize="14"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           VerticalAlignment="Center" />
-                <TextBlock Text="{x:Bind ViewModel.RoutingModeText, Mode=OneWay}"
-                           FontSize="14"
-                           FontWeight="SemiBold"
-                           VerticalAlignment="Center" />
-            </StackPanel>
-        </Grid>
-
-        <Grid x:Name="SessionMetrics" Grid.Row="2" Visibility="Collapsed" ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+        <Grid x:Name="SessionMetrics" Grid.Row="3" Visibility="Collapsed" ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
             <StackPanel Grid.Column="0" Spacing="2">
                 <TextBlock x:Name="CountryLabel" x:Uid="Dash_Country" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                 <TextBlock x:Name="CountryMetric" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LabeledBy="{Binding ElementName=CountryLabel}"/>

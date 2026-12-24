@@ -17,28 +17,45 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="ms-appx:///Styles/AppSettingsExpander.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <DataTemplate x:Key="SettingsCategoryTemplate" x:DataType="views:SettingsCategoryItem">
+                <StackPanel Orientation="Horizontal" Spacing="8" AutomationProperties.Name="{x:Bind Label}">
+                    <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" AutomationProperties.AccessibilityView="Raw" />
+                    <TextBlock Text="{x:Bind Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </StackPanel>
+            </DataTemplate>
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid RowSpacing="16">
-        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-        <Grid RowSpacing="8" ColumnSpacing="16">
-            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-            <TextBlock x:Uid="Settings_Title" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
-            <TextBox x:Name="Search" x:Uid="Settings_Search" Grid.Column="1" MaxWidth="420"
-                     HorizontalAlignment="Stretch" TextChanged="Search_Changed" />
-            <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
-                <TextBlock x:Name="ModeLabel" x:Uid="SettingsMode_Label" VerticalAlignment="Center"/>
-                <ComboBox x:Name="AdvancedModePicker" AutomationProperties.LabeledBy="{x:Bind ModeLabel, Mode=OneTime}" MinWidth="135"
-                          SelectionChanged="SettingsMode_Changed">
-                    <ComboBoxItem x:Uid="SettingsMode_Basic"/>
-                    <ComboBoxItem x:Uid="SettingsMode_Advanced"/>
-                </ComboBox>
-            </StackPanel>
+    <Grid RowSpacing="10">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <Grid x:Name="SettingsTop" RowSpacing="5" ColumnSpacing="10" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*">
+            <TextBlock x:Uid="Settings_Title" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <TextBox x:Name="Search" x:Uid="Settings_Search" Grid.Column="1" MaxWidth="520" MinWidth="0"
+                     HorizontalAlignment="Stretch" TextChanged="Search_Changed"/>
         </Grid>
-        <ScrollView x:Name="SettingsScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <ListView x:Name="CategoryRail" Visibility="Collapsed" Width="175" Margin="0,0,14,0"
+                      ItemsSource="{x:Bind CategoryItems}" ItemTemplate="{StaticResource SettingsCategoryTemplate}"
+                      SelectionMode="Single" SingleSelectionFollowsFocus="False"
+                      AutomationProperties.Name="{x:Bind CategoryLabel}" SelectionChanged="CategoryChanged">
+                <ListView.ItemsPanel><ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate></ListView.ItemsPanel>
+            </ListView>
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="8">
+                <Grid x:Name="FilterStrip" RowSpacing="4" ColumnSpacing="8" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+                    <ComboBox x:Name="CategoryPicker" MinWidth="0" HorizontalAlignment="Stretch"
+                              Header="{x:Bind CategoryLabel}" AutomationProperties.Name="{x:Bind CategoryLabel}"
+                              ItemsSource="{x:Bind CategoryItems}" ItemTemplate="{StaticResource SettingsCategoryTemplate}"
+                              SelectionChanged="CategoryChanged"/>
+                    <TextBlock x:Name="CategoryHeading" Visibility="Collapsed" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <ComboBox x:Name="AdvancedModePicker" Grid.Column="1" x:Uid="RedesignModePicker"
+                              MinWidth="0" SelectionChanged="SettingsMode_Changed">
+                        <ComboBoxItem x:Uid="SettingsMode_Basic"/>
+                        <ComboBoxItem x:Uid="SettingsMode_Advanced"/>
+                    </ComboBox>
+                </Grid>
+                <ScrollView x:Name="SettingsScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto">
         <StackPanel x:Name="Sections" Spacing="10" Padding="0,0,12,24">
+            <TextBlock x:Name="SearchScopeHint" x:Uid="RedesignSearchScope" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
             <TextBlock x:Name="NoMatches" x:Uid="Settings_Empty" Visibility="Collapsed" />
             <StackPanel x:Name="AdvancedMatches" Visibility="Collapsed" Spacing="5">
                 <TextBlock x:Name="AdvancedMatchesText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
@@ -48,7 +65,28 @@
             <TextBlock x:Name="InterfaceSaveError" x:Uid="SettingsMode_SaveErrorText" Visibility="Collapsed"
                        TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive"/>
 
-            <Border Tag="Recovery" Padding="16,12" CornerRadius="10"
+            <StackPanel Tag="Subscriptions" Visibility="Collapsed">
+            <Border x:Name="BasicBodySubscriptions" x:Load="{x:Bind Deferred.Subscriptions, Mode=OneWay}" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <StackPanel Spacing="6">
+                    <TextBlock x:Uid="RedesignSubscriptionTitle" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock x:Uid="RedesignSubscriptionHelp" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                    <Button x:Name="SubscriptionManagerButton" x:Uid="RedesignSubscriptionOpen" Command="{x:Bind Servers.OpenSubscriptionsOnManagePageCommand}" HorizontalAlignment="Left"/>
+                </StackPanel>
+            </Border>
+            </StackPanel>
+            <StackPanel Tag="SecuritySummary" Visibility="Collapsed">
+            <Border x:Name="BasicBodySecuritySummary" x:Load="{x:Bind Deferred.SecuritySummary, Mode=OneWay}" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <StackPanel Spacing="6">
+                    <TextBlock x:Uid="RedesignSecurityTitle" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="SecurityOverview" Text="{x:Bind LanPreferenceText(Control.AllowLanConnections), Mode=OneWay}" TextWrapping="Wrap"/>
+                    <TextBlock x:Uid="RedesignSecurityHelp" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+            </StackPanel>
+            <StackPanel Tag="Recovery" Visibility="Collapsed">
+            <Border x:Name="BasicBodyRecovery" x:Load="{x:Bind Deferred.Recovery, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -62,10 +100,12 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            </StackPanel>
 
-            <views:PingMethodPicker Tag="PingMethod" Method="{x:Bind Servers.LatencyTestMode, Mode=TwoWay}" />
+            <StackPanel Tag="PingMethod" Visibility="Collapsed"><views:PingMethodPicker x:Name="BasicBodyPingMethod" x:Load="{x:Bind Deferred.PingMethod, Mode=OneWay}" Method="{x:Bind Servers.LatencyTestMode, Mode=TwoWay}" /></StackPanel>
 
-            <Border Tag="Tun" Padding="16,12" CornerRadius="10"
+            <StackPanel Tag="Tun" Visibility="Collapsed">
+            <Border x:Name="BasicBodyTun" x:Load="{x:Bind Deferred.Tun, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -79,8 +119,10 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            </StackPanel>
 
-            <Border Tag="Proxy" Padding="16,12" CornerRadius="10"
+            <StackPanel Tag="Proxy" Visibility="Collapsed">
+            <Border x:Name="BasicBodyProxy" x:Load="{x:Bind Deferred.Proxy, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -94,9 +136,10 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            </StackPanel>
 
             <StackPanel Tag="TunAdvanced" Visibility="Collapsed">
-            <Border x:Name="AdvancedBodyTunAdvanced" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
+            <Border x:Name="AdvancedBodyTunAdvanced" x:Load="{x:Bind Deferred.TunAdvanced, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="12" ColumnDefinitions="*,Auto">
@@ -110,7 +153,7 @@
             </Border>
             </StackPanel>
             <StackPanel Tag="Port" Visibility="Collapsed">
-            <Border x:Name="AdvancedBodyPort" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
+            <Border x:Name="AdvancedBodyPort" x:Load="{x:Bind Deferred.Port, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -126,7 +169,8 @@
             </Border>
             </StackPanel>
 
-            <Border Tag="Routing" Padding="16,12" CornerRadius="10"
+            <StackPanel Tag="Routing" Visibility="Collapsed">
+            <Border x:Name="BasicBodyRouting" x:Load="{x:Bind Deferred.Routing, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -140,9 +184,10 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            </StackPanel>
 
             <StackPanel Tag="Rules" Visibility="Collapsed">
-            <Border x:Name="AdvancedBodyRules" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
+            <Border x:Name="AdvancedBodyRules" x:Load="{x:Bind Deferred.Rules, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -159,7 +204,7 @@
             </StackPanel>
 
             <StackPanel Tag="Dns" Visibility="Collapsed">
-            <Border x:Name="AdvancedBodyDns" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
+            <Border x:Name="AdvancedBodyDns" x:Load="{x:Bind Deferred.Dns, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -176,7 +221,7 @@
             </StackPanel>
 
             <StackPanel Tag="Profile" Visibility="Collapsed">
-            <Border x:Name="AdvancedBodyProfile" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
+            <Border x:Name="AdvancedBodyProfile" x:Load="{x:Bind Deferred.Profile, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -193,7 +238,7 @@
             </StackPanel>
 
             <StackPanel Tag="Maintenance" Visibility="Collapsed">
-            <Border x:Name="AdvancedBodyMaintenance" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
+            <Border x:Name="AdvancedBodyMaintenance" x:Load="{x:Bind Deferred.Maintenance, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <StackPanel Spacing="8">
@@ -212,7 +257,7 @@
             </Border>
             </StackPanel>
             <StackPanel Tag="Usage" Visibility="Collapsed">
-            <Border x:Name="AdvancedBodyUsage" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
+            <Border x:Name="AdvancedBodyUsage" x:Load="{x:Bind Deferred.Usage, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <StackPanel Spacing="6">
@@ -223,7 +268,7 @@
             </Border>
             </StackPanel>
             <StackPanel Tag="Log" Visibility="Collapsed">
-            <Border x:Name="AdvancedBodyLog" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Padding="16,12" CornerRadius="10"
+            <Border x:Name="AdvancedBodyLog" x:Load="{x:Bind Deferred.Log, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -239,7 +284,8 @@
             </Border>
             </StackPanel>
 
-            <Border Tag="Updates" Padding="16,12" CornerRadius="10"
+            <StackPanel Tag="Updates" Visibility="Collapsed">
+            <Border x:Name="BasicBodyUpdates" x:Load="{x:Bind Deferred.Updates, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -253,8 +299,10 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            </StackPanel>
 
-            <Border Tag="Notify" Padding="16,12" CornerRadius="10"
+            <StackPanel Tag="Notify" Visibility="Collapsed">
+            <Border x:Name="BasicBodyNotify" x:Load="{x:Bind Deferred.Notify, Mode=OneWay}" Padding="16,12" CornerRadius="10"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="18">
@@ -268,9 +316,11 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            </StackPanel>
 
             <!-- ── Theme ───────────────────────────────────────────────────── -->
-            <Border Tag="Motion" Padding="16,12" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            <StackPanel Tag="Motion" Visibility="Collapsed">
+            <Border x:Name="BasicBodyMotion" x:Load="{x:Bind Deferred.Motion, Mode=OneWay}" Loaded="MotionBodyLoaded" Padding="16,12" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <Grid ColumnSpacing="12" ColumnDefinitions="*,Auto">
                     <StackPanel Spacing="4">
@@ -281,7 +331,9 @@
                                   AutomationProperties.LabeledBy="{x:Bind MotionLabel, Mode=OneTime}" MinWidth="0" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
-            <StackPanel Tag="Theme" Spacing="10">
+            </StackPanel>
+            <StackPanel Tag="Theme" Visibility="Collapsed">
+            <StackPanel x:Name="BasicBodyTheme" x:Load="{x:Bind Deferred.Theme, Mode=OneWay}" Spacing="10">
 
                 <TextBlock x:Uid="Personalize_Theme"
                            Text="主题"
@@ -289,38 +341,12 @@
                            FontWeight="SemiBold" />
 
 
-                <controls:Segmented HorizontalAlignment="Left"
-                                    SelectedIndex="{x:Bind ViewModel.SelectedThemeIndex, Mode=TwoWay}">
-                    <controls:Segmented.Resources>
-                        <!-- Remove hover highlight — gap between hover fill and outer border looks off -->
-                        <SolidColorBrush x:Key="SegmentedItemBackgroundPointerOver" Color="Transparent" />
-                        <SolidColorBrush x:Key="SegmentedItemBorderBrushPointerOver" Color="Transparent" />
-                    </controls:Segmented.Resources>
-                    <controls:SegmentedItem x:Uid="Personalize_Light"
-                                            Content="浅色"
-                                            FontSize="14"
-                                            Padding="14,6">
-                        <controls:SegmentedItem.Icon>
-                            <FontIcon Glyph="&#xE706;" FontSize="16" />
-                        </controls:SegmentedItem.Icon>
-                    </controls:SegmentedItem>
-                    <controls:SegmentedItem x:Uid="Personalize_Dark"
-                                            Content="深色"
-                                            FontSize="14"
-                                            Padding="14,6">
-                        <controls:SegmentedItem.Icon>
-                            <FontIcon Glyph="&#xE708;" FontSize="16" />
-                        </controls:SegmentedItem.Icon>
-                    </controls:SegmentedItem>
-                    <controls:SegmentedItem x:Uid="Personalize_FollowSystem"
-                                            Content="跟随系统"
-                                            FontSize="14"
-                                            Padding="14,6">
-                        <controls:SegmentedItem.Icon>
-                            <FontIcon Glyph="&#xE770;" FontSize="16" />
-                        </controls:SegmentedItem.Icon>
-                    </controls:SegmentedItem>
-                </controls:Segmented>
+                <ComboBox x:Name="BrightnessPicker" HorizontalAlignment="Left" MinWidth="160"
+                          SelectedIndex="{x:Bind ViewModel.SelectedThemeIndex, Mode=TwoWay}">
+                    <ComboBoxItem x:Uid="Personalize_Light" Content="Light"/>
+                    <ComboBoxItem x:Uid="Personalize_Dark" Content="Dark"/>
+                    <ComboBoxItem x:Uid="Personalize_FollowSystem" Content="System"/>
+                </ComboBox>
                 <ComboBox x:Name="WindowPalettePicker" x:Uid="Palette_Picker" Header="Window palette"
                           HorizontalAlignment="Left" MinWidth="178"
                           SelectedIndex="{x:Bind ViewModel.SelectedPaletteIndex, Mode=TwoWay}">
@@ -334,9 +360,10 @@
                 <TextBlock x:Uid="Palette_Help" Text="Material You uses the Windows accent. AMOLED always uses dark controls."
                            FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
             </StackPanel>
+            </StackPanel>
             <!-- ── Backdrop ────────────────────────────────────────────────── -->
             <StackPanel Tag="Backdrop" Visibility="Collapsed">
-            <StackPanel x:Name="AdvancedBodyBackdrop" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Spacing="10">
+            <StackPanel x:Name="AdvancedBodyBackdrop" x:Load="{x:Bind Deferred.Backdrop, Mode=OneWay}" Spacing="10">
                 <TextBlock x:Uid="Personalize_Backdrop"
                            Text="背景效果"
                            FontSize="15"
@@ -351,7 +378,8 @@
             </StackPanel>
             </StackPanel>
             <!-- ── Language & Region ───────────────────────────────────────── -->
-            <StackPanel Tag="Language" Spacing="10">
+            <StackPanel Tag="Language" Visibility="Collapsed">
+            <StackPanel x:Name="BasicBodyLanguage" x:Load="{x:Bind Deferred.Language, Mode=OneWay}" Loaded="LanguageBodyLoaded" Spacing="10">
                 <TextBlock x:Uid="Personalize_LanguageLbl"
                            Text="语言和区域"
                            FontSize="15"
@@ -362,7 +390,7 @@
                           Style="{StaticResource AppSettingsExpanderStyle}">
                     <Expander.Header>
                         <Grid Padding="0,16,16,16"
-                              ColumnSpacing="12"
+                              ColumnSpacing="12" RowSpacing="8" RowDefinitions="Auto,Auto"
                               HorizontalAlignment="Stretch">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -378,7 +406,7 @@
                                         VerticalAlignment="Center"
                                         Spacing="2">
                                 <TextBlock x:Uid="Personalize_AppLanguageTitle"
-                                           Text="应用语言"
+                                           Text="应用语言" TextWrapping="Wrap"
                                            FontSize="14" />
                                 <TextBlock x:Uid="Personalize_AppLanguageDesc"
                                            Text="选择应用界面的显示语言"
@@ -387,7 +415,7 @@
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
 
-                            <ComboBox Grid.Column="2"
+                            <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Left"
                                       MinWidth="130"
                                       VerticalAlignment="Center"
                                       ItemsSource="{x:Bind ViewModel.SupportedLanguages, Mode=OneTime}"
@@ -406,10 +434,10 @@
                          (header style padding 16 + icon column + ColumnSpacing 12); right 44
                          clears the chevron well so the combo box aligns with the header combo. -->
                     <Border MinHeight="52"
-                            Padding="58,8,44,8"
+                            Padding="16,8,16,8"
                             BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                             BorderThickness="0,1,0,0">
-                        <Grid ColumnSpacing="12">
+                        <Grid ColumnSpacing="12" RowSpacing="6" RowDefinitions="Auto,Auto">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -418,7 +446,7 @@
                             <StackPanel VerticalAlignment="Center"
                                         Spacing="2">
                                 <TextBlock x:Uid="Personalize_RoutingRegionTitle"
-                                           Text="区域设置"
+                                           Text="区域设置" TextWrapping="Wrap"
                                            FontSize="14" />
                                 <TextBlock x:Uid="Personalize_RoutingRegionDesc"
                                            Text="选择智能路由的国家或地区"
@@ -427,7 +455,7 @@
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
 
-                            <ComboBox Grid.Column="1"
+                            <ComboBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Left"
                                       MinWidth="130"
                                       VerticalAlignment="Center"
                                       SelectedIndex="{x:Bind ViewModel.SelectedRegionIndex, Mode=TwoWay}">
@@ -451,9 +479,10 @@
                     </InfoBar.ActionButton>
                 </InfoBar>
             </StackPanel>
+            </StackPanel>
             <!-- ── Protocol Colors ─────────────────────────────────────────── -->
             <StackPanel Tag="Colors" Visibility="Collapsed">
-            <StackPanel x:Name="AdvancedBodyColors" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Spacing="10">
+            <StackPanel x:Name="AdvancedBodyColors" x:Load="{x:Bind Deferred.Colors, Mode=OneWay}" Spacing="10">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -480,8 +509,8 @@
                             Padding="8,6">
                         <StackPanel Orientation="Horizontal"
                                     Spacing="4">
-                            <FontIcon Glyph="&#xE72C;"
-                                      FontSize="13"
+                            <PathIcon Data="{StaticResource FluentRefreshPath}"
+                                      Width="13" Height="13"
                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock x:Uid="Personalize_Reset"
                                        Text="重置"
@@ -718,7 +747,8 @@
             </StackPanel>
 
             <!-- ── Startup ─────────────────────────────────────────────────── -->
-            <StackPanel Tag="Start" Spacing="10">
+            <StackPanel Tag="Start" Visibility="Collapsed">
+            <StackPanel x:Name="BasicBodyStart" x:Load="{x:Bind Deferred.Start, Mode=OneWay}" Spacing="10">
                 <TextBlock x:Uid="Personalize_Startup"
                            Text="启动选项"
                            FontSize="15"
@@ -832,9 +862,11 @@
                     </StackPanel>
                 </Border>
             </StackPanel>
+            </StackPanel>
 
             <!-- Display settings -->
-            <StackPanel Tag="Display" Spacing="10">
+            <StackPanel Tag="Display" Visibility="Collapsed">
+            <StackPanel x:Name="BasicBodyDisplay" x:Load="{x:Bind Deferred.Display, Mode=OneWay}" Spacing="10">
                 <TextBlock x:Uid="Personalize_DisplaySettings"
                            Text="显示设置"
                            FontSize="15"
@@ -858,9 +890,9 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <FontIcon Grid.Column="0"
-                                      Glyph="&#xE9E9;"
-                                      FontSize="16"
+                            <PathIcon Grid.Column="0"
+                                      Data="{StaticResource FluentFilterPath}"
+                                      Width="16" Height="16"
                                       VerticalAlignment="Center"
                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
@@ -996,10 +1028,11 @@
                          Message="已生效，记得点击下方「完成」保存"
                          IsClosable="True" />
             </StackPanel>
+            </StackPanel>
 
             <!-- Hotkeys -->
             <StackPanel Tag="Hotkeys" Visibility="Collapsed">
-            <StackPanel x:Name="AdvancedBodyHotkeys" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Loaded="HotkeySettings_Loaded" Spacing="10">
+            <StackPanel x:Name="AdvancedBodyHotkeys" x:Load="{x:Bind Deferred.Hotkeys, Mode=OneWay}" Loaded="HotkeySettings_Loaded" Spacing="10">
                 <TextBlock x:Uid="Personalize_Hotkeys"
                            Text="快捷键"
                            FontSize="15"
@@ -1058,8 +1091,8 @@
                                     Click="HotkeyButton_Click">
                                 <StackPanel Orientation="Horizontal"
                                             Spacing="6">
-                                    <FontIcon Glyph="&#xE710;"
-                                              FontSize="12"
+                                    <PathIcon Data="{StaticResource FluentAddPath}"
+                                              Width="12" Height="12"
                                               Visibility="{x:Bind ViewModel.HotkeyToggleIsSet, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
                                     <TextBlock Text="{x:Bind ViewModel.HotkeyToggleDisplay, Mode=OneWay}" />
                                 </StackPanel>
@@ -1089,8 +1122,8 @@
                                     Click="HotkeyButton_Click">
                                 <StackPanel Orientation="Horizontal"
                                             Spacing="6">
-                                    <FontIcon Glyph="&#xE710;"
-                                              FontSize="12"
+                                    <PathIcon Data="{StaticResource FluentAddPath}"
+                                              Width="12" Height="12"
                                               Visibility="{x:Bind ViewModel.HotkeyRestoreIsSet, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
                                     <TextBlock Text="{x:Bind ViewModel.HotkeyRestoreDisplay, Mode=OneWay}" />
                                 </StackPanel>
@@ -1121,8 +1154,8 @@
                                     Click="HotkeyButton_Click">
                                 <StackPanel Orientation="Horizontal"
                                             Spacing="6">
-                                    <FontIcon Glyph="&#xE710;"
-                                              FontSize="12"
+                                    <PathIcon Data="{StaticResource FluentAddPath}"
+                                              Width="12" Height="12"
                                               Visibility="{x:Bind ViewModel.HotkeyRoutingIsSet, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
                                     <TextBlock Text="{x:Bind ViewModel.HotkeyRoutingDisplay, Mode=OneWay}" />
                                 </StackPanel>
@@ -1140,7 +1173,7 @@
 
             <!-- Data management -->
             <StackPanel Tag="Data" Visibility="Collapsed">
-            <StackPanel x:Name="AdvancedBodyData" x:Load="{x:Bind ViewModel.AdvancedSettings, Mode=OneWay}" Loaded="DataSettings_Loaded" Spacing="10">
+            <StackPanel x:Name="AdvancedBodyData" x:Load="{x:Bind Deferred.Data, Mode=OneWay}" Loaded="DataSettings_Loaded" Spacing="10">
                 <TextBlock x:Uid="Personalize_DataManagement"
                            Text="备份和还原"
                            FontSize="15"
@@ -1220,9 +1253,9 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <FontIcon Grid.Column="0"
-                                      Glyph="&#xE74D;"
-                                      FontSize="16"
+                            <PathIcon Grid.Column="0"
+                                      Data="{StaticResource FluentDeletePath}"
+                                      Width="16" Height="16"
                                       VerticalAlignment="Center"
                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
@@ -1265,6 +1298,8 @@
                     Content="完成" />
 
         </StackPanel>
-        </ScrollView>
+                </ScrollView>
+            </Grid>
+        </Grid>
     </Grid>
 </UserControl>

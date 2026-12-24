@@ -18,23 +18,19 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0"
-                    Orientation="Vertical">
-            <TextBlock x:Uid="ServerList_HeaderText"
-                       Text="服务器列表"
-                       FontSize="20"
-                       FontWeight="SemiBold" />
-            <StackPanel Orientation="Horizontal"
-                        HorizontalAlignment="Left"
-                        Spacing="8"
-                        Margin="0,8,0,0">
-                <DropDownButton x:Name="BtnAdd"
+        <Grid x:Name="ListHeader" Grid.Row="0" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="8" RowSpacing="3" Margin="0,0,0,2" SizeChanged="ListHeaderSizeChanged">
+            <TextBlock x:Uid="ServerList_HeaderText" Text="Servers"
+                       FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+                <DropDownButton x:Name="BtnAdd" Grid.Column="1" MinWidth="0" Height="32" VerticalAlignment="Center"
                                 Padding="12,6">
                     <DropDownButton.Content>
                         <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon x:Name="AddNodeIcon" Data="{StaticResource FluentAddPath}" Width="16" Height="16" />
                             <TextBlock x:Uid="ServerList_AddBtnText" Text="添加" VerticalAlignment="Center" />
                         </StackPanel>
                     </DropDownButton.Content>
@@ -45,7 +41,7 @@
                                             Command="{x:Bind ViewModel.ImportFromLinkCommand}"
                                             FontWeight="Normal">
                                 <MenuFlyoutItem.Icon>
-                                    <FontIcon Glyph="&#xE77F;" />
+                                    <PathIcon Width="18" Height="18" Data="{StaticResource FluentLinkPath}" />
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
                             <MenuFlyoutItem x:Uid="ServerList_AddSubscriptionItem"
@@ -53,7 +49,7 @@
                                             Command="{x:Bind ViewModel.OpenSubscriptionsCommand}"
                                             FontWeight="Normal">
                                 <MenuFlyoutItem.Icon>
-                                    <FontIcon Glyph="&#xED11;" />
+                                    <PathIcon Width="18" Height="18" Data="{StaticResource FluentFolderPath}" />
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
                             <MenuFlyoutItem x:Uid="ServerList_AddManualItem"
@@ -61,7 +57,7 @@
                                             Command="{x:Bind ViewModel.AddManualCommand}"
                                             FontWeight="Normal">
                                 <MenuFlyoutItem.Icon>
-                                    <FontIcon Glyph="&#xE710;" />
+                                    <PathIcon Width="18" Height="18" Data="{StaticResource FluentAddPath}" />
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
                             <MenuFlyoutItem x:Uid="ServerList_AddChainProxyItem"
@@ -69,39 +65,18 @@
                                             Command="{x:Bind ViewModel.AddChainProxyCommand}"
                                             FontWeight="Normal">
                                 <MenuFlyoutItem.Icon>
-                                    <FontIcon Glyph="&#xEF90;" />
+                                    <PathIcon Width="18" Height="18" Data="{StaticResource FluentLinkPath}" />
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
                         </MenuFlyout>
                     </DropDownButton.Flyout>
                 </DropDownButton>
-                <Button x:Name="BtnEdit"
-                        Command="{x:Bind ViewModel.EditServerCommand}"
-                        IsEnabled="{x:Bind ViewModel.CanEditSelectedServer, Mode=OneWay}"
-                        Padding="12,6">
-                    <StackPanel Orientation="Horizontal">
-                        <FontIcon Glyph="&#xE70F;"
-                                  Margin="0,0,5,0" />
-                        <TextBlock x:Uid="ServerList_EditText" Text="编辑" />
-                    </StackPanel>
-                </Button>
-                <Button x:Name="BtnRemove"
-                        Command="{x:Bind ViewModel.RemoveServerCommand}"
-                        IsEnabled="{x:Bind ViewModel.CanRemoveSelectedServer, Mode=OneWay}"
-                        Padding="12,6">
-                    <StackPanel Orientation="Horizontal">
-                        <FontIcon Glyph="&#xE74D;"
-                                  Margin="0,0,5,0" />
-                        <TextBlock x:Uid="ServerList_DeleteText" Text="删除" />
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-        </StackPanel>
+        </Grid>
         <StackPanel Grid.Row="1" Margin="0,12,0,0" Spacing="4">
           <Grid x:Name="MainToolbar" RowDefinitions="Auto,Auto" ColumnSpacing="6"
                 SizeChanged="ToolbarSizeChanged">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" MaxWidth="256" />
+                <ColumnDefinition Width="*" MinWidth="0" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <AutoSuggestBox x:Name="ServerSearchBox"
@@ -126,16 +101,42 @@
 
             <StackPanel x:Name="ToolbarActions" Grid.Column="1" Orientation="Horizontal"
                         Spacing="4" VerticalAlignment="Center" HorizontalAlignment="Right">
-            <ToggleButton x:Name="FilterToggle" Width="32" Height="32"
-                          Background="Transparent"
-                          BorderBrush="Transparent"
-                          Padding="6"
-                          IsChecked="{x:Bind ViewModel.IsFilterPanelOpen, Mode=TwoWay}"
-                          Visibility="{x:Bind ViewModel.IsChipBarVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
-                          VerticalAlignment="Center">
-                <FontIcon Glyph="&#xE9E9;"
-                          FontSize="16" />
-            </ToggleButton>
+            <DropDownButton x:Name="SortButton"
+                            Width="32" Height="32" MinWidth="0" Padding="0"
+                            Background="Transparent"
+                            BorderBrush="Transparent">
+                <DropDownButton.Content>
+                    <PathIcon Data="{StaticResource FluentSortPath}" Width="16" Height="16" />
+                </DropDownButton.Content>
+                <DropDownButton.Flyout>
+                    <MenuFlyout Placement="Bottom">
+                        <RadioMenuFlyoutItem x:Uid="ServerList_SortDefaultItem"
+                                             Text="默认"
+                                             GroupName="ServerSortMode"
+                                             IsChecked="{x:Bind ViewModel.IsSortDefault, Mode=TwoWay}" />
+                        <RadioMenuFlyoutItem x:Name="SortActiveItem"
+                                             x:Uid="ServerList_SortActiveItem"
+                                             Text="当前连接"
+                                             GroupName="ServerSortMode"
+                                             IsChecked="{x:Bind ViewModel.IsSortActive, Mode=TwoWay}"
+                                             IsEnabled="{x:Bind ViewModel.CanSortByActive, Mode=OneWay}" />
+                        <RadioMenuFlyoutItem x:Uid="ServerList_SortProtocolItem"
+                                             Text="协议"
+                                             GroupName="ServerSortMode"
+                                             IsChecked="{x:Bind ViewModel.IsSortProtocol, Mode=TwoWay}" />
+                        <RadioMenuFlyoutItem x:Name="SortLatencyItem"
+                                             x:Uid="ServerList_SortLatencyItem"
+                                             Text="延迟"
+                                             GroupName="ServerSortMode"
+                                             IsChecked="{x:Bind ViewModel.IsSortLatency, Mode=TwoWay}"
+                                             IsEnabled="{x:Bind ViewModel.CanSortByLatency, Mode=OneWay}" />
+                        <MenuFlyoutSeparator />
+                        <ToggleMenuFlyoutItem x:Uid="ServerList_SortDescending" Text="Descending"
+                            IsEnabled="{x:Bind ViewModel.CanReverseSort, Mode=OneWay}"
+                            IsChecked="{x:Bind ViewModel.SortDescending, Mode=TwoWay}" />
+                    </MenuFlyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
 
             <Button x:Name="RefreshToolbarButton" AutomationProperties.AutomationId="RefreshToolbarSubscription"
                     AutomationProperties.Name="{x:Bind ViewModel.ToolbarRefreshHint, Mode=OneWay}"
@@ -143,7 +144,7 @@
                     Command="{x:Bind ViewModel.RefreshToolbarSubscriptionCommand}"
                     Width="34" Height="32" Padding="0" VerticalAlignment="Center">
                 <Grid>
-                    <FontIcon Glyph="&#xE72C;" FontSize="15"
+                    <PathIcon Data="{StaticResource FluentRefreshPath}" Width="15" Height="15"
                               Visibility="{x:Bind ViewModel.IsToolbarRefreshBusy, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
                     <ProgressRing Width="15" Height="15" IsActive="{x:Bind ViewModel.IsToolbarRefreshBusy, Mode=OneWay}"
                                   Visibility="{x:Bind ViewModel.IsToolbarRefreshBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
@@ -157,7 +158,7 @@
                 <Grid>
                     <Viewbox Width="19" Height="17"
                              Visibility="{x:Bind ViewModel.IsTestingLatencies, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
-                        <PathIcon Data="M0,10 L5,10 L8,3 L12,15 L15,8 L20,8 L20,10 L16.3,10 L11.7,20 L7.8,8.7 L6.2,12 L0,12 Z" />
+                        <PathIcon Data="{StaticResource FluentPulsePath}" />
                     </Viewbox>
                     <ProgressRing Width="16"
                                   Height="16"
@@ -193,13 +194,43 @@
                      Text="{x:Bind ViewModel.ToolbarRefreshFeedback, Mode=OneWay}"
                      Visibility="{x:Bind ViewModel.ToolbarFeedbackVisibility, Mode=OneWay}"
                      AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+        <!-- The three scopes stay discoverable. No selection action starts or switches the VPN. -->
+        <Grid x:Name="ScopeBar" Grid.Row="2" Margin="0,7,0,0" ColumnSpacing="2"
+              ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,2">
+          <Button x:Name="ScopeAllButton" x:Uid="PreviewList_All" Content="All" MinWidth="0" Padding="6,3"
+                  Height="30" HorizontalAlignment="Stretch" Style="{ThemeResource SubtleButtonStyle}"
+                  Click="ScopeAll_Click"
+                  AutomationProperties.ItemStatus="{x:Bind views:ServerListControl.AllScopeStatus(ViewModel.SelectedChip),Mode=OneWay}"/>
+          <Button x:Name="ScopeFavoritesButton" x:Uid="PreviewList_Favorites" Content="Favorites" Grid.Column="1"
+                  MinWidth="0" Padding="6,3" Height="30" HorizontalAlignment="Stretch" Style="{ThemeResource SubtleButtonStyle}"
+                  Click="ScopeFavorites_Click"
+                  AutomationProperties.ItemStatus="{x:Bind views:ServerListControl.FavoritesScopeStatus(ViewModel.SelectedChip),Mode=OneWay}"/>
+          <Button x:Name="ScopeSubscriptionsButton" Grid.Column="2" MinWidth="0" Padding="6,3" Height="30"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Style="{ThemeResource SubtleButtonStyle}"
+                  Click="ScopeSubscriptions_Click" AutomationProperties.Name="{x:Bind views:ServerListControl.SubscriptionScopeName(ViewModel.SelectedChip),Mode=OneWay}"
+                  ToolTipService.ToolTip="{x:Bind views:ServerListControl.SubscriptionScopeName(ViewModel.SelectedChip),Mode=OneWay}"
+                  AutomationProperties.ItemStatus="{x:Bind views:ServerListControl.SubscriptionsScopeStatus(ViewModel.SelectedChip),Mode=OneWay}">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                <TextBlock Text="{x:Bind views:ServerListControl.SubscriptionScopeCaption(ViewModel.SelectedChip),Mode=OneWay}"
+                           TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                <FontIcon Grid.Column="1" Glyph="&#xE70D;" FontSize="9" />
+              </Grid>
+          </Button>
+          <Border Grid.Row="1" Margin="5,0" Background="{ThemeResource AccentFillColorDefaultBrush}"
+                  CornerRadius="1" Visibility="{x:Bind views:ServerListControl.AllScopeVisibility(ViewModel.SelectedChip),Mode=OneWay}"/>
+          <Border Grid.Row="1" Grid.Column="1" Margin="5,0" Background="{ThemeResource AccentFillColorDefaultBrush}"
+                  CornerRadius="1" Visibility="{x:Bind views:ServerListControl.FavoritesScopeVisibility(ViewModel.SelectedChip),Mode=OneWay}"/>
+          <Border Grid.Row="1" Grid.Column="2" Margin="5,0" Background="{ThemeResource AccentFillColorDefaultBrush}"
+                  CornerRadius="1" Visibility="{x:Bind views:ServerListControl.SubscriptionsScopeVisibility(ViewModel.SelectedChip),Mode=OneWay}"/>
+        </Grid>
           <!-- Expanded on demand: keep the server list compact and usable at narrow widths. -->
-          <Expander x:Name="QualityExpander" Margin="0,6,0,0" Padding="10,8"
+          <Expander x:Name="QualityExpander" Grid.Row="3" Margin="0,6,0,0" Padding="8,4"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     AutomationProperties.LabeledBy="{Binding ElementName=QualityHeading}">
             <Expander.Header>
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalAlignment="Center">
-                <FontIcon Glyph="&#xE9D9;" FontSize="15" VerticalAlignment="Center" />
+                <PathIcon Data="{StaticResource FluentServerPath}" Width="15" Height="15" VerticalAlignment="Center" />
                 <TextBlock x:Name="QualityHeading" x:Uid="Quality_Title" Grid.Column="1"
                            Text="Server selection" FontWeight="SemiBold" TextWrapping="Wrap" />
               </Grid>
@@ -249,82 +280,9 @@
               </StackPanel>
             </ScrollViewer>
           </Expander>
-        </StackPanel>
-        <Grid Grid.Row="2"
-              Margin="0,12,0,0"
-              ColumnSpacing="8"
-              Visibility="{x:Bind ViewModel.IsFilterBarVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0"
-                        Orientation="Horizontal"
-                        Spacing="6"
-                        VerticalAlignment="Center">
-                <FontIcon Glyph="&#xEA37;"
-                          FontSize="12"
-                          Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <TextBlock x:Uid="ServerList_FilterLabelText"
-                           Text="筛选条件:"
-                           FontSize="14"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           VerticalAlignment="Center" />
-            </StackPanel>
-
-            <ComboBox Grid.Column="1"
-                      MaxWidth="180"
-                      ItemsSource="{x:Bind ViewModel.GroupChips, Mode=OneWay}"
-                      SelectedItem="{x:Bind ViewModel.SelectedChip, Mode=TwoWay}">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ServerGroupChip">
-                        <TextBlock Text="{x:Bind DisplayName, Mode=OneWay}"
-                                   TextTrimming="CharacterEllipsis" />
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-
-            <DropDownButton x:Name="SortButton"
-                            Grid.Column="2"
-                            Background="Transparent"
-                            BorderBrush="Transparent">
-                <DropDownButton.Content>
-                    <FontIcon Glyph="&#xE8CB;" FontSize="16" />
-                </DropDownButton.Content>
-                <DropDownButton.Flyout>
-                    <MenuFlyout Placement="Bottom">
-                        <RadioMenuFlyoutItem x:Uid="ServerList_SortDefaultItem"
-                                             Text="默认"
-                                             GroupName="ServerSortMode"
-                                             IsChecked="{x:Bind ViewModel.IsSortDefault, Mode=TwoWay}" />
-                        <RadioMenuFlyoutItem x:Name="SortActiveItem"
-                                             x:Uid="ServerList_SortActiveItem"
-                                             Text="当前连接"
-                                             GroupName="ServerSortMode"
-                                             IsChecked="{x:Bind ViewModel.IsSortActive, Mode=TwoWay}"
-                                             IsEnabled="{x:Bind ViewModel.CanSortByActive, Mode=OneWay}" />
-                        <RadioMenuFlyoutItem x:Uid="ServerList_SortProtocolItem"
-                                             Text="协议"
-                                             GroupName="ServerSortMode"
-                                             IsChecked="{x:Bind ViewModel.IsSortProtocol, Mode=TwoWay}" />
-                        <RadioMenuFlyoutItem x:Name="SortLatencyItem"
-                                             x:Uid="ServerList_SortLatencyItem"
-                                             Text="延迟"
-                                             GroupName="ServerSortMode"
-                                             IsChecked="{x:Bind ViewModel.IsSortLatency, Mode=TwoWay}"
-                                             IsEnabled="{x:Bind ViewModel.CanSortByLatency, Mode=OneWay}" />
-                        <MenuFlyoutSeparator />
-                        <ToggleMenuFlyoutItem x:Uid="ServerList_SortDescending" Text="Descending"
-                            IsEnabled="{x:Bind ViewModel.CanReverseSort, Mode=OneWay}"
-                            IsChecked="{x:Bind ViewModel.SortDescending, Mode=TwoWay}" />
-                    </MenuFlyout>
-                </DropDownButton.Flyout>
-            </DropDownButton>
-        </Grid>
-
-        <ListView Grid.Row="3"
+        <Grid Grid.Row="4">
+        <ListView
                   x:Name="ServersListView"
                   Margin="0,8,0,0"
                   ItemsSource="{x:Bind ViewModel.VisibleServers, Mode=OneWay}"
@@ -344,11 +302,12 @@
                           ContextRequested="ServerItem_ContextRequested"
                           DoubleTapped="ServerItem_DoubleTapped">
                         <Border BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                BorderThickness="1" CornerRadius="10" Margin="0,3" Padding="10">
-                        <StackPanel Orientation="Vertical" Spacing="6">
+                                BorderThickness="1" CornerRadius="8" Margin="0,2" Padding="9,5">
+                        <StackPanel Orientation="Vertical" Spacing="2">
                             <Grid VerticalAlignment="Center">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
@@ -376,6 +335,14 @@
                                                FontWeight="SemiBold"
                                                Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                                 </Border>
+                                <Button x:Name="RowMoreButton" Grid.Column="2" Width="28" Height="28" MinWidth="0" MinHeight="0"
+                                        Padding="0" Margin="4,0,0,0" Style="{ThemeResource SubtleButtonStyle}" VerticalAlignment="Center"
+                                        AutomationProperties.AutomationId="ServerRowMore"
+                                        AutomationProperties.Name="{x:Bind views:ServerListControl.RowActionName(Name),Mode=OneWay}"
+                                        ToolTipService.ToolTip="{x:Bind views:ServerListControl.RowActionName(Name),Mode=OneWay}"
+                                        Click="RowMore_Click" DoubleTapped="RowMore_DoubleTapped">
+                                    <PathIcon Data="{StaticResource FluentMorePath}" Width="16" Height="16" />
+                                </Button>
                             </Grid>
 
                             <Grid ColumnSpacing="8">
@@ -384,9 +351,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
-                                <StackPanel Grid.Column="0"
-                                            Orientation="Horizontal"
-                                            Spacing="8"
+                                <Grid Grid.Column="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="5" HorizontalAlignment="Left"
                                             Visibility="{x:Bind IsChain, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
                                     <TextBlock Text="{x:Bind Host, Mode=OneWay}"
                                                MaxWidth="180"
@@ -395,14 +360,14 @@
                                                MaxLines="1"
                                                FontSize="13"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    <TextBlock Text="{x:Bind Port, Mode=OneWay}"
+                                    <TextBlock Grid.Column="1" Text="{x:Bind Port, Mode=OneWay}"
                                                FontSize="13"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
                                         <Ellipse Width="6" Height="6" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" Fill="{x:Bind Protocol, Mode=OneWay, Converter={StaticResource ProtocolToBrushConverter}}" />
                                         <TextBlock Text="{x:Bind DisplayProtocol, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                                     </StackPanel>
-                                </StackPanel>
+                                </Grid>
                                 <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{x:Bind IsChain, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <Ellipse Width="6" Height="6" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" Fill="{x:Bind Protocol, Mode=OneWay, Converter={StaticResource ProtocolToBrushConverter}}" />
                                     <TextBlock x:Uid="ServerList_ChainBadgeText" Text="ProxyChain" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
@@ -430,5 +395,11 @@
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
+        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,26" TextWrapping="Wrap" TextAlignment="Center"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13"
+                   Text="{x:Bind views:ServerListControl.ListEmptyHint(ViewModel.SelectedChip,ViewModel.SearchQuery),Mode=OneWay}"
+                   IsHitTestVisible="False"
+                   Visibility="{x:Bind views:ServerListControl.ListEmptyVisibility(ViewModel.VisibleServers.Count),Mode=OneWay}" />
+        </Grid>
     </Grid>
 </UserControl>

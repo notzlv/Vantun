@@ -1685,7 +1685,7 @@
   <data name="Health_Port" xml:space="preserve"><value>Порт занят. Закройте приложение, занявшее его, или выберите другой локальный порт в настройках.</value></data>
   <data name="Sites_Title.Text" xml:space="preserve"><value>Состояние сервисов</value></data>
   <data name="Sites_Run" xml:space="preserve"><value>Проверить</value></data>
-  <data name="Sites_Help" xml:space="preserve"><value>Проверка главных страниц через выбранный сервер, без входа в аккаунт.</value></data>
+  <data name="Sites_Help" xml:space="preserve"><value>Проверяются главные страницы сервисов без входа в аккаунт.</value></data>
   <data name="Sites_Result" xml:space="preserve"><value>Отклик без явных ограничений: {0} из {1} · {2}. Подробности при наведении.</value></data>
   <data name="Sites_Available" xml:space="preserve"><value>Главная страница ответила. Вход в аккаунт и функции сервиса не проверялись.</value></data>
   <data name="Sites_Restricted" xml:space="preserve"><value>Требуется вход или сайт ограничивает доступ. Причина может не зависеть от региона.</value></data>
@@ -1835,4 +1835,50 @@
   <data name="Tun_KeepProxy" xml:space="preserve"><value>Продолжить в TUN</value></data>
   <data name="Tun_KeepProxyMessage" xml:space="preserve"><value>Vantun не может безопасно восстановить системный прокси. Продолжить в TUN без изменения текущих настроек Windows? Приложения, использующие прежний прокси, могут не подключиться.</value></data>
   <data name="Maintenance_RecordRetired" xml:space="preserve"><value>Старая запись Vantun удалена. Текущие параметры Windows сохранены; можно подключаться снова.</value></data>
+  <data name="PreviewConnection_Mode.Text" xml:space="preserve"><value>Режим</value></data>
+  <data name="PreviewConnection_Starting" xml:space="preserve"><value>Подключение…</value></data>
+  <data name="PreviewConnection_Stopping" xml:space="preserve"><value>Отключение…</value></data>
+  <data name="PreviewConnection_Reconnecting" xml:space="preserve"><value>Переподключение…</value></data>
+  <data name="PreviewConnection_Failed" xml:space="preserve"><value>Не удалось подключиться</value></data>
+  <data name="PreviewConnection_Attention" xml:space="preserve"><value>Состояние соединения</value></data>
+  <data name="PreviewConnection_Active" xml:space="preserve"><value>Активный сервер: {0}</value></data>
+  <data name="PreviewConnection_TryAgain" xml:space="preserve"><value>Посмотрите причину ошибки перед повторной попыткой.</value></data>
+  <data name="PreviewConnection_StartHint" xml:space="preserve"><value>Выберите сервер и нажмите «Подключить».</value></data>
+  <data name="PreviewConnection_Wait" xml:space="preserve"><value>Подождите…</value></data>
+  <data name="PreviewConnection_SystemProxy" xml:space="preserve"><value>Системный прокси</value></data>
+  <data name="PreviewConnection_ManualProxy" xml:space="preserve"><value>Ручной прокси</value></data>
+  <data name="PreviewConnection_NoProbeTarget" xml:space="preserve"><value>Выберите сервер для проверки сервисов.</value></data>
+  <data name="PreviewConnection_ProbeActive" xml:space="preserve"><value>Проверка через активный сервер.</value></data>
+  <data name="PreviewConnection_ProbeSelected" xml:space="preserve"><value>Проверка через выбранный сервер: {0}.</value></data>
+  <data name="PreviewList_All.Content" xml:space="preserve"><value>Все</value></data>
+  <data name="PreviewList_Favorites.Content" xml:space="preserve"><value>Избранные</value></data>
+  <data name="PreviewList_Subscriptions" xml:space="preserve"><value>Подписки</value></data>
+  <data name="PreviewList_SubscriptionScope" xml:space="preserve"><value>Подписки: {0}</value></data>
+  <data name="PreviewList_Selected" xml:space="preserve"><value>Выбрано</value></data>
+  <data name="PreviewList_RowActions" xml:space="preserve"><value>Действия с сервером {0}</value></data>
+  <data name="PreviewList_DeleteSelected" xml:space="preserve"><value>Удалить выбранные ({0})</value></data>
+  <data name="PreviewList_NoServers" xml:space="preserve"><value>Добавьте сервер или импортируйте подписку.</value></data>
+  <data name="PreviewList_NoFavorites" xml:space="preserve"><value>Пока нет избранных. Откройте меню ⋯ у сервера и добавьте его в избранное.</value></data>
+  <data name="PreviewList_EmptyGroup" xml:space="preserve"><value>В этой группе нет серверов.</value></data>
+  <data name="PreviewList_NoMatches" xml:space="preserve"><value>В этой группе ничего не найдено.</value></data>
+  <data name="SettingsCategory_Label" xml:space="preserve"><value>Раздел</value></data>
+  <data name="SettingsCategory_Connection" xml:space="preserve"><value>Подключение</value></data>
+  <data name="SettingsCategory_Appearance" xml:space="preserve"><value>Внешний вид</value></data>
+  <data name="SettingsCategory_Subscriptions" xml:space="preserve"><value>Подписки</value></data>
+  <data name="SettingsCategory_Security" xml:space="preserve"><value>Безопасность</value></data>
+  <data name="SettingsCategory_More" xml:space="preserve"><value>Дополнительно</value></data>
+  <data name="SettingsCategory_Results" xml:space="preserve"><value>Результаты поиска</value></data>
+  <data name="RedesignModePicker.Header" xml:space="preserve"><value>Режим настроек</value></data>
+  <data name="RedesignSearchScope.Text" xml:space="preserve"><value>Поиск по всем разделам</value></data>
+  <data name="RedesignSubscriptionTitle.Text" xml:space="preserve"><value>Управление подписками</value></data>
+  <data name="RedesignSubscriptionHelp.Text" xml:space="preserve"><value>Добавьте источник серверов, измените его адрес или интервал обновления в менеджере подписок.</value></data>
+  <data name="RedesignSubscriptionOpen.Content" xml:space="preserve"><value>Открыть менеджер</value></data>
+  <data name="RedesignSecurityTitle.Text" xml:space="preserve"><value>Конфиденциальность и доступ</value></data>
+  <data name="RedesignSecurityHelp.Text" xml:space="preserve"><value>Список серверов хранится с защитой Windows для этой учётной записи. Параметры локального доступа и восстановление прокси находятся в расширенном режиме.</value></data>
+  <data name="SettingsCategory_LanAllowed" xml:space="preserve"><value>Доступ из локальной сети разрешён в настройках. Требуется пароль.</value></data>
+  <data name="SettingsCategory_LanOff" xml:space="preserve"><value>Доступ из локальной сети выключен в настройках.</value></data>
+  <data name="Search_Subscriptions" xml:space="preserve"><value>Подписки источники серверов ссылки автообновление интервал менеджер подписки</value></data>
+  <data name="Search_SecuritySummary" xml:space="preserve"><value>Приватность защита пароль локальная сеть LAN хранение DPAPI</value></data>
+  <data name="PreviewConnection_Disconnected" xml:space="preserve"><value>Не подключено</value></data>
+  <data name="PreviewConnection_ModeLocked" xml:space="preserve"><value>Сначала отключитесь, чтобы сменить режим.</value></data>
 </root>

@@ -67,6 +67,33 @@ public partial class App
             lines.Add($"warm_p50_ms={F(Quantile(ms,.5))}; warm_p95_ms={F(Quantile(ms,.95))}");
             lines.Add("protocol_notices="+colorEvents);
             if(colorEvents!=0) throw new InvalidOperationException("Opening settings rebroadcast unchanged protocol colors.");
+            // Capture only the synthetic settings view. This is intentionally outside the timing loop.
+            vm.ControlPanel.ShowPersonalizeCommand.Execute(null); await PerfLowTurn(host);
+            var viewReady=view ?? throw new InvalidOperationException("No settings view to capture.");
+            var category=(ComboBox)viewReady.FindName("CategoryPicker");
+            var rail=(ListView)viewReady.FindName("CategoryRail");
+            async Task Frame(int width, int height, int index, string name)
+            {
+                double scale=host.XamlRoot.RasterizationScale;
+                _window.AppWindow.Resize(new Windows.Graphics.SizeInt32((int)Math.Ceiling((width+20)*scale),(int)Math.Ceiling((height+45)*scale)));
+                host.Width=width;host.Height=height;
+                host.Background=new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255,32,32,32));
+                host.Padding=new Thickness(12);host.UpdateLayout();await PerfLowTurn(host);
+                if(rail.Visibility==Visibility.Visible)rail.SelectedIndex=index;else category.SelectedIndex=index;
+                host.UpdateLayout();await PerfLowTurn(host); await Task.Delay(180);host.UpdateLayout();
+                if(rail.Visibility==Visibility.Visible && (rail.Items.Count!=5 || rail.ContainerFromIndex(index) is not ListViewItem { ActualHeight: > 0 })) throw new InvalidOperationException("Settings rail items did not render.");
+                var bmp=new Microsoft.UI.Xaml.Media.Imaging.RenderTargetBitmap();await bmp.RenderAsync(host);
+                var buf=await bmp.GetPixelsAsync();var pixels=new byte[buf.Length];
+                using(var reader=Windows.Storage.Streams.DataReader.FromBuffer(buf))reader.ReadBytes(pixels);
+                var target=Path.Combine(AppContext.BaseDirectory,name);File.WriteAllBytes(target,[]);
+                var image=await Windows.Storage.StorageFile.GetFileFromPathAsync(target);
+                using var output=await image.OpenAsync(Windows.Storage.FileAccessMode.ReadWrite);
+                var encoder=await Windows.Graphics.Imaging.BitmapEncoder.CreateAsync(Windows.Graphics.Imaging.BitmapEncoder.PngEncoderId,output);
+                encoder.SetPixelData(Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8,Windows.Graphics.Imaging.BitmapAlphaMode.Premultiplied,(uint)bmp.PixelWidth,(uint)bmp.PixelHeight,96,96,pixels);
+                await encoder.FlushAsync();
+            }
+            await Frame(900,650,0,"settings-preview-wide.png");
+            await Frame(365,650,1,"settings-preview-narrow.png");
             vm.ServerList.Dispose();
             lines.Add("result=PASS");
         }

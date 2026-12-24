@@ -84,7 +84,7 @@ namespace XrayUI.ViewModels
         [NotifyPropertyChangedFor(nameof(ConnectionHeading))]
         public partial bool IsReapplying { get; private set; }
 
-        partial void OnIsReapplyingChanged(bool value) => NotifyStartStopStateChanged();
+        partial void OnIsReapplyingChanged(bool value) { NotifyStartStopStateChanged(); NotifyDashboardPresentation(); }
 
         /// <summary>Inverse of <see cref="IsReapplying"/> for x:Bind IsEnabled targets
         /// (x:Bind doesn't support expression negation).</summary>
@@ -131,6 +131,7 @@ namespace XrayUI.ViewModels
         // ── Running state ─────────────────────────────────────────────────────────────────────────────────────────────
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(DashboardActionText))]
         public partial string StartStopButtonContent { get; private set; }
 
         [ObservableProperty]
@@ -140,8 +141,7 @@ namespace XrayUI.ViewModels
         [NotifyPropertyChangedFor(nameof(ConnectionHeading))]
         public partial bool IsRunning { get; set; }
 
-        public string ConnectionHeading => IsRunning && !IsReapplying && _healthText is null
-            ? L.TrayPanel_Connected : Loc.GetString("ControlPanel_ConnectionHeading");
+
 
         public string StatusText =>
             IsReapplying ? L.ControlPanel_StatusApplying :
@@ -150,6 +150,8 @@ namespace XrayUI.ViewModels
 
         partial void OnIsRunningChanged(bool value)
         {
+            if (value) _dashboardFailed = false;
+            NotifyDashboardPresentation();
             TrackSessionClock(value);
             MonitorSession();
             StartStopButtonContent = value ? L.ControlPanel_Stop : L.ControlPanel_Start;
@@ -181,7 +183,7 @@ namespace XrayUI.ViewModels
                 {
                     if (IsRunning != stopping) return;
 
-                    IsReapplying = true;
+                    BeginDashboardWork(stopping ? DashboardWork.Stop : DashboardWork.Start);
                     try
                     {
                         if (stopping) await StopCurrentSessionAsync();
@@ -228,7 +230,7 @@ namespace XrayUI.ViewModels
                 if (selectedServer is null || ReferenceEquals(selectedServer, _activeServer))
                     return;
 
-                IsReapplying = true;
+                BeginDashboardWork(DashboardWork.Switch);
                 try
                 {
                     await StopCurrentSessionAsync();
@@ -257,7 +259,7 @@ namespace XrayUI.ViewModels
             await _reapplyLock.WaitAsync();
             try
             {
-                IsReapplying = true;
+                BeginDashboardWork(IsRunning ? DashboardWork.Switch : DashboardWork.Start);
                 if (!await SelectTargetAsync()) return;
 
                 // A session whose xray already died is stopped like a live one, but the
@@ -359,6 +361,7 @@ namespace XrayUI.ViewModels
                 var detail = string.IsNullOrEmpty(_xray.LastError)
                     ? L.Error_XrayStartFailed
                     : _xray.LastError;
+                MarkDashboardFailed();
                 await _dialogs.ShowErrorAsync(L.Error_StartFailed, detail);
                 return false;
             }
@@ -477,6 +480,7 @@ namespace XrayUI.ViewModels
 
             SystemProxyService.ClearProxy();
             ClearActiveSession();
+            MarkDashboardFailed();
             await _dialogs.ShowErrorAsync(L.Error_StartFailed, ex.Message);
         }
 
@@ -502,7 +506,7 @@ namespace XrayUI.ViewModels
                     return;
                 }
 
-                IsReapplying = true;
+                BeginDashboardWork(DashboardWork.Apply);
                 try
                 {
                     var settings = await _settings.LoadSettingsAsync();
@@ -559,7 +563,7 @@ namespace XrayUI.ViewModels
         /// </summary>
         private async Task ReapplyTunSessionAsync(ServerEntry activeServer)
         {
-            IsReapplying = true;
+            BeginDashboardWork(DashboardWork.Apply);
             try
             {
                 await TunTeardownPolicy.StopThenReleaseAsync(_xray.StopAsync, ReleaseTunStateAsync);
@@ -595,6 +599,7 @@ namespace XrayUI.ViewModels
 
             ClearActiveSession();
 
+            MarkDashboardFailed();
             await _dialogs.ShowErrorAsync(L.Error_ReapplyFailed, detail);
         }
 
@@ -608,6 +613,7 @@ namespace XrayUI.ViewModels
         {
             if (!_tunService.IsWintunAvailable())
             {
+                MarkDashboardFailed();
                 await _dialogs.ShowErrorAsync(L.Tun_PreflightErrorTitle,
                     Loc.Format("Tun_WintunNotFound", _tunService.GetExpectedWintunPath()));
                 return false;
@@ -653,6 +659,7 @@ namespace XrayUI.ViewModels
         // ── TUN mode toggle ───────────────────────────────────────────────────
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(DashboardModeName))]
         public partial bool IsTunMode { get; set; }
 
         public string TunModeText => IsTunMode ? "On" : "Off";
@@ -923,6 +930,8 @@ namespace XrayUI.ViewModels
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsGlobalProxyChecked))]
         [NotifyPropertyChangedFor(nameof(IsNoTakeoverChecked))]
+        [NotifyPropertyChangedFor(nameof(DashboardProxyName))]
+        [NotifyPropertyChangedFor(nameof(DashboardModeName))]
         public partial bool IsSystemProxyEnabled { get; set; }
 
         public bool IsGlobalProxyChecked => IsSystemProxyEnabled;

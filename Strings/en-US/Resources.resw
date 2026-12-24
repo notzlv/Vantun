@@ -1706,7 +1706,7 @@ Path: {0}</value>
   <data name="Health_Port" xml:space="preserve"><value>The port is busy. Close the other app or choose another local port in Settings.</value></data>
   <data name="Sites_Title.Text" xml:space="preserve"><value>Service status</value></data>
   <data name="Sites_Run" xml:space="preserve"><value>Check sites</value></data>
-  <data name="Sites_Help" xml:space="preserve"><value>Checks home pages through the selected server, without signing in.</value></data>
+  <data name="Sites_Help" xml:space="preserve"><value>Service homepages are checked without signing in.</value></data>
   <data name="Sites_Result" xml:space="preserve"><value>No explicit restriction: {0} of {1} · {2}. Hover for details.</value></data>
   <data name="Sites_Available" xml:space="preserve"><value>The home page responded. Sign-in and service features were not tested.</value></data>
   <data name="Sites_Restricted" xml:space="preserve"><value>Sign-in is required or access is restricted; this may not be a regional restriction.</value></data>
@@ -1856,4 +1856,50 @@ Path: {0}</value>
   <data name="Tun_KeepProxy" xml:space="preserve"><value>Continue with TUN</value></data>
   <data name="Tun_KeepProxyMessage" xml:space="preserve"><value>Vantun cannot safely restore the system proxy. Start TUN without changing your current Windows proxy settings? Apps using the old proxy may not connect.</value></data>
   <data name="Maintenance_RecordRetired" xml:space="preserve"><value>The obsolete Vantun record was removed. Windows settings were preserved; you can connect again.</value></data>
+  <data name="PreviewConnection_Mode.Text" xml:space="preserve"><value>Mode</value></data>
+  <data name="PreviewConnection_Starting" xml:space="preserve"><value>Connecting…</value></data>
+  <data name="PreviewConnection_Stopping" xml:space="preserve"><value>Disconnecting…</value></data>
+  <data name="PreviewConnection_Reconnecting" xml:space="preserve"><value>Reconnecting…</value></data>
+  <data name="PreviewConnection_Failed" xml:space="preserve"><value>Connection failed</value></data>
+  <data name="PreviewConnection_Attention" xml:space="preserve"><value>Connection status</value></data>
+  <data name="PreviewConnection_Active" xml:space="preserve"><value>Active server: {0}</value></data>
+  <data name="PreviewConnection_TryAgain" xml:space="preserve"><value>Check the error details before trying again.</value></data>
+  <data name="PreviewConnection_StartHint" xml:space="preserve"><value>Choose a server, then connect.</value></data>
+  <data name="PreviewConnection_Wait" xml:space="preserve"><value>Please wait…</value></data>
+  <data name="PreviewConnection_SystemProxy" xml:space="preserve"><value>System proxy</value></data>
+  <data name="PreviewConnection_ManualProxy" xml:space="preserve"><value>Manual proxy</value></data>
+  <data name="PreviewConnection_NoProbeTarget" xml:space="preserve"><value>Select a server to check its services.</value></data>
+  <data name="PreviewConnection_ProbeActive" xml:space="preserve"><value>Checks use the active server.</value></data>
+  <data name="PreviewConnection_ProbeSelected" xml:space="preserve"><value>Checks use the selected server: {0}.</value></data>
+  <data name="PreviewList_All.Content" xml:space="preserve"><value>All</value></data>
+  <data name="PreviewList_Favorites.Content" xml:space="preserve"><value>Favorites</value></data>
+  <data name="PreviewList_Subscriptions" xml:space="preserve"><value>Subscriptions</value></data>
+  <data name="PreviewList_SubscriptionScope" xml:space="preserve"><value>Subscriptions: {0}</value></data>
+  <data name="PreviewList_Selected" xml:space="preserve"><value>Selected</value></data>
+  <data name="PreviewList_RowActions" xml:space="preserve"><value>Actions for {0}</value></data>
+  <data name="PreviewList_DeleteSelected" xml:space="preserve"><value>Remove selected ({0})</value></data>
+  <data name="PreviewList_NoServers" xml:space="preserve"><value>Add a server or import a subscription to get started.</value></data>
+  <data name="PreviewList_NoFavorites" xml:space="preserve"><value>No favorites yet. Open a server’s ⋯ menu and choose Add to favorites.</value></data>
+  <data name="PreviewList_EmptyGroup" xml:space="preserve"><value>No servers in this group.</value></data>
+  <data name="PreviewList_NoMatches" xml:space="preserve"><value>No matching servers in this group.</value></data>
+  <data name="SettingsCategory_Label" xml:space="preserve"><value>Section</value></data>
+  <data name="SettingsCategory_Connection" xml:space="preserve"><value>Connection</value></data>
+  <data name="SettingsCategory_Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="SettingsCategory_Subscriptions" xml:space="preserve"><value>Subscriptions</value></data>
+  <data name="SettingsCategory_Security" xml:space="preserve"><value>Security</value></data>
+  <data name="SettingsCategory_More" xml:space="preserve"><value>More</value></data>
+  <data name="SettingsCategory_Results" xml:space="preserve"><value>Search results</value></data>
+  <data name="RedesignModePicker.Header" xml:space="preserve"><value>Settings mode</value></data>
+  <data name="RedesignSearchScope.Text" xml:space="preserve"><value>Searching all sections</value></data>
+  <data name="RedesignSubscriptionTitle.Text" xml:space="preserve"><value>Manage subscriptions</value></data>
+  <data name="RedesignSubscriptionHelp.Text" xml:space="preserve"><value>Add a server source or edit its address and refresh interval in the subscription manager.</value></data>
+  <data name="RedesignSubscriptionOpen.Content" xml:space="preserve"><value>Open manager</value></data>
+  <data name="RedesignSecurityTitle.Text" xml:space="preserve"><value>Privacy and access</value></data>
+  <data name="RedesignSecurityHelp.Text" xml:space="preserve"><value>The saved server list is protected by Windows for this account. Local access and proxy recovery options are available in Advanced mode.</value></data>
+  <data name="SettingsCategory_LanAllowed" xml:space="preserve"><value>Local network access is allowed in settings. A password is required.</value></data>
+  <data name="SettingsCategory_LanOff" xml:space="preserve"><value>Local network access is disabled in settings.</value></data>
+  <data name="Search_Subscriptions" xml:space="preserve"><value>Subscriptions server sources links auto-update refresh interval manager</value></data>
+  <data name="Search_SecuritySummary" xml:space="preserve"><value>Privacy security password local network LAN storage DPAPI</value></data>
+  <data name="PreviewConnection_Disconnected" xml:space="preserve"><value>Disconnected</value></data>
+  <data name="PreviewConnection_ModeLocked" xml:space="preserve"><value>Disconnect first to change the mode.</value></data>
 </root>

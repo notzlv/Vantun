@@ -238,7 +238,7 @@ namespace XrayUI.ViewModels
             OnPropertyChanged(nameof(CanSortByActive));
 
             if (_rebuildAllInProgress || value == null) return;
-            if (!_searchSelectingAll) _ = SavePreferencesAsync();
+            _ = SavePreferencesAsync();
             // Active-first ordering applies only in All. Keep the requested sort across groups.
             OnPropertyChanged(nameof(IsSortActive));
             OnPropertyChanged(nameof(IsSortDefault));
@@ -321,17 +321,10 @@ namespace XrayUI.ViewModels
         [ObservableProperty]
         public partial string? SearchQuery { get; set; }
 
-        private bool _searchSelectingAll;
         partial void OnSearchQueryChanged(string? value)
         {
+            // Search inside the displayed scope; typing must not reset a saved group.
             CheckQualityContext();
-            if (!string.IsNullOrWhiteSpace(value))
-            {
-                _searchSelectingAll = true;
-                try { if (SelectAllGroup()) return; }
-                finally { _searchSelectingAll = false; }
-            }
-
             RebuildGroupedView();
         }
 
@@ -472,7 +465,7 @@ namespace XrayUI.ViewModels
         public IReadOnlyList<ServerEntry> SearchServers(string query)
         {
             if (string.Equals(_suggestionQuery,query,StringComparison.Ordinal)) return _suggestionRows;
-            return Servers
+            return VisibleServers
                 .Where(s => !string.IsNullOrEmpty(s.Name) &&
                             s.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
                 .Take(MaxSearchSuggestions)
@@ -650,10 +643,8 @@ namespace XrayUI.ViewModels
             // Single pass: count servers grouped by SubscriptionId (empty/null → ungrouped bucket).
             var countsBySub = new Dictionary<string, int>(StringComparer.Ordinal);
             int ungroupedCount = 0;
-            bool hasFavorites = false;
             foreach (var s in Servers)
             {
-                hasFavorites |= s.IsFavorite;
                 if (string.IsNullOrEmpty(s.SubscriptionId))
                     ungroupedCount++;
                 else
@@ -674,14 +665,12 @@ namespace XrayUI.ViewModels
                 DisplayName = AllChipName,
             });
 
-            if (hasFavorites)
+            // Keep the Favorites navigation target stable, even in an empty library.
+            GroupChips.Add(new ServerGroupChip
             {
-                GroupChips.Add(new ServerGroupChip
-                {
-                    Kind        = ServerGroupChip.ChipKind.Favorites,
-                    DisplayName = FavoritesName,
-                });
-            }
+                Kind        = ServerGroupChip.ChipKind.Favorites,
+                DisplayName = FavoritesName,
+            });
 
             foreach (var sub in _knownSubscriptions)
             {
@@ -772,10 +761,10 @@ namespace XrayUI.ViewModels
             foreach(var server in Servers)
             {
                 if(searching && (string.IsNullOrEmpty(server.Name) || !server.Name.Contains(query,StringComparison.OrdinalIgnoreCase))) continue;
-                if(searching && suggestions.Count<MaxSearchSuggestions) suggestions.Add(server); // global, stable source order
                 if(kind==ServerGroupChip.ChipKind.Subscription && server.SubscriptionId!=subscriptionId ||
                     kind==ServerGroupChip.ChipKind.Ungrouped && !string.IsNullOrEmpty(server.SubscriptionId) ||
                     kind==ServerGroupChip.ChipKind.Favorites && !server.IsFavorite) continue;
+                if(searching && suggestions.Count<MaxSearchSuggestions) suggestions.Add(server); // scoped, stable source order
                 filtered.Add(server);
             }
             _suggestionQuery=searching?query:null;
@@ -1277,6 +1266,7 @@ namespace XrayUI.ViewModels
         /// Same dialog, opened straight on the manage page. Used by entry points that name an
         /// existing subscription (the detail pane's group link) rather than offering to add one.
         /// </summary>
+        [RelayCommand]
         public Task OpenSubscriptionsOnManagePageAsync() => ShowSubscriptionsDialogAsync(startOnManagePage: true);
 
         private async Task ShowSubscriptionsDialogAsync(bool startOnManagePage)
@@ -1818,7 +1808,6 @@ namespace XrayUI.ViewModels
             var server = SelectedServer;
             var isFavoritesChip = SelectedChip?.Kind == ServerGroupChip.ChipKind.Favorites;
             server.IsFavorite = !server.IsFavorite;
-            var justFavorited = server.IsFavorite;
 
             if (isFavoritesChip && !server.IsFavorite)
             {
@@ -1826,32 +1815,8 @@ namespace XrayUI.ViewModels
                 // The current node is no longer in Favorites; select the first node after rebuilding.
                 SelectedServer = VisibleServers.FirstOrDefault();
             }
-            else
-            {
-                SyncFavoritesChipPresence(justFavorited);
-            }
 
             await SaveAsync();
-        }
-
-        private void SyncFavoritesChipPresence(bool justFavorited)
-        {
-            var favoritesChip = GroupChips.FirstOrDefault(c => c.Kind == ServerGroupChip.ChipKind.Favorites);
-            var hasFavorites = justFavorited || Servers.Any(s => s.IsFavorite);
-
-            if (hasFavorites && favoritesChip == null)
-            {
-                // RebuildGroupChips always places the All chip at index 0, with Favorites immediately after it.
-                GroupChips.Insert(1, new ServerGroupChip
-                {
-                    Kind        = ServerGroupChip.ChipKind.Favorites,
-                    DisplayName = FavoritesName,
-                });
-            }
-            else if (!hasFavorites && favoritesChip != null)
-            {
-                GroupChips.Remove(favoritesChip);
-            }
         }
 
         // ── Remove ────────────────────────────────────────────────────────────
