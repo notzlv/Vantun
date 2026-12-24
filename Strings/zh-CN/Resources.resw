@@ -1045,9 +1045,7 @@
   <data name="ServerDetail_AiUnlockLabel.Text" xml:space="preserve">
     <value>AI 访问解锁</value>
   </data>
-  <data name="ServerDetail_LatencyLabel.Text" xml:space="preserve">
-    <value>Via Proxy GET</value>
-  </data>
+  <data name="ServerDetail_DirectProbe" xml:space="preserve"><value>节点诊断：{0}（不经过代理）</value></data>
   <data name="ServerDetail_Entry" xml:space="preserve">
     <value>入口</value>
   </data>
@@ -1611,7 +1609,7 @@
   <data name="Personalize_AutoConnectOnOpen.Content" xml:space="preserve">
     <value>手动打开时</value>
   </data>
-  <data name="Zlv_ConnectionHeader.Text" xml:space="preserve"><value>Connection</value></data>
+  <data name="ControlPanel_ConnectionHeading" xml:space="preserve"><value>Connection</value></data>
 <data name="Subscription_Timeout" xml:space="preserve"><value>订阅下载超时。</value></data><data name="Subscription_TooLarge" xml:space="preserve"><value>订阅超过安全限制：4 MB 或 5000 个节点。</value></data><data name="Subscription_HttpError" xml:space="preserve"><value>订阅请求失败 (HTTP {0})。</value></data><data name="Subscription_HttpsRequired" xml:space="preserve"><value>请使用有效的 HTTPS 订阅链接。不支持不安全的 HTTP 重定向。</value></data><data name="Subscription_UnsupportedProtocol" xml:space="preserve"><value>没有官方 Xray 核心支持的节点（不支持 AnyTLS）。</value></data>  <data name="EditPort_LanCredentials" xml:space="preserve"><value>用户名：{0}&#10;密码：{1}</value></data>
   <data name="EditPort_LanSecurityWarning" xml:space="preserve"><value>仅在可信局域网使用。密码验证不会加密局域网连接。</value></data>
   <data name="Error_InsecureLanProfile" xml:space="preserve"><value>配置向网络公开未验证的代理。请使用 127.0.0.1 或启用密码验证。</value></data>

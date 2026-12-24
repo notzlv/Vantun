@@ -39,6 +39,7 @@ public partial class ControlPanelViewModel
         _monitor = null;
         _healthText = null;
         OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(ConnectionHeading));
         if (!IsRunning || _activeServer is null || _exiting) return;
         _monitor = new CancellationTokenSource();
         _ = WatchAsync(_activeServer, _monitor);
@@ -75,6 +76,7 @@ public partial class ControlPanelViewModel
         if (text == _healthText) return;
         _healthText = text;
         OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(ConnectionHeading));
         if (text != null) _xray.AppendDiagnosticLog("[Vantun] " + text);
     }
 

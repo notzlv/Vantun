@@ -73,6 +73,28 @@ catch (Exception ex)
     Console.WriteLine($"FAIL preferences or cache: {ex.InnerException?.Message ?? ex.Message}");
     failed++;
 }
+// Exercise the site-selection key in the actual trimmed release assembly, with synthetic nodes only.
+try
+{
+    var context = asm.GetType("XrayUI.Services.AppJsonSerializerContext", true)!;
+    var serializer = (System.Text.Json.Serialization.JsonSerializerContext)context.GetProperty("Default")!.GetValue(null)!;
+    var keyType = asm.GetType("XrayUI.Services.SiteSelectionIdentity", true)!;
+    var capture = keyType.GetMethod("Capture", BindingFlags.NonPublic | BindingFlags.Static)!;
+    var sample = Node("vless");
+    object? Key() => capture.Invoke(null, [sample, null, null, serializer.GetTypeInfo(serverT)]);
+    var before = Key() as string;
+    if (string.IsNullOrEmpty(before)) throw new Exception("Missing selection identity");
+    Set(sample, "LatencyMs", 47);
+    Set(sample, "IsCachedLatency", true);
+    if (!Equals(before, Key())) throw new Exception("Latency invalidated site results");
+    Set(sample, "Port", 8443);
+    if (Equals(before, Key())) throw new Exception("Configuration failed to invalidate site results");
+    Console.WriteLine("OK trimmed site selection identity"); passed++;
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"FAIL trimmed site selection identity: {ex.InnerException?.GetType().Name ?? ex.GetType().Name}"); failed++;
+}
 foreach(var proto in new[]{"vless","vmess","ss","ss-chacha","trojan","hysteria2","socks","http","wireguard"})
 {
     foreach(var tun in new[]{false,true})

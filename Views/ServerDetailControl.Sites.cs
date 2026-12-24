@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading;
@@ -13,6 +14,10 @@ namespace XrayUI.Views;
 public sealed partial class ServerDetailControl
 {
     private CancellationTokenSource? _siteRun;
+    private bool _siteLoaded, _siteRefreshQueued, _siteSelectionInitialized;
+    private string? _siteSelectionKey;
+    private ServerEntry? _siteEntryHop, _siteExitHop;
+    private INotifyCollectionChanged? _siteNodes;
     private readonly XrayUI.Controls.SiteStatusChip[] _siteChips = new XrayUI.Controls.SiteStatusChip[SiteChecks.Targets.Length];
 
     public static ImageSource? Flag(string name) => CountryFlag.Code(name) is string code
@@ -33,8 +38,19 @@ public sealed partial class ServerDetailControl
         // Reflow when the detail pane narrows rather than clipping the brand, name or status.
         LayoutSites(SiteGrid.ActualWidth);
         SiteGrid.SizeChanged += (_, e) => LayoutSites(e.NewSize.Width);
-        Loaded += (_,_) => { ViewModel.PropertyChanged += SiteSelectionChanged; ResetSites(); };
-        Unloaded += (_,_) => { ViewModel.PropertyChanged -= SiteSelectionChanged; _siteRun?.Cancel(); };
+        Loaded += (_,_) =>
+        {
+            _siteLoaded = true;
+            ViewModel.PropertyChanged += SiteSelectionChanged;
+            SyncSiteSelection();
+        };
+        Unloaded += (_,_) =>
+        {
+            _siteLoaded = false;
+            ViewModel.PropertyChanged -= SiteSelectionChanged;
+            WatchSiteHops(null, null, null);
+            _siteRun?.Cancel();
+        };
     }
 
     private void LayoutSites(double width)
@@ -56,8 +72,64 @@ public sealed partial class ServerDetailControl
 
     private void SiteSelectionChanged(object? sender, PropertyChangedEventArgs args)
     {
-        if(args.PropertyName==nameof(ViewModel.SelectedServer) || args.PropertyName==nameof(ViewModel.SelectedHost))
-            ResetSites();
+        if (string.IsNullOrEmpty(args.PropertyName) || args.PropertyName is nameof(ViewModel.SelectedServer)
+            or nameof(ViewModel.SelectedShareLink))
+            QueueSiteSelection();
+    }
+
+    // Rebuilding the sorted/filtered ListView can synchronously select null then restore
+    // the same row. Resolve the final selection after the binding notifications settle.
+    private void QueueSiteSelection()
+    {
+        if (!_siteLoaded || _siteRefreshQueued) return;
+        _siteRefreshQueued = true;
+        if (!DispatcherQueue.TryEnqueue(() =>
+        {
+            _siteRefreshQueued = false;
+            if (_siteLoaded) SyncSiteSelection();
+        })) _siteRefreshQueued = false;
+    }
+
+    private void SiteHopChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName is nameof(ServerEntry.LatencyMs) or nameof(ServerEntry.LatencyText)
+            or nameof(ServerEntry.HasLatency) or nameof(ServerEntry.IsCachedLatency) or nameof(ServerEntry.IsTestingLatency)
+            or nameof(ServerEntry.IsActive) or nameof(ServerEntry.IsFavorite) or nameof(ServerEntry.Name)) return;
+        QueueSiteSelection();
+    }
+
+    private void SiteNodesChanged(object? sender, NotifyCollectionChangedEventArgs args) => QueueSiteSelection();
+
+    private void WatchSiteHops(ServerEntry? entry, ServerEntry? exit, INotifyCollectionChanged? nodes)
+    {
+        if (ReferenceEquals(_siteEntryHop, entry) && ReferenceEquals(_siteExitHop, exit) && ReferenceEquals(_siteNodes, nodes)) return;
+        if (_siteEntryHop != null) _siteEntryHop.PropertyChanged -= SiteHopChanged;
+        if (_siteExitHop != null && !ReferenceEquals(_siteEntryHop,_siteExitHop)) _siteExitHop.PropertyChanged -= SiteHopChanged;
+        if (_siteNodes != null) _siteNodes.CollectionChanged -= SiteNodesChanged;
+        (_siteEntryHop,_siteExitHop,_siteNodes) = (entry,exit,nodes);
+        if (entry != null) entry.PropertyChanged += SiteHopChanged;
+        if (exit != null && !ReferenceEquals(entry,exit)) exit.PropertyChanged += SiteHopChanged;
+        if (nodes != null) nodes.CollectionChanged += SiteNodesChanged;
+    }
+
+    private void SyncSiteSelection()
+    {
+        var node = ViewModel.SelectedServer;
+        ServerEntry? entry = null, exit = null;
+        INotifyCollectionChanged? collection = null;
+        if (node is { IsChain: true })
+        {
+            var candidates = ViewModel.GetAllServers();
+            entry = candidates.FirstOrDefault(s => s.Id == node.ChainEntryServerId);
+            exit = candidates.FirstOrDefault(s => s.Id == node.ChainExitServerId);
+            collection = candidates as INotifyCollectionChanged;
+        }
+        WatchSiteHops(entry, exit, collection);
+        var key = SiteSelectionIdentity.Capture(node, entry, exit, AppJsonSerializerContext.Default.ServerEntry);
+        if (_siteSelectionInitialized && _siteSelectionKey == key) return;
+        _siteSelectionInitialized = true;
+        _siteSelectionKey = key;
+        ResetSites();
     }
 
     private void ResetSites()
@@ -97,6 +169,7 @@ public sealed partial class ServerDetailControl
 
     private async void CheckSites_Click(object sender,RoutedEventArgs args)
     {
+        SyncSiteSelection();
         if (_siteRun != null) { _siteRun.Cancel(); return; }
         if (ViewModel.SelectedServer is not ServerEntry node) return;
         ResetSites();

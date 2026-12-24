@@ -1045,9 +1045,7 @@
   <data name="ServerDetail_AiUnlockLabel.Text" xml:space="preserve">
     <value>AI Unlock Status</value>
   </data>
-  <data name="ServerDetail_LatencyLabel.Text" xml:space="preserve">
-    <value>Via Proxy GET</value>
-  </data>
+  <data name="ServerDetail_DirectProbe" xml:space="preserve"><value>Node diagnostic: {0} (not via proxy)</value></data>
   <data name="ServerDetail_Entry" xml:space="preserve">
     <value>Entry</value>
   </data>
@@ -1608,7 +1606,7 @@ Path: {0}</value>
   <data name="Personalize_AutoConnectOnOpen.Content" xml:space="preserve">
     <value>Launch manually</value>
   </data>
-  <data name="Zlv_ConnectionHeader.Text" xml:space="preserve"><value>Connection</value></data>
+  <data name="ControlPanel_ConnectionHeading" xml:space="preserve"><value>Connection</value></data>
 <data name="Subscription_Timeout" xml:space="preserve"><value>Subscription download timed out.</value></data><data name="Subscription_TooLarge" xml:space="preserve"><value>Subscription exceeds the safe limit of 4 MB or 5000 servers.</value></data><data name="Subscription_HttpError" xml:space="preserve"><value>Subscription request failed (HTTP {0}).</value></data><data name="Subscription_HttpsRequired" xml:space="preserve"><value>Use a valid HTTPS subscription link. Insecure HTTP and downgraded redirects are not supported.</value></data><data name="Subscription_UnsupportedProtocol" xml:space="preserve"><value>No servers using a protocol supported by this official Xray core (AnyTLS is not supported).</value></data>  <data name="EditPort_LanCredentials" xml:space="preserve"><value>Username: {0}&#10;Password: {1}</value></data>
   <data name="EditPort_LanSecurityWarning" xml:space="preserve"><value>Use only on a trusted local network. Password authentication does not encrypt the local connection.</value></data>
   <data name="Error_InsecureLanProfile" xml:space="preserve"><value>The profile exposes an unauthenticated proxy. Use 127.0.0.1 or require authentication.</value></data>

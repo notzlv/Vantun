@@ -1,8 +1,10 @@
 # Vantun
 
+**Русский** · [English](README.en.md)
+
 Клиент на базе Xray для Windows с нативным интерфейсом WinUI 3.
 
-[Скачать Vantun 1.0.4 Alpha](https://github.com/notzlv/Vantun/releases/tag/v1.0.4-alpha) · [Дорожная карта](docs/ROADMAP.md) · [Диагностика узлов](docs/DIAGNOSTICS.md)
+[Скачать Vantun 1.0.5 Alpha](https://github.com/notzlv/Vantun/releases/tag/v1.0.5-alpha) · [Дорожная карта](docs/ROADMAP.md) · [Диагностика узлов](docs/DIAGNOSTICS.md)
 
 > **Alpha.** Проект ещё в разработке. Если столкнулись с ошибкой, сообщите о ней в [Issues](https://github.com/notzlv/Vantun/issues).
 

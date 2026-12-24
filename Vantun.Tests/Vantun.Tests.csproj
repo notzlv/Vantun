@@ -38,6 +38,7 @@
     <Compile Include="..\Services\CountryFlag.cs" Link="Prod\Services\CountryFlag.cs" />
     <Compile Include="..\Services\FlagData.cs" Link="Prod\Services\FlagData.cs" />
     <Compile Include="..\Services\SiteChecks.cs" Link="Prod\Services\SiteChecks.cs" />
+    <Compile Include="..\Services\SiteSelectionIdentity.cs" Link="Prod\Services\SiteSelectionIdentity.cs" />
     <Compile Include="..\Services\ProbeGroups.cs" Link="Prod\Services\ProbeGroups.cs" />
     <Compile Include="..\Services\SettingsSearch.cs" Link="Prod\Services\SettingsSearch.cs" />
     <Compile Include="..\Services\ConnectionChecks.cs" Link="Prod\Services\ConnectionChecks.cs" />

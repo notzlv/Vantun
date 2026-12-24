@@ -98,8 +98,10 @@
                               ColumnSpacing="12"
                               VerticalAlignment="Center"
                               Visibility="{x:Bind ViewModel.LatencyVisibility, Mode=OneWay}">
-                            <TextBlock x:Uid="ServerDetail_LatencyLabel"
-                                       Text="网络延迟"
+                            <TextBlock x:Name="ProbeMethodCaption"
+                                       Text="{x:Bind ViewModel.ProbeMethodLabel, Mode=OneWay}"
+                                       ToolTipService.ToolTip="{x:Bind ViewModel.ProbeMethodHelp, Mode=OneWay}"
+                                       TextWrapping="Wrap"
                                        FontSize="13"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        VerticalAlignment="Center" />

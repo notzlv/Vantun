@@ -81,6 +81,7 @@ namespace XrayUI.ViewModels
         [NotifyPropertyChangedFor(nameof(IsTunToggleEnabled))]
         [NotifyPropertyChangedFor(nameof(IsNotReapplying))]
         [NotifyPropertyChangedFor(nameof(StatusText))]
+        [NotifyPropertyChangedFor(nameof(ConnectionHeading))]
         public partial bool IsReapplying { get; private set; }
 
         partial void OnIsReapplyingChanged(bool value) => NotifyStartStopStateChanged();
@@ -136,7 +137,11 @@ namespace XrayUI.ViewModels
         public partial bool StartStopButtonChecked { get; private set; }
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(ConnectionHeading))]
         public partial bool IsRunning { get; set; }
+
+        public string ConnectionHeading => IsRunning && !IsReapplying && _healthText is null
+            ? L.TrayPanel_Connected : Loc.GetString("ControlPanel_ConnectionHeading");
 
         public string StatusText =>
             IsReapplying ? L.ControlPanel_StatusApplying :

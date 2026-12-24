@@ -1024,9 +1024,7 @@
   <data name="ServerDetail_AiUnlockLabel.Text" xml:space="preserve">
     <value>Доступность ИИ-сервисов</value>
   </data>
-  <data name="ServerDetail_LatencyLabel.Text" xml:space="preserve">
-    <value>Via Proxy GET</value>
-  </data>
+  <data name="ServerDetail_DirectProbe" xml:space="preserve"><value>Диагностика узла: {0} (не через прокси)</value></data>
   <data name="ServerDetail_Entry" xml:space="preserve">
     <value>Вход</value>
   </data>
@@ -1587,7 +1585,7 @@
   <data name="Personalize_AutoConnectOnOpen.Content" xml:space="preserve">
     <value>При ручном запуске</value>
   </data>
-  <data name="Zlv_ConnectionHeader.Text" xml:space="preserve"><value>Подключение</value></data>
+  <data name="ControlPanel_ConnectionHeading" xml:space="preserve"><value>Подключение</value></data>
 <data name="Subscription_HwidEnable.Content" xml:space="preserve"><value>Передавать HWID</value></data><data name="Subscription_HwidHint.Text" xml:space="preserve"><value>Зарегистрирует Vantun как отдельное устройство у провайдера. Используется постоянный случайный ID, а не серийные номера. Только HTTPS.</value></data><data name="Subscription_HwidRequired" xml:space="preserve"><value>Провайдер требует идентификатор устройства. Включите «Передавать HWID» в настройках подписки и обновите её.</value></data><data name="Subscription_HwidRejected" xml:space="preserve"><value>Провайдер не принял HWID. Уточните у поддержки, разрешён ли Vantun.</value></data><data name="Subscription_HwidHttpsOnly" xml:space="preserve"><value>Для передачи HWID нужна ссылка подписки HTTPS.</value></data><data name="Subscription_HwidRedirect" xml:space="preserve"><value>Подписка перенаправляет на другой адрес. Используйте конечную ссылку HTTPS; HWID не передан на другой сайт.</value></data><data name="Subscription_HwidLimit" xml:space="preserve"><value>Достигнут лимит устройств. Управляйте зарегистрированными устройствами у провайдера подписки.</value></data><data name="Subscription_Timeout" xml:space="preserve"><value>Время ожидания загрузки подписки истекло.</value></data><data name="Subscription_TooLarge" xml:space="preserve"><value>Подписка превышает безопасный лимит: 4 МБ или 5000 серверов.</value></data><data name="Subscription_HttpError" xml:space="preserve"><value>Ошибка загрузки подписки (HTTP {0}).</value></data><data name="Subscription_HttpsRequired" xml:space="preserve"><value>Используйте корректную HTTPS-ссылку на подписку. Небезопасный HTTP не поддерживается.</value></data><data name="Subscription_UnsupportedProtocol" xml:space="preserve"><value>Нет серверов с протоколом, поддерживаемым официальным Xray. Протокол AnyTLS недоступен.</value></data>  <data name="EditPort_LanCredentials" xml:space="preserve"><value>Логин: {0}&#10;Пароль: {1}</value></data>
   <data name="EditPort_LanSecurityWarning" xml:space="preserve"><value>Используйте только в доверенной локальной сети. Пароль не шифрует соединение до компьютера.</value></data>
   <data name="Error_InsecureLanProfile" xml:space="preserve"><value>Профиль открывает прокси в сеть без пароля. Укажите адрес 127.0.0.1 или включите авторизацию.</value></data>

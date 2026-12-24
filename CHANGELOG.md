@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.5-alpha] - 2026-12-24
+
+- Fix the server detail latency caption and help text when switching between proxy GET/HEAD, TCP and ICMP; identify TCP/ICMP as entry-node diagnostics, not proxy latency.
+- Preserve website check results and in-flight checks when repeating latency measurements or rebuilding the list around the same selected server; reset on genuine selection or connection configuration changes.
+- Show the connected heading only for a running, non-reapplying, healthy connection; keep transition and recovery notices.
+
+### Verification (2026-12-24, Windows x64)
+
+- 480 unit tests, 63 packaged regression checks and isolated WinUI binding/state tests passed. The active VPN process remained unchanged; a fresh installation and full TUN lifecycle were not performed for this release.
+
 ## [1.0.4-alpha]
 
 - Measure a new HTTPS GET through the selected node in both the list and details. Discard old warm-connection measurements.

@@ -40,8 +40,22 @@ namespace XrayUI.ViewModels
         internal Func<ServerEntry, ServerEntry[], string, CancellationToken, Task<int>>? MeasureDetailAsync { get; set; }
         internal Func<string> CurrentProbeMode { get; set; } = () => "real";
 
+        private string NormalizedProbeMode => ProbeMethods.Normalize(CurrentProbeMode());
+        public string ProbeMethodLabel
+        {
+            get
+            {
+                string mode = NormalizedProbeMode;
+                string name = Loc.GetString("PingMethod_Name_" + mode);
+                return ProbeMethods.ViaProxy(mode) ? name : Loc.Format("ServerDetail_DirectProbe", name);
+            }
+        }
+        public string ProbeMethodHelp => Loc.GetString("PingMethod_Help_" + NormalizedProbeMode);
+
         internal void ProbeMethodChanged()
         {
+            OnPropertyChanged(nameof(ProbeMethodLabel));
+            OnPropertyChanged(nameof(ProbeMethodHelp));
             CancelPendingLatencyTest();
             LatencyText = SelectedServer is { HasLatency: true } s ? s.LatencyText : L.ServerDetail_NotTested;
         }

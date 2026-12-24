@@ -37,6 +37,10 @@ public partial class App
             _window.AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(-32000,-32000,540,860));
             _window.Activate();
             await loaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await view.VerifyProbeLabelBindingsAsync();
+            File.AppendAllText(log, "PASS details label and help: GET, HEAD, TCP, ICMP, unknown fallback. No network requests.\n");
+            await VerifySiteStateSmokeAsync(view, sample, log);
+            await VerifyConnectionHeadingSmokeAsync(host, log);
             view.PaintSiteSmokeSamples();
             async Task Capture(string filename, ElementTheme theme, double width)
             {
