@@ -1,0 +1,34 @@
+namespace XrayUI.Models;
+
+internal static class ProbeMethods
+{
+    internal static readonly string[] All = ["real", "head", "connect", "icmp"];
+    internal static string Normalize(string? mode) => mode is "head" or "connect" or "icmp" ? mode : "real";
+    internal static bool TcpApplicable(string? protocol) =>
+        !string.Equals(protocol, "hysteria2", System.StringComparison.OrdinalIgnoreCase) &&
+        !string.Equals(protocol, "wireguard", System.StringComparison.OrdinalIgnoreCase);
+    internal static bool ViaProxy(string mode) => mode is "head" or "real";
+    internal static string CachePrefix(string mode) => mode switch
+    {
+        "real" => "cold-get", "head" => "cold-head", "connect" => "tcp-port", "icmp" => "icmp-host",
+        _ => throw new System.ArgumentOutOfRangeException(nameof(mode))
+    };
+}
+
+public sealed class ClientPreferences
+{
+    public bool AutoRecover { get; set; }
+    public bool? PreferTun { get; set; }
+    public string Sort { get; set; } = "Default";
+    public string? Group { get; set; }
+    public string Probe { get; set; } = "real";
+
+    public static ClientPreferences Fresh() => new() { PreferTun = true };
+
+    public void Normalize(bool legacyTun)
+    {
+        PreferTun ??= legacyTun;
+        if (Sort is not ("Active" or "Latency" or "Protocol")) Sort = "Default";
+        Probe = ProbeMethods.Normalize(Probe);
+    }
+}

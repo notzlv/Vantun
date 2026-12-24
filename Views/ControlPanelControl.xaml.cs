@@ -17,7 +17,7 @@ namespace XrayUI.Views
         public ControlPanelControl()
         {
             this.InitializeComponent();
-            ToolTipService.SetToolTip(PersonalizeButton, L.ControlPanel_Personalize);
+            ToolTipService.SetToolTip(PersonalizeButton, Loc.GetString("Settings_Name"));
         }
 
         // Called by MainWindow after ViewModel is assigned (via x:Bind the property is set before Loaded)

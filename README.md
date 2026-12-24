@@ -4,7 +4,7 @@
 
 > **Alpha.** Проект ещё в разработке. Если столкнулись с ошибкой, сообщите о ней в [Issues](https://github.com/notzlv/Vantun/issues).
 
-[Скачать Vantun](https://github.com/notzlv/Vantun/releases)
+[Дорожная карта до беты](docs/ROADMAP.md) · [Диагностика узлов](docs/DIAGNOSTICS.md) · [Скачать Vantun](https://github.com/notzlv/Vantun/releases)
 
 ![Vantun 1.0.1 Alpha — демо-серверы](docs/screenshots/vantun-alpha101.png)
 
@@ -19,7 +19,8 @@ Windows 10 (19044+) или Windows 11, x64.
 ## Возможности
 
 - VLESS, VMess, Shadowsocks, Trojan, Hysteria2, SOCKS, HTTP и WireGuard.
-- Подписки и управление серверами, проверка задержки.
+- Подписки и управление серверами, проверка задержки и диагностика через контекстное меню.
+- Настройки с поиском и опциональным восстановлением подключения к тому же серверу.
 - Системный прокси, TUN и поддержка HWID.
 - Русский интерфейс, светлая и тёмная темы.
 

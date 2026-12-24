@@ -44,25 +44,12 @@ namespace XrayUI.Services
         // target (and SOCKS5 here hands the core the hostname, not an IP), so the http:// form of
         // this URL timed out on every node of such a subscription even though they browse fine.
         // Same URL as mihomo's default health check.
-        private const string TestUrl = "https://www.gstatic.com/generate_204";
+        private const string TestUrl = ConnectionChecks.Primary;
 
-        // Overall budget for one server's whole warm-up-then-measure cycle. 7s (vs v2rayN's 10s):
-        // a usable node returns its 204 well under this, and the shorter ceiling caps how long
-        // silent black-hole nodes stall the batch tail.
         private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(7);
 
-        // Probe each server twice on a *reused* (keep-alive) connection and keep the fastest:
-        // the first request pays the one-time tunnel + TLS handshake (very pricey for reality),
-        // the second rides the warm connection and reflects steady-state RTT (≈ a TCP ping).
-        // This is exactly what v2rayN's GetRealPingTime does, so the numbers line up with it.
-        private const int ProbeIterations = 2;
-        private const int InterProbeDelayMs = 100;
-
-        // Up to 32 in-flight probes through the single test core. Comfortably safe — still more
-        // conservative than v2rayN (which runs a whole page concurrently with no per-item cap),
-        // and xray (Go) / .NET handle it trivially; the warm-up-take-min above keeps measurements
-        // stable even under brief contention. Halves the wave count vs 16 for dozens of nodes.
-        private const int MaxConcurrency = 32;
+        // Limit simultaneous tunnel handshakes on bandwidth-constrained links.
+        private const int MaxConcurrency = 10;
 
         // Upper bound on waiting for the throwaway core's readiness line (printed after every
         // socks inbound is bound — see XrayReadySignal). Normally arrives in tens of ms; the
@@ -92,7 +79,7 @@ namespace XrayUI.Services
 
         /// <summary>
         /// Probes every server in <paramref name="servers"/> and reports each result through
-        /// <paramref name="onResult"/> (latency in ms, or -1 for timeout/failure) as it lands.
+        /// <paramref name="onResult"/> (latency in ms, or -1 for timeout, -2 for other errors) as it lands.
         /// The HTTP timing runs off the UI thread for accuracy; <paramref name="onResult"/> is
         /// marshalled back to the calling (UI) thread, so it may touch bound state directly.
         /// </summary>
@@ -103,14 +90,19 @@ namespace XrayUI.Services
             IReadOnlyList<ServerEntry> servers,
             IEnumerable<ServerEntry> availableServers,
             Action<ServerEntry, int> onResult,
-            CancellationToken ct = default)
+            CancellationToken ct = default, bool head = false)
         {
             // No ConfigureAwait(false): the run must start on the caller's (UI) thread, whose
             // context it captures for onResult and on which it reads availableServers.
             await _runGate.WaitAsync(ct);
             try
             {
-                await ProbeAllCoreAsync(servers, availableServers, onResult, ct);
+                var groups = ProbeGroups.Create(servers);
+                await ProbeAllCoreAsync(new List<ServerEntry>(groups.Keys), availableServers,
+                    (server, ms) =>
+                    {
+                        foreach (var alias in groups[server]) onResult(alias, ms);
+                    }, ct, head: head);
             }
             finally
             {
@@ -118,11 +110,57 @@ namespace XrayUI.Services
             }
         }
 
+        private static async Task<int> MeasureHttpAsync(int port, CancellationToken ct, bool head)
+        {
+            using var client = ConnectionChecks.Via(port);
+            var ms = await HttpLatencyMeasurement.MeasureAsync(client, TestUrl, ProbeTimeout, ct, head).ConfigureAwait(false);
+            return ms >= 0 ? ms : await HttpLatencyMeasurement.MeasureAsync(client,
+                ConnectionChecks.Secondary, ProbeTimeout, ct, head).ConfigureAwait(false);
+        }
+
+        internal async Task<int> MeasureOneAsync(ServerEntry server, IEnumerable<ServerEntry> nodes, CancellationToken ct, bool head = false)
+        {
+            var result = HttpLatencyMeasurement.Failed;
+            await WithNodeAsync(server, nodes, async port => { result = await MeasureHttpAsync(port, ct, head); }, ct);
+            return result;
+        }
+
+        internal async Task WithNodeAsync(ServerEntry server, IEnumerable<ServerEntry> nodes,
+            Func<int, Task> action, CancellationToken ct)
+        {
+            await _runGate.WaitAsync(ct);
+            try { await ProbeAllCoreAsync(new[] {server}, nodes, (_, _) => { }, ct, action); }
+            finally { _runGate.Release(); }
+        }
+
+        // Use the same throwaway core, hop resolution and interface pin as the list.
+        internal async Task<NodeReport> DiagnoseAsync(ServerEntry server, IEnumerable<ServerEntry> all,
+            string? entryUrl, CancellationToken ct)
+        {
+            await _runGate.WaitAsync(ct);
+            try
+            {
+                NodeReport? report = null;
+                await ProbeAllCoreAsync(new[] { server }, all, (_, _) => { }, ct, async port =>
+                {
+                    using var client = ConnectionChecks.Via(port);
+                    var primary = await ConnectionChecks.RequestAsync(client, TestUrl, ct);
+                    var secondary = await ConnectionChecks.RequestAsync(client, ConnectionChecks.Secondary, ct);
+                    var entry = ConnectionChecks.EntryUrl(entryUrl) is string url
+                        ? await ConnectionChecks.RequestAsync(client, url, ct, head: true)
+                        : new CheckResult(CheckState.Skipped);
+                    report = new(primary, secondary, entry);
+                });
+                return report ?? new(new(CheckState.Core), new(CheckState.Skipped), new(CheckState.Skipped));
+            }
+            finally { _runGate.Release(); }
+        }
+
         private async Task ProbeAllCoreAsync(
             IReadOnlyList<ServerEntry> servers,
             IEnumerable<ServerEntry> availableServers,
             Action<ServerEntry, int> onResult,
-            CancellationToken ct)
+            CancellationToken ct, Func<int, Task>? diagnose = null, bool head = false)
         {
             LastError = string.Empty;
             if (servers.Count == 0)
@@ -146,7 +184,7 @@ namespace XrayUI.Services
             {
                 LastError = Loc.Format("Xray_ExeNotFound", XrayService.ExePath);
                 foreach (var s in servers)
-                    Report(s, -1);
+                    Report(s, HttpLatencyMeasurement.Failed);
                 return;
             }
 
@@ -162,7 +200,7 @@ namespace XrayUI.Services
                     && (chainEntry is null || !XrayConfigBuilder.IsRefusedAsPlaintext(chainEntry)))
                     entries.Add(new SpeedtestNode(s, LoopbackPort.PickFree(), exit, chainEntry));
                 else
-                    Report(s, -1);
+                    Report(s, HttpLatencyMeasurement.Failed);
             }
             if (entries.Count < servers.Count)
                 Debug.WriteLine($"[RealLatencyProbe] 跳过 {servers.Count - entries.Count} 个内核必拒的明文节点或链路不全的链式节点");
@@ -215,12 +253,12 @@ namespace XrayUI.Services
                         // Not a failure one node can be blamed for (or far too many of them).
                         LastError = failure;
                         foreach (var e in entries)
-                            Report(e.Server, -1);
+                            Report(e.Server, HttpLatencyMeasurement.Failed);
                         return;
                     }
 
                     Debug.WriteLine($"[RealLatencyProbe] 内核拒绝节点 {entries[rejected].Server.Name}: {failure}");
-                    Report(entries[rejected].Server, -1);
+                    Report(entries[rejected].Server, HttpLatencyMeasurement.Failed);
                     entries.RemoveAt(rejected);
                     if (entries.Count == 0)
                     {
@@ -229,11 +267,17 @@ namespace XrayUI.Services
                     }
                 }
 
+                if (diagnose != null)
+                {
+                    await diagnose(entries[0].Port).ConfigureAwait(false);
+                    return;
+                }
+
                 // 6. Probe each server through its own socks port (capped concurrency).
                 using var throttle = new SemaphoreSlim(MaxConcurrency);
                 var tasks = new List<Task>(entries.Count);
                 foreach (var e in entries)
-                    tasks.Add(ProbeOneAsync(e.Server, e.Port, throttle, Report, ct));
+                    tasks.Add(ProbeOneAsync(e.Server, e.Port, throttle, Report, ct, head));
 
                 await Task.WhenAll(tasks).ConfigureAwait(false);
             }
@@ -246,7 +290,7 @@ namespace XrayUI.Services
                 // entries, not servers: a node the core rejected above already has its result.
                 LastError = ex.Message;
                 foreach (var e in entries)
-                    Report(e.Server, -1);
+                    Report(e.Server, HttpLatencyMeasurement.Failed);
             }
             finally
             {
@@ -319,41 +363,12 @@ namespace XrayUI.Services
             int port,
             SemaphoreSlim throttle,
             Action<ServerEntry, int> report,
-            CancellationToken ct)
+            CancellationToken ct, bool head)
         {
             await throttle.WaitAsync(ct).ConfigureAwait(false);
             try
             {
-                using var handler = new SocketsHttpHandler
-                {
-                    Proxy = new WebProxy($"socks5://127.0.0.1:{port}"),
-                    UseProxy = true
-                };
-                using var client = new HttpClient(handler);
-                using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                timeoutCts.CancelAfter(ProbeTimeout);
-
-                // Warm up, then measure: reuse the same client so later requests ride the
-                // kept-alive connection (no repeated tunnel/TLS handshake). Keep the fastest —
-                // that's the steady-state RTT, mirroring v2rayN's real-ping.
-                var best = -1;
-                for (var i = 0; i < ProbeIterations; i++)
-                {
-                    var stopwatch = Stopwatch.StartNew();
-                    using (await client.GetAsync(TestUrl, timeoutCts.Token).ConfigureAwait(false))
-                    {
-                        stopwatch.Stop();
-                    }
-
-                    var ms = (int)Math.Round(stopwatch.Elapsed.TotalMilliseconds);
-                    if (ms >= 0 && (best < 0 || ms < best))
-                        best = ms;
-
-                    if (i < ProbeIterations - 1)
-                        await Task.Delay(InterProbeDelayMs, timeoutCts.Token).ConfigureAwait(false);
-                }
-
-                report(server, best);
+                report(server, await MeasureHttpAsync(port, ct, head).ConfigureAwait(false));
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -361,8 +376,7 @@ namespace XrayUI.Services
             }
             catch
             {
-                // Timeout, connection refused, proxy/handshake failure → unreachable.
-                report(server, -1);
+                report(server, HttpLatencyMeasurement.Failed);
             }
             finally
             {

@@ -24,19 +24,8 @@
                         VerticalAlignment="Center"
                         Spacing="2">
 
-                <Button x:Name="PersonalizeButton"
-                        Background="Transparent"
-                        BorderBrush="Transparent"
-                        VerticalAlignment="Center"
-                        Padding="8"
-                        Command="{x:Bind ViewModel.ShowPersonalizeCommand}">
-                    <FontIcon Glyph="&#xE771;" FontSize="16" />
-                </Button>
-
-                <Button Background="Transparent"
-                        BorderBrush="Transparent"
-                        VerticalAlignment="Center"
-                        Padding="8">
+                <Button x:Name="PersonalizeButton" Background="Transparent" BorderBrush="Transparent"
+                        Padding="8" Command="{x:Bind ViewModel.ShowPersonalizeCommand}">
                     <Grid Width="20" Height="20">
                         <FontIcon Glyph="&#xE713;" FontSize="16"
                                   HorizontalAlignment="Center"
@@ -46,64 +35,6 @@
                                    Height="6" Width="6"
                                    Visibility="{x:Bind ViewModel.UpdateBadgeVisibility, Mode=OneWay}" />
                     </Grid>
-                    <Button.Flyout>
-                        <MenuFlyout>
-                            <MenuFlyoutItem Text="{x:Bind ViewModel.UpdateMenuText, Mode=OneWay}"
-                                            Command="{x:Bind ViewModel.UpdateAppCommand}"
-                                            Visibility="{x:Bind ViewModel.UpdateBadgeVisibility, Mode=OneWay}" />
-                            <MenuFlyoutSeparator Visibility="{x:Bind ViewModel.UpdateBadgeVisibility, Mode=OneWay}" />
-                            <MenuFlyoutItem x:Uid="Update_CheckMenu" Command="{x:Bind ViewModel.CheckForUpdatesCommand}" />
-                            <ToggleMenuFlyoutItem x:Uid="Update_NotifyMenu" IsChecked="{x:Bind ViewModel.UpdateNotificationsEnabled, Mode=OneWay}" Command="{x:Bind ViewModel.ToggleUpdateNotificationsCommand}" />
-                            <MenuFlyoutItem x:Uid="ControlPanel_EditPortItem"
-                                            Text="编辑本地端口"
-                                            IsEnabled="{x:Bind ViewModel.IsBuiltInConfigEnabled, Mode=OneWay}"
-                                            Command="{x:Bind ViewModel.EditLocalPortCommand}" />
-                            <MenuFlyoutItem x:Uid="ControlPanel_ViewLogItem"
-                                            Text="查看日志"
-                                            Command="{x:Bind ViewModel.ShowLogsCommand}" />
-                            
-                            <MenuFlyoutSubItem x:Uid="ControlPanel_ProxySettingsItem"
-                                               Text="代理设置">
-                                <RadioMenuFlyoutItem x:Uid="ControlPanel_GlobalProxyItem"
-                                                     Text="全局代理"
-                                                     GroupName="ProxyModeGroup"
-                                                     IsChecked="{x:Bind ViewModel.IsGlobalProxyChecked, Mode=OneWay}"
-                                                     IsEnabled="{x:Bind ViewModel.IsModeToggleEnabled, Mode=OneWay}"
-                                                     Command="{x:Bind ViewModel.SetProxyModeCommand}"
-                                                     CommandParameter="system" />
-                                <RadioMenuFlyoutItem x:Uid="ControlPanel_NoProxyItem"
-                                                     Text="不接管代理"
-                                                     GroupName="ProxyModeGroup"
-                                                     IsChecked="{x:Bind ViewModel.IsNoTakeoverChecked, Mode=OneWay}"
-                                                     IsEnabled="{x:Bind ViewModel.IsModeToggleEnabled, Mode=OneWay}"
-                                                     Command="{x:Bind ViewModel.SetProxyModeCommand}"
-                                                     CommandParameter="manual" />
-                            </MenuFlyoutSubItem>
-                            <MenuFlyoutSeparator />
-                            <MenuFlyoutItem x:Uid="ControlPanel_ConfigProfilesItem"
-                                            Text="配置文件..."
-                                            Command="{x:Bind ViewModel.ShowConfigProfilesCommand}" />
-                            <MenuFlyoutSubItem x:Uid="ControlPanel_RoutingSettingsItem"
-                                               Text="路由设置"
-                                               IsEnabled="{x:Bind ViewModel.IsBuiltInConfigEnabled, Mode=OneWay}">
-                                <MenuFlyoutItem x:Uid="ControlPanel_RoutingGlobalItem"
-                                                Text="全局路由"
-                                                Command="{x:Bind ViewModel.SetRoutingModeCommand}"
-                                                CommandParameter="global" />
-                                <MenuFlyoutItem x:Uid="ControlPanel_RoutingSmartItem"
-                                                Text="智能分流"
-                                                Command="{x:Bind ViewModel.SetRoutingModeCommand}"
-                                                CommandParameter="smart" />
-                                <MenuFlyoutSeparator />
-                                <MenuFlyoutItem x:Uid="ControlPanel_CustomRulesItem"
-                                                Text="自定义规则..."
-                                                Command="{x:Bind ViewModel.ShowCustomRulesCommand}" />
-                                <MenuFlyoutItem x:Uid="ControlPanel_DnsItem"
-                                                Text="DNS设置"
-                                                Command="{x:Bind ViewModel.ShowDnsSettingsCommand}" />
-                            </MenuFlyoutSubItem>
-                        </MenuFlyout>
-                    </Button.Flyout>
                 </Button>
                 <!-- GitHub button -->
                 <Button Background="Transparent"

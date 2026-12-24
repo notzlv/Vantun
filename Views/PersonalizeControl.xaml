@@ -1,10 +1,11 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <UserControl x:Class="XrayUI.Views.PersonalizeControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:CommunityToolkit.WinUI.Controls"
              xmlns:helpers="using:XrayUI.Helpers"
+             xmlns:views="using:XrayUI.Views"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
@@ -19,19 +20,187 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <ScrollView VerticalScrollBarVisibility="Auto">
-        <StackPanel Spacing="20"
-                    Padding="0,0,12,24">
+    <Grid RowSpacing="16">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+        <Grid ColumnSpacing="24">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <TextBlock x:Uid="Settings_Title" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBox x:Name="Search" x:Uid="Settings_Search" Grid.Column="1" MaxWidth="420"
+                     HorizontalAlignment="Stretch" TextChanged="Search_Changed" />
+        </Grid>
+        <ScrollView x:Name="SettingsScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <StackPanel x:Name="Sections" Spacing="10" Padding="0,0,12,24">
+            <TextBlock x:Name="NoMatches" x:Uid="Settings_Empty" Visibility="Collapsed" />
 
-            <!-- ── Header ──────────────────────────────────────────────────── -->
-            <TextBlock x:Uid="Personalize_Header"
-                       Text="个性化设置"
-                       FontSize="20"
-                       FontWeight="SemiBold"
-                       Margin="0,0,0,4" />
+            <Border Tag="Recovery" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid ColumnSpacing="18">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Uid="Settings_Recovery" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Uid="Settings_RecoveryHelp" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <ToggleSwitch IsOn="{x:Bind Control.RecoveryEnabled, Mode=OneWay}" IsEnabled="{x:Bind Control.IsNotReapplying, Mode=OneWay}" Toggled="Recovery_Toggled" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <views:PingMethodPicker Tag="PingMethod" Method="{x:Bind Servers.LatencyTestMode, Mode=TwoWay}" />
+
+            <Border Tag="Tun" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid ColumnSpacing="18">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Uid="Settings_Tun" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Uid="Settings_TunHelp" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <ToggleSwitch IsOn="{x:Bind Control.IsTunMode, Mode=TwoWay}" IsEnabled="{x:Bind Control.IsTunToggleEnabled, Mode=OneWay}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Tag="Proxy" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid ColumnSpacing="18">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Uid="Settings_Proxy" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Uid="Settings_ProxyHelp" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <ToggleSwitch IsOn="{x:Bind Control.IsSystemProxyEnabled, Mode=OneWay}" IsEnabled="{x:Bind Control.IsModeToggleEnabled, Mode=OneWay}" Toggled="System_Toggled" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Tag="Port" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid ColumnSpacing="18">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Uid="Settings_Port" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Uid="Settings_PortHelp" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <Button x:Uid="Settings_Open" Command="{x:Bind Control.EditLocalPortCommand}" IsEnabled="{x:Bind Control.IsBuiltInConfigEnabled, Mode=OneWay}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Tag="Routing" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid ColumnSpacing="18">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Uid="Settings_Routing" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Uid="Settings_RoutingHelp" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <DropDownButton Content="{x:Bind Control.RoutingModeText, Mode=OneWay}" IsEnabled="{x:Bind Control.IsBuiltInConfigEnabled, Mode=OneWay}"><DropDownButton.Flyout><MenuFlyout><MenuFlyoutItem x:Uid="ControlPanel_RoutingSmartItem" Command="{x:Bind Control.SetRoutingModeCommand}" CommandParameter="smart"/><MenuFlyoutItem x:Uid="ControlPanel_RoutingGlobalItem" Command="{x:Bind Control.SetRoutingModeCommand}" CommandParameter="global"/></MenuFlyout></DropDownButton.Flyout></DropDownButton>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Tag="Rules" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid ColumnSpacing="18">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Uid="Settings_Rules" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Uid="Settings_RulesHelp" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <Button x:Uid="Settings_Open" Command="{x:Bind Control.ShowCustomRulesCommand}" IsEnabled="{x:Bind Control.IsBuiltInConfigEnabled, Mode=OneWay}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Tag="Dns" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid ColumnSpacing="18">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Uid="Settings_Dns" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Uid="Settings_DnsHelp" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <Button x:Uid="Settings_Open" Command="{x:Bind Control.ShowDnsSettingsCommand}" IsEnabled="{x:Bind Control.IsBuiltInConfigEnabled, Mode=OneWay}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Tag="Profile" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid ColumnSpacing="18">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Uid="Settings_Profile" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Uid="Settings_ProfileHelp" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <Button x:Uid="Settings_Open" Command="{x:Bind Control.ShowConfigProfilesCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Tag="Log" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid ColumnSpacing="18">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Uid="Settings_Log" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Uid="Settings_LogHelp" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <Button x:Uid="Settings_Open" Command="{x:Bind Control.ShowLogsCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Tag="Updates" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid ColumnSpacing="18">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Uid="Settings_Updates" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Uid="Settings_UpdatesHelp" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel Spacing="6"><Button x:Uid="Settings_Check" Command="{x:Bind Control.CheckForUpdatesCommand}" /><Button Content="{x:Bind Control.UpdateMenuText, Mode=OneWay}" Visibility="{x:Bind Control.UpdateBadgeVisibility, Mode=OneWay}" Command="{x:Bind Control.UpdateAppCommand}" /></StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Tag="Notify" Padding="16,12" CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid ColumnSpacing="18">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Uid="Settings_Notify" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Uid="Settings_NotifyHelp" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <ToggleSwitch IsOn="{x:Bind Control.UpdateNotificationsEnabled, Mode=OneWay}" Toggled="Notify_Toggled" />
+                    </StackPanel>
+                </Grid>
+            </Border>
 
             <!-- ── Theme ───────────────────────────────────────────────────── -->
-            <StackPanel Spacing="10">
+            <StackPanel Tag="Theme" Spacing="10">
 
                 <TextBlock x:Uid="Personalize_Theme"
                            Text="主题"
@@ -73,7 +242,7 @@
                 </controls:Segmented>
             </StackPanel>
             <!-- ── Backdrop ────────────────────────────────────────────────── -->
-            <StackPanel Spacing="10">
+            <StackPanel Tag="Backdrop" Spacing="10">
                 <TextBlock x:Uid="Personalize_Backdrop"
                            Text="背景效果"
                            FontSize="15"
@@ -87,7 +256,7 @@
                 </ComboBox>
             </StackPanel>
             <!-- ── Language & Region ───────────────────────────────────────── -->
-            <StackPanel Spacing="10">
+            <StackPanel Tag="Language" Spacing="10">
                 <TextBlock x:Uid="Personalize_LanguageLbl"
                            Text="语言和区域"
                            FontSize="15"
@@ -188,7 +357,7 @@
                 </InfoBar>
             </StackPanel>
             <!-- ── Protocol Colors ─────────────────────────────────────────── -->
-            <StackPanel Spacing="10">
+            <StackPanel Tag="Colors" Spacing="10">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -502,7 +671,7 @@
             </StackPanel>
 
             <!-- ── Startup ─────────────────────────────────────────────────── -->
-            <StackPanel Spacing="10">
+            <StackPanel Tag="Start" Spacing="10">
                 <TextBlock x:Uid="Personalize_Startup"
                            Text="启动选项"
                            FontSize="15"
@@ -618,7 +787,7 @@
             </StackPanel>
 
             <!-- Display settings -->
-            <StackPanel Spacing="10">
+            <StackPanel Tag="Display" Spacing="10">
                 <TextBlock x:Uid="Personalize_DisplaySettings"
                            Text="显示设置"
                            FontSize="15"
@@ -782,7 +951,7 @@
             </StackPanel>
 
             <!-- Hotkeys -->
-            <StackPanel Spacing="10">
+            <StackPanel Tag="Hotkeys" Spacing="10">
                 <TextBlock x:Uid="Personalize_Hotkeys"
                            Text="快捷键"
                            FontSize="15"
@@ -921,7 +1090,7 @@
             </StackPanel>
 
             <!-- Data management -->
-            <StackPanel Spacing="10">
+            <StackPanel Tag="Data" Spacing="10">
                 <TextBlock x:Uid="Personalize_DataManagement"
                            Text="备份和还原"
                            FontSize="15"
@@ -1045,5 +1214,6 @@
                     Content="完成" />
 
         </StackPanel>
-    </ScrollView>
+        </ScrollView>
+    </Grid>
 </UserControl>

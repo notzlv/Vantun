@@ -1025,7 +1025,7 @@
     <value>Доступность ИИ-сервисов</value>
   </data>
   <data name="ServerDetail_LatencyLabel.Text" xml:space="preserve">
-    <value>Задержка</value>
+    <value>Via Proxy GET</value>
   </data>
   <data name="ServerDetail_Entry" xml:space="preserve">
     <value>Вход</value>
@@ -1540,12 +1540,8 @@
     <value>Не найден wintun.dll
 Путь: {0}</value>
   </data>
-  <data name="ServerList_TestModeConnect.Text" xml:space="preserve">
-    <value>Задержка TCP</value>
-  </data>
-  <data name="ServerList_TestModeReal.Text" xml:space="preserve">
-    <value>Задержка реального соединения</value>
-  </data>
+  <data name="ServerList_TestModeConnect.Text" xml:space="preserve"><value>Напрямую · TCP</value></data>
+  <data name="ServerList_TestModeReal.Text" xml:space="preserve"><value>Через прокси · HTTP GET</value></data>
   <data name="Personalize_RoutingRegionTitle.Text" xml:space="preserve">
     <value>Регион</value>
   </data>
@@ -1604,4 +1600,117 @@
   <data name="Update_CheckTitle" xml:space="preserve"><value>Обновления Vantun</value></data>
   <data name="StoredData_ServerReadFailed" xml:space="preserve"><value>Список серверов не удалось расшифровать или прочитать. Исходный файл сохранён и не будет перезаписан.</value></data>
   <data name="StoredData_Title" xml:space="preserve"><value>Локальные данные Vantun</value></data>
+  <data name="Tun_OfferProxy" xml:space="preserve"><value>Для TUN нужны права администратора. Использовать системный прокси на этот сеанс? Некоторые приложения могут подключаться напрямую.</value></data>
+  <data name="Tun_UseProxy" xml:space="preserve"><value>Использовать прокси</value></data>
+  <data name="Latency_Cached" xml:space="preserve"><value>{0} · ранее</value></data>
+  <data name="Settings_Name" xml:space="preserve"><value>Настройки</value></data>
+  <data name="Settings_Title.Text" xml:space="preserve"><value>Настройки</value></data>
+  <data name="Settings_Search.PlaceholderText" xml:space="preserve"><value>Поиск настроек, например DNS или автозапуск</value></data>
+  <data name="Settings_Empty.Text" xml:space="preserve"><value>Совпадений нет. Попробуйте другое слово.</value></data>
+  <data name="Settings_Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="Settings_Check.Content" xml:space="preserve"><value>Проверить</value></data>
+  <data name="Settings_Open.Content" xml:space="preserve"><value>Открыть</value></data>
+  <data name="Settings_Recovery.Text" xml:space="preserve"><value>Автовосстановление связи</value></data>
+  <data name="Settings_RecoveryHelp.Text" xml:space="preserve"><value>Проверять доступ через прокси каждые 45 секунд. После повторных ошибок Google и Cloudflare перезапускать Xray на том же сервере. Для своих JSON-профилей проверяется только процесс.</value></data>
+  <data name="Settings_Tun.Text" xml:space="preserve"><value>Режим TUN</value></data>
+  <data name="Settings_TunHelp.Text" xml:space="preserve"><value>Перехватывает трафик приложений через виртуальный адаптер. Нужны права администратора. Для изменения отключитесь.</value></data>
+  <data name="Settings_Proxy.Text" xml:space="preserve"><value>Системный прокси</value></data>
+  <data name="Settings_ProxyHelp.Text" xml:space="preserve"><value>Без TUN передаёт Windows адрес локального прокси. Если выключить, настройте прокси в самих приложениях.</value></data>
+  <data name="Settings_Port.Text" xml:space="preserve"><value>Локальный порт и доступ по LAN</value></data>
+  <data name="Settings_PortHelp.Text" xml:space="preserve"><value>Порт HTTP и SOCKS для приложений на этом ПК. Для других устройств предусмотрен отдельный порт с паролем.</value></data>
+  <data name="Settings_Routing.Text" xml:space="preserve"><value>Маршрутизация</value></data>
+  <data name="Settings_RoutingHelp.Text" xml:space="preserve"><value>Умная учитывает регион и правила. Глобальная направляет интернет-трафик через сервер. Свой профиль JSON может заменить эти настройки.</value></data>
+  <data name="Settings_Rules.Text" xml:space="preserve"><value>Пользовательские правила</value></data>
+  <data name="Settings_RulesHelp.Text" xml:space="preserve"><value>Выберите домены и IP-адреса для прокси, прямого подключения или блокировки в умном режиме.</value></data>
+  <data name="Settings_Dns.Text" xml:space="preserve"><value>DNS и FakeDNS</value></data>
+  <data name="Settings_DnsHelp.Text" xml:space="preserve"><value>Настройте разрешение имён для прямых запросов и прокси. FakeDNS применяется только с TUN.</value></data>
+  <data name="Settings_Profile.Text" xml:space="preserve"><value>Профили Xray</value></data>
+  <data name="Settings_ProfileHelp.Text" xml:space="preserve"><value>Отдельная конфигурация JSON для TUN и прокси. Включённый профиль управляет портом, DNS и маршрутизацией.</value></data>
+  <data name="Settings_Log.Text" xml:space="preserve"><value>Журнал подключения</value></data>
+  <data name="Settings_LogHelp.Text" xml:space="preserve"><value>Сообщения ядра и попытки восстановления. Для проверки конкретного сервера нажмите на него правой кнопкой и выберите «Диагностика».</value></data>
+  <data name="Settings_Updates.Text" xml:space="preserve"><value>Обновления Vantun</value></data>
+  <data name="Settings_UpdatesHelp.Text" xml:space="preserve"><value>Проверить версии на GitHub. Установка выполняется вручную.</value></data>
+  <data name="Settings_Notify.Text" xml:space="preserve"><value>Уведомления о версиях</value></data>
+  <data name="Settings_NotifyHelp.Text" xml:space="preserve"><value>Автоматически проверять обновления при запуске и показывать отметку на шестерёнке.</value></data>
+  <data name="Health_Offline" xml:space="preserve"><value>Нет сети</value></data>
+  <data name="Health_CoreExited" xml:space="preserve"><value>Xray остановлен</value></data>
+  <data name="Health_TunMissing" xml:space="preserve"><value>Нет адаптера TUN</value></data>
+  <data name="Health_NoResponse" xml:space="preserve"><value>Нет ответа</value></data>
+  <data name="Health_Retry" xml:space="preserve"><value>Повтор через {0} с</value></data>
+  <data name="Health_RetryFailed" xml:space="preserve"><value>Сбой запуска</value></data>
+  <data name="Health_Stopped" xml:space="preserve"><value>Проверьте журнал</value></data>
+  <data name="Health_Verify" xml:space="preserve"><value>Проверка сети</value></data>
+  <data name="Diag_Title" xml:space="preserve"><value>Диагностика</value></data>
+  <data name="Diag_Duplicates" xml:space="preserve"><value>У {0} записей Shadowsocks одинаковые параметры подключения. Разные названия сами по себе не переключают страну.</value></data>
+  <data name="Diag_Help" xml:space="preserve"><value>DNS и TCP проверяются через текущий маршрут Windows. Google и Cloudflare проверяются через выбранный сервер. Можно запросить адрес HEAD у подписки и проверить его вместе с сайтами.</value></data>
+  <data name="Diag_Run" xml:space="preserve"><value>Проверить</value></data>
+  <data name="Diag_Hint" xml:space="preserve"><value>Узнать адрес проверки у провайдера</value></data>
+  <data name="Diag_NoHint" xml:space="preserve"><value>Подписка не указала подходящий адрес HEAD или не ответила.</value></data>
+  <data name="Diag_Good" xml:space="preserve"><value>Оба внешних сайта ответили через сервер.</value></data>
+  <data name="Diag_Partial" xml:space="preserve"><value>Прокси работает. Одна из контрольных точек не вернула ожидаемый ответ 204.</value></data>
+  <data name="Diag_OnlyEntry" xml:space="preserve"><value>Входной узел ответил, но выход к внешним сайтам не подтверждён.</value></data>
+  <data name="Diag_Failed" xml:space="preserve"><value>Выход через этот профиль не подтверждён. Проверьте конфигурацию и повторите тест.</value></data>
+  <data name="Check_Timeout" xml:space="preserve"><value>Тайм-аут</value></data>
+  <data name="Check_Dns" xml:space="preserve"><value>Имя не разрешено</value></data>
+  <data name="Check_Refused" xml:space="preserve"><value>Соединение отклонено</value></data>
+  <data name="Check_Transport" xml:space="preserve"><value>Ошибка соединения или прокси</value></data>
+  <data name="Check_Tls" xml:space="preserve"><value>Ошибка TLS</value></data>
+  <data name="Check_Core" xml:space="preserve"><value>Xray не запустил проверку</value></data>
+  <data name="Check_Skipped" xml:space="preserve"><value>Пропущено</value></data>
+  <data name="Search_Theme" xml:space="preserve"><value>Тема Светлая Тёмная Системная Theme</value></data>
+  <data name="Search_Backdrop" xml:space="preserve"><value>Эффект фона Акрил Backdrop</value></data>
+  <data name="Search_Language" xml:space="preserve"><value>Язык и регион Язык приложения Выберите язык интерфейса Перезапустите Vantun для применения изменений Перезапустить Регион Китай Россия Иран Регион маршрутизации Language</value></data>
+  <data name="Search_Colors" xml:space="preserve"><value>Цвета протоколов Сбросить Другие протоколы Этот цвет используется для остальных протоколов Настройте цвет каждого протокола Colors</value></data>
+  <data name="Search_Start" xml:space="preserve"><value>Автозапуск Запускать вместе с Windows Автоматически запускать Vantun Подключаться после запуска Подключаться к последнему серверу в режиме прокси При автозапуске При ручном запуске Start</value></data>
+  <data name="Search_Display" xml:space="preserve"><value>Отображение Информация о сервере Выберите, что отображать в карточке сервера Задержка Показывать задержку в карточке сервера Доступность ИИ-сервисов Показывать доступность ИИ-сервисов в карточке Группа Показывать группу подписки в карточке сервера Раскрывать фильтры при запуске По умолчанию показывать параметры группировки и сортировки Применено. Нажмите «Готово» ниже для сохранения Display</value></data>
+  <data name="Search_Hotkeys" xml:space="preserve"><value>Горячие клавиши Горячие клавиши управления Быстрый доступ к основным функциям с клавиатуры Подключить / отключить прокси Восстановить окно из трея Сменить режим маршрутизации Hotkeys</value></data>
+  <data name="Search_Data" xml:space="preserve"><value>Импорт и экспорт Готово Импорт и экспорт данных Сохраните или восстановите серверы и правила. Резервная копия может содержать пароли и личные ссылки подписок. Не публикуйте её. Экспорт Импорт Восстановить из копии Импортировать конфигурацию Clash Очистить все данные Удалить все серверы, подписки, правила и настройки, вернув значения по умолчанию Очистить данные Data</value></data>
+  <data name="Search_Recovery" xml:space="preserve"><value>Автовосстановление связи Проверять доступ через прокси каждые 45 секунд. После повторных ошибок Google и Cloudflare перезапускать Xray на том же сервере. Для своих JSON-профилей проверяется только процесс. Recovery reconnect переподключение восстановление авто</value></data>
+  <data name="Search_Tun" xml:space="preserve"><value>Режим TUN Перехватывает трафик приложений через виртуальный адаптер. Нужны права администратора. Для изменения отключитесь. Tun тун тюн VPN</value></data>
+  <data name="Search_Proxy" xml:space="preserve"><value>Системный прокси Без TUN передаёт Windows адрес локального прокси. Если выключить, настройте прокси в самих приложениях. Proxy прокси</value></data>
+  <data name="Search_Port" xml:space="preserve"><value>Локальный порт и доступ по LAN Порт HTTP и SOCKS для приложений на этом ПК. Для других устройств предусмотрен отдельный порт с паролем. Port </value></data>
+  <data name="Search_Routing" xml:space="preserve"><value>Маршрутизация Умная учитывает регион и правила. Глобальная направляет интернет-трафик через сервер. Свой профиль JSON может заменить эти настройки. Routing маршрут</value></data>
+  <data name="Search_Rules" xml:space="preserve"><value>Пользовательские правила Выберите домены и IP-адреса для прокси, прямого подключения или блокировки в умном режиме. Rules </value></data>
+  <data name="Search_Dns" xml:space="preserve"><value>DNS и FakeDNS Настройте разрешение имён для прямых запросов и прокси. FakeDNS применяется только с TUN. Dns днс</value></data>
+  <data name="Search_Profile" xml:space="preserve"><value>Профили Xray Отдельная конфигурация JSON для TUN и прокси. Включённый профиль управляет портом, DNS и маршрутизацией. Profile </value></data>
+  <data name="Search_Log" xml:space="preserve"><value>Журнал подключения Сообщения ядра и попытки восстановления. Для проверки конкретного сервера нажмите на него правой кнопкой и выберите «Диагностика». Log диагностика логи ping пинг</value></data>
+  <data name="Search_Updates" xml:space="preserve"><value>Обновления Vantun Проверить версии на GitHub. Установка выполняется вручную. Updates </value></data>
+  <data name="Search_Notify" xml:space="preserve"><value>Уведомления о версиях Автоматически проверять обновления при запуске и показывать отметку на шестерёнке. Notify </value></data>
+  <data name="Health_Port" xml:space="preserve"><value>Порт занят. Закройте приложение, занявшее его, или выберите другой локальный порт в настройках.</value></data>
+  <data name="Sites_Title.Text" xml:space="preserve"><value>Состояние сервисов</value></data>
+  <data name="Sites_Run" xml:space="preserve"><value>Проверить</value></data>
+  <data name="Sites_Help" xml:space="preserve"><value>Проверка главных страниц через выбранный сервер, без входа в аккаунт.</value></data>
+  <data name="Sites_Result" xml:space="preserve"><value>Отклик без явных ограничений: {0} из {1} · {2}. Подробности при наведении.</value></data>
+  <data name="Sites_Available" xml:space="preserve"><value>Главная страница ответила. Вход в аккаунт и функции сервиса не проверялись.</value></data>
+  <data name="Sites_Restricted" xml:space="preserve"><value>Требуется вход или сайт ограничивает доступ. Причина может не зависеть от региона.</value></data>
+  <data name="Sites_Redirect" xml:space="preserve"><value>Перенаправление, доступ не подтверждён</value></data>
+  <data name="Sites_Unclear" xml:space="preserve"><value>Доступ не подтверждён</value></data>
+  <data name="Sites_Failed" xml:space="preserve"><value>Ошибка соединения или тайм-аут</value></data>
+  <data name="Sites_Challenge" xml:space="preserve"><value>Сайт запросил проверку браузера. Доступ к сервису не подтверждён.</value></data>
+  <data name="Sites_Elapsed" xml:space="preserve"><value>{0} мс</value></data>
+  <data name="Sites_Idle" xml:space="preserve"><value>Не проверен</value></data>
+  <data name="Sites_CompactFailed" xml:space="preserve"><value>Нет ответа</value></data>
+  <data name="Sites_CompactRestricted" xml:space="preserve"><value>Ограничен</value></data>
+  <data name="Sites_CompactRedirect" xml:space="preserve"><value>Переход</value></data>
+  <data name="Sites_CompactUnclear" xml:space="preserve"><value>Неясно</value></data>
+  <data name="Sites_EvidenceGeminiShell" xml:space="preserve"><value>Страница ответила, но доступ к чату Gemini не подтверждён.</value></data>
+  <data name="Sites_EvidenceSignInRequired" xml:space="preserve"><value>Требуется вход в аккаунт. Без входа доступ к сервису не подтверждён.</value></data>
+  <data name="Sites_EvidenceRegionRestricted" xml:space="preserve"><value>Страница сообщает о региональном ограничении доступа.</value></data>
+  <data name="Toolbar_RefreshOne" xml:space="preserve"><value>Обновить подписку «{0}»</value></data>
+  <data name="Toolbar_SelectSub" xml:space="preserve"><value>Выбери группу подписки или сервер из неё для обновления.</value></data>
+  <data name="Toolbar_Refreshed" xml:space="preserve"><value>Подписка «{0}» обновлена.</value></data>
+  <data name="Toolbar_RefreshFailed" xml:space="preserve"><value>Не удалось обновить подписку «{0}». Подробности в управлении подписками.</value></data>
+  <data name="Toolbar_PingHint" xml:space="preserve"><value>Измерить пинг видимых серверов. Правой кнопкой выбери метод.</value></data>
+  <data name="ServerList_TestModeHead.Text" xml:space="preserve"><value>Через прокси · HTTP HEAD</value></data>
+  <data name="ServerList_TestModeIcmp.Text" xml:space="preserve"><value>Напрямую · ICMP</value></data>
+  <data name="Settings_PingMethod.Text" xml:space="preserve"><value>Метод проверки пинга</value></data>
+  <data name="Search_PingMethod" xml:space="preserve"><value>метод проверка пинг задержка сервер тест tcp icmp http head get через прокси</value></data>
+  <data name="PingMethod_Name_real" xml:space="preserve"><value>Через прокси · GET</value></data>
+  <data name="PingMethod_Name_head" xml:space="preserve"><value>Через прокси · HEAD</value></data>
+  <data name="PingMethod_Name_connect" xml:space="preserve"><value>TCP до порта</value></data>
+  <data name="PingMethod_Name_icmp" xml:space="preserve"><value>ICMP до узла</value></data>
+  <data name="PingMethod_Help_real" xml:space="preserve"><value>По умолчанию. Время до ответа контрольного сайта по HTTPS через выбранный сервер. Отправляется GET; нужен ответ 204.</value></data>
+  <data name="PingMethod_Help_head" xml:space="preserve"><value>Тот же маршрут через прокси, но запрашиваются только заголовки (HEAD). Нужен ответ 204.</value></data>
+  <data name="PingMethod_Help_connect" xml:space="preserve"><value>Проверяет TCP-порт входного узла по маршруту Windows, не через выбранный прокси. Для UDP-серверов не подходит. Не подтверждает доступ в интернет.</value></data>
+  <data name="PingMethod_Help_icmp" xml:space="preserve"><value>Измеряет ответ узла на системный ping, не через выбранный прокси. ICMP может быть заблокирован даже у рабочего сервера.</value></data>
 </root>

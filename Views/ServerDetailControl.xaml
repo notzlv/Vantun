@@ -52,16 +52,19 @@
                              Right margin keeps long names clear of the copy button. -->
                         <StackPanel Spacing="4"
                                     Margin="0,0,40,0">
-                            <TextBlock FontSize="16"
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Image Width="24" Height="18" Margin="0,0,9,0" VerticalAlignment="Center" Source="{x:Bind views:ServerDetailControl.Flag(ViewModel.SelectedName), Mode=OneWay}" Visibility="{x:Bind views:ServerDetailControl.FlagVisibility(ViewModel.SelectedName), Mode=OneWay}" />
+                            <TextBlock Grid.Column="1" FontSize="16"
                                        FontWeight="SemiBold"
                                        TextWrapping="WrapWholeWords"
                                        AutomationProperties.Name="{x:Bind ViewModel.SelectedNameAutomationText, Mode=OneWay}">
-                                <Run Text="{x:Bind ViewModel.SelectedName, Mode=OneWay}" />
+                                <Run Text="{x:Bind views:ServerDetailControl.DisplayName(ViewModel.SelectedName), Mode=OneWay}" />
                                 <Run Text="{x:Bind ViewModel.FavoriteGlyph, Mode=OneWay}"
                                      FontFamily="{ThemeResource SymbolThemeFontFamily}"
                                      FontSize="14"
                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </TextBlock>
+                            </Grid>
                             <!-- Grid, not a horizontal StackPanel: a StackPanel measures children
                                  with unbounded width, so the link's TextTrimming would never fire
                                  and a long subscription name would just run off the card. -->
@@ -90,6 +93,44 @@
                             </Grid>
                         </StackPanel>
 
+                        <!-- Latency row -->
+                        <Grid ColumnDefinitions="*,Auto,Auto"
+                              ColumnSpacing="12"
+                              VerticalAlignment="Center"
+                              Visibility="{x:Bind ViewModel.LatencyVisibility, Mode=OneWay}">
+                            <TextBlock x:Uid="ServerDetail_LatencyLabel"
+                                       Text="网络延迟"
+                                       FontSize="13"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       VerticalAlignment="Center" />
+
+                            <TextBlock Grid.Column="1"
+                                       Text="{x:Bind ViewModel.LatencyText, Mode=OneWay}"
+                                       FontSize="20"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,8,0" />
+
+                            <Button x:Name="RetestLatencyButton"
+                                    Grid.Column="2"
+                                    Command="{x:Bind ViewModel.TestLatencyCommand}"
+                                    IsEnabled="{x:Bind ViewModel.CanTestLatency, Mode=OneWay}"
+                                    Background="Transparent"
+                                    BorderBrush="Transparent"
+                                    Padding="8"
+                                    VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE895;"
+                                          FontSize="16" />
+                            </Button>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock x:Uid="Sites_Title" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="15" />
+                            <Button x:Name="CheckSites" Grid.Column="1" Click="CheckSites_Click" FontSize="13" Padding="12,4" />
+                        </Grid>
+                        <Grid x:Name="SiteGrid" RowSpacing="6" ColumnSpacing="7" />
+                        <TextBlock x:Name="SiteSummary" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Border Height="1" Background="{ThemeResource ControlStrokeColorDefaultBrush}" />
                         <Grid
                             ColumnSpacing="12"
                             RowSpacing="10">
@@ -415,36 +456,6 @@
 
                             </Grid>
                         </StackPanel>
-                        <!-- Latency row -->
-                        <Grid ColumnDefinitions="*,Auto,Auto"
-                              ColumnSpacing="12"
-                              VerticalAlignment="Center"
-                              Visibility="{x:Bind ViewModel.LatencyVisibility, Mode=OneWay}">
-                            <TextBlock x:Uid="ServerDetail_LatencyLabel"
-                                       Text="网络延迟"
-                                       FontSize="13"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                       VerticalAlignment="Center" />
-
-                            <TextBlock Grid.Column="1"
-                                       Text="{x:Bind ViewModel.LatencyText, Mode=OneWay}"
-                                       FontSize="20"
-                                       FontWeight="SemiBold"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,8,0" />
-
-                            <Button x:Name="RetestLatencyButton"
-                                    Grid.Column="2"
-                                    Command="{x:Bind ViewModel.TestLatencyCommand}"
-                                    IsEnabled="{x:Bind ViewModel.CanTestLatency, Mode=OneWay}"
-                                    Background="Transparent"
-                                    BorderBrush="Transparent"
-                                    Padding="8"
-                                    VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE895;"
-                                          FontSize="16" />
-                            </Button>
-                        </Grid>
 
                     </StackPanel>
                     <controls:CopyButton x:Name="CopyShareLinkButton"

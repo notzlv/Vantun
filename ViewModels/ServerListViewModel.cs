@@ -111,8 +111,43 @@ namespace XrayUI.ViewModels
 
         // ── Grouping state ────────────────────────────────────────────────────
         private bool _suppressRebuild;
+        private bool _preferencesReady;
+        private string? _restoreGroup;
+        private LatencyCache _latency = new();
+
+        private async Task SavePreferencesAsync()
+        {
+            if (!_preferencesReady || _rebuildAllInProgress) return;
+            try
+            {
+                var settings = await _settings.LoadSettingsAsync();
+                var prefs = settings.Preferences;
+                var group = SelectedChip == null ? prefs.Group : ChipKey(SelectedChip);
+                var sort = SortMode.ToString();
+                if (prefs.Group == group && prefs.Sort == sort && prefs.Probe == LatencyTestMode) return;
+                prefs.Group = group;
+                prefs.Sort = sort;
+                prefs.Probe = LatencyTestMode;
+                await _settings.SaveSettingsAsync(settings);
+            }
+            catch (Exception ex) { Debug.WriteLine($"List preferences save failed: {ex.Message}"); }
+        }
+
+        private void RestoreMeasurements(IEnumerable<ServerEntry> servers)
+        {
+            var now = DateTimeOffset.UtcNow;
+            foreach (var server in servers)
+            {
+                var ms = _latency.Read(server.Id, LatencyTestMode, now);
+                server.IsCachedLatency = ms.HasValue;
+                server.LatencyMs = ms;
+            }
+        }
+
+        private Task SaveMeasurementsAsync() =>
+            _settings.SaveLatencyAsync(_latency.Snapshot(Servers, DateTimeOffset.UtcNow));
         // True while RebuildAll is mid-flight. RebuildGroupChips recreates every chip
-        // object, so re-asserting SelectedChip (and the latency-sort fallback) would
+        // object, so re-asserting SelectedChip would
         // otherwise fire RebuildGroupedView again right before RebuildAll's own final
         // call — rebuilding the visible list twice per change, and each extra Clear()
         // bounces SelectedServer, which cancels/restarts the detail pane's latency probe.
@@ -178,24 +213,21 @@ namespace XrayUI.ViewModels
 
         partial void OnSelectedChipChanged(ServerGroupChip? value)
         {
+            NotifyToolbarState();
             OnPropertyChanged(nameof(CanSortByActive));
 
-            // When leaving the All chip while sorting by active server, fall back to default
-            // to avoid a disabled menu item remaining checked.
-            if (SortMode == ServerSortMode.Active && !CanSortByActive)
-            {
-                SortMode = ServerSortMode.Default;
-                return;
-            }
-
-            if (!_rebuildAllInProgress)
-                RebuildGroupedView();
+            if (_rebuildAllInProgress || value == null) return;
+            if (!_searchSelectingAll) _ = SavePreferencesAsync();
+            // Active-first ordering applies only in All. Keep the requested sort across groups.
+            OnPropertyChanged(nameof(IsSortActive));
+            OnPropertyChanged(nameof(IsSortDefault));
+            RebuildGroupedView();
             OnPropertyChanged(nameof(CanReorderInCurrentChip));
         }
 
         public bool CanReorderInCurrentChip =>
             string.IsNullOrWhiteSpace(SearchQuery)
-            && SortMode == ServerSortMode.Default
+            && IsSortDefault
             && VisibleServers.Count > 1
             && !HasMultipleSelectedServers;
 
@@ -206,6 +238,7 @@ namespace XrayUI.ViewModels
         {
             OnPropertyChanged(nameof(IsSortDefault));
             OnPropertyChanged(nameof(IsSortActive));
+            _ = SavePreferencesAsync();
             OnPropertyChanged(nameof(IsSortProtocol));
             OnPropertyChanged(nameof(IsSortLatency));
             OnPropertyChanged(nameof(CanReorderInCurrentChip));
@@ -217,21 +250,18 @@ namespace XrayUI.ViewModels
         // promote a single active server to the top of the subset.
         public bool CanSortByActive => SelectedChip?.Kind == ServerGroupChip.ChipKind.All;
 
-        // Latency sorting is only meaningful once at least one server has been probed;
-        // before the first "test all" sweep there is nothing to order by, so the menu
-        // item stays disabled (with an explanatory tooltip), mirroring CanSortByActive.
-        public bool CanSortByLatency => Servers.Any(s => s.LatencyMs.HasValue);
+        public bool CanSortByLatency => Servers.Count > 0;
 
         // Shadow props for RadioMenuFlyoutItem.IsChecked TwoWay binding.
         public bool IsSortDefault
         {
-            get => SortMode == ServerSortMode.Default;
+            get => SortMode == ServerSortMode.Default || (SortMode == ServerSortMode.Active && !CanSortByActive);
             set { if (value) SortMode = ServerSortMode.Default; }
         }
 
         public bool IsSortActive
         {
-            get => SortMode == ServerSortMode.Active;
+            get => SortMode == ServerSortMode.Active && CanSortByActive;
             set { if (value) SortMode = ServerSortMode.Active; }
         }
 
@@ -260,10 +290,15 @@ namespace XrayUI.ViewModels
         [ObservableProperty]
         public partial string? SearchQuery { get; set; }
 
+        private bool _searchSelectingAll;
         partial void OnSearchQueryChanged(string? value)
         {
-            if (!string.IsNullOrWhiteSpace(value) && SelectAllGroup())
-                return;
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                _searchSelectingAll = true;
+                try { if (SelectAllGroup()) return; }
+                finally { _searchSelectingAll = false; }
+            }
 
             RebuildGroupedView();
         }
@@ -411,7 +446,15 @@ namespace XrayUI.ViewModels
         {
             var listTask     = _settings.LoadServersAsync();
             var settingsTask = _settings.LoadSettingsAsync();
-            await Task.WhenAll(listTask, settingsTask);
+            var latencyTask = _settings.LoadLatencyAsync();
+            await Task.WhenAll(listTask, settingsTask, latencyTask);
+            _preferencesReady = false;
+            var prefs = settingsTask.Result.Preferences;
+            _restoreGroup = prefs.Group;
+            _latency = latencyTask.Result;
+            LatencyTestMode = prefs.Probe;
+            RestoreMeasurements(listTask.Result);
+            SortMode = Enum.TryParse<ServerSortMode>(prefs.Sort, out var sort) ? sort : ServerSortMode.Default;
             if (_settings.ServerReadFailed)
                 await _dialogs.ShowErrorAsync(Loc.GetString("StoredData_Title"), Loc.GetString("StoredData_ServerReadFailed"));
 
@@ -425,13 +468,14 @@ namespace XrayUI.ViewModels
                     Servers.Add(s);
             });
 
-            if (Servers.Count > 0 && SelectedServer == null)
+            _preferencesReady = true;
+            if (VisibleServers.Count > 0 && SelectedServer == null)
             {
                 var lastId = settingsTask.Result.LastSelectedServerId;
                 SelectedServer = (!string.IsNullOrEmpty(lastId)
-                    ? Servers.FirstOrDefault(x => string.Equals(x.Id, lastId, StringComparison.Ordinal))
+                    ? VisibleServers.FirstOrDefault(x => string.Equals(x.Id, lastId, StringComparison.Ordinal))
                     : null)
-                    ?? Servers[0];
+                    ?? VisibleServers[0];
             }
             ServersChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -464,7 +508,7 @@ namespace XrayUI.ViewModels
         public void RevealServer(ServerEntry server)
         {
             SearchQuery = string.Empty;
-            SelectAllGroup();
+            if (!VisibleServers.Contains(server)) SelectAllGroup();
             SelectedServer = server;
             RevealSelectionRequested?.Invoke(this, EventArgs.Empty);
         }
@@ -528,13 +572,6 @@ namespace XrayUI.ViewModels
             _rebuildAllInProgress = true;
             try
             {
-                // If the server set changed out from under a latency sort (e.g. a subscription
-                // refresh or preset import replaced entries with fresh, untested ones), the
-                // sort has nothing to order by — fall back to Default so the menu doesn't keep
-                // a now-disabled item checked, mirroring the Active-chip guard.
-                if (SortMode == ServerSortMode.Latency && !CanSortByLatency)
-                    SortMode = ServerSortMode.Default;
-
                 OnPropertyChanged(nameof(CanSortByLatency));
                 OnPropertyChanged(nameof(IsSortDefault));
                 OnPropertyChanged(nameof(IsSortLatency));
@@ -579,7 +616,8 @@ namespace XrayUI.ViewModels
                 _knownSubscriptions.Where(k => !string.IsNullOrEmpty(k.Id)).Select(k => k.Id!),
                 StringComparer.Ordinal);
 
-            var previouslySelectedKey = ChipKey(SelectedChip);
+            var previouslySelectedKey = _restoreGroup ?? ChipKey(SelectedChip);
+            _restoreGroup = null;
             GroupChips.Clear();
 
             GroupChips.Add(new ServerGroupChip
@@ -643,6 +681,8 @@ namespace XrayUI.ViewModels
                 SelectedChip = toSelect;
             }
 
+            OnPropertyChanged(nameof(IsSortActive));
+            OnPropertyChanged(nameof(IsSortDefault));
             OnPropertyChanged(nameof(IsChipBarVisible));
             OnPropertyChanged(nameof(IsFilterBarVisible));
         }
@@ -699,7 +739,7 @@ namespace XrayUI.ViewModels
             var filtered = candidates.Where(MatchesSearch);
             IEnumerable<ServerEntry> ordered = SortMode switch
             {
-                ServerSortMode.Active =>
+                ServerSortMode.Active when CanSortByActive =>
                     filtered.OrderBy(s => s.IsActive ? 0 : 1),
                 ServerSortMode.Protocol =>
                     filtered.OrderBy(s => s.Protocol ?? string.Empty, StringComparer.OrdinalIgnoreCase),
@@ -725,6 +765,7 @@ namespace XrayUI.ViewModels
                 SelectedServer = previousSelection;
             }
 
+            OnPropertyChanged(nameof(CanToolbarPing));
             OnPropertyChanged(nameof(CanReorderInCurrentChip));
         }
 
@@ -764,6 +805,7 @@ namespace XrayUI.ViewModels
 
         private void NotifyServerActionStateChanged()
         {
+            NotifyToolbarState();
             OnPropertyChanged(nameof(IsSelectedServerLocked));
             OnPropertyChanged(nameof(SelectedServerCount));
             OnPropertyChanged(nameof(HasMultipleSelectedServers));
@@ -777,6 +819,7 @@ namespace XrayUI.ViewModels
         private void NotifySelectedServerRunStateChanged()
         {
             OnPropertyChanged(nameof(CanRunSelectedServer));
+            OnPropertyChanged(nameof(CanToolbarPing));
         }
 
         // ── Latency batch test ────────────────────────────────────────────────
@@ -786,22 +829,33 @@ namespace XrayUI.ViewModels
         [ObservableProperty]
         public partial bool IsTestingLatencies { get; private set; }
 
+        partial void OnIsTestingLatenciesChanged(bool value) => OnPropertyChanged(nameof(CanToolbarPing));
+
         // Business code (CLAUDE.md convention), set from the test button's right-click menu:
         //   "connect" → TCP handshake to the server endpoint (no core needed)
         //   "real"    → HTTP round-trip routed through a throwaway xray core (v2rayN "real delay")
-        // Seeded to "real" in the ctor — a TCP handshake says nothing about whether the node
-        // actually proxies traffic, so the useful number is the default. Keep the ctor seed and
-        // TestModeRealItem's IsChecked in ServerListControl.xaml in sync.
+        // Default to the HTTP probe until saved preferences have loaded.
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsConnectProbe))]
+        [NotifyPropertyChangedFor(nameof(IsRealProbe))]
+        [NotifyPropertyChangedFor(nameof(IsHeadProbe))]
+        [NotifyPropertyChangedFor(nameof(IsIcmpProbe))]
         public partial string LatencyTestMode { get; set; }
+        public bool IsConnectProbe => LatencyTestMode == "connect";
+        public bool IsRealProbe => LatencyTestMode == "real";
+        public bool IsHeadProbe => LatencyTestMode == "head";
+        public bool IsIcmpProbe => LatencyTestMode == "icmp";
 
-		// Probes Probes Current group latency and writes the result onto each ServerEntry: the
-		// round-trip ms on success, or -1 for any failure (timeout/unreachable, shown as a
-		// single red label). The async command auto-disables while running, so the button is
-		// inert until the sweep finishes; results stream into the rows as each probe completes.
-		// LatencyTestMode picks the probe: "connect" = direct TCP handshake to the endpoint;
-		// "real" = a real HTTP round-trip through a throwaway xray core (v2rayN "real delay").
-		[RelayCommand]
+        partial void OnLatencyTestModeChanged(string value)
+        {
+            if (!_preferencesReady) return;
+            RestoreMeasurements(Servers);
+            if (SortMode == ServerSortMode.Latency) RebuildGroupedView();
+            _ = SavePreferencesAsync();
+        }
+
+        // Show each result as it arrives, then sort and persist the batch once.
+        [RelayCommand]
         private async Task TestAllLatencies()
         {
             var servers = VisibleServers.Where(CanRunServer).ToList();
@@ -809,7 +863,6 @@ namespace XrayUI.ViewModels
 			if (servers.Count == 0) return;
 
             IsTestingLatencies = true;
-            _latencySortUnlocked = false;
             _latencySortRefreshPending = false;
             try
             {
@@ -828,22 +881,26 @@ namespace XrayUI.ViewModels
 
                 if (refreshLatencySort)
                     RebuildGroupedView();
+                await SaveMeasurementsAsync();
             }
         }
 
         // The probe LatencyTestMode picks. Both are handed the whole list (Servers) next to the
         // nodes under test: a chain resolves its hops from it, and a hop may sit outside them.
-        private Task ProbeLatenciesAsync(List<ServerEntry> servers) =>
-            LatencyTestMode == "real"
-                ? TestRealLatenciesAsync(servers)
-                : TestConnectLatenciesAsync(servers);
+        private Task ProbeLatenciesAsync(List<ServerEntry> servers)
+        {
+            var mode = ProbeMethods.Normalize(LatencyTestMode); // Snapshot before the first await.
+            return ProbeMethods.ViaProxy(mode)
+                ? _realLatencyProbe.ProbeAllAsync(servers, Servers, (s, ms) => ApplyLatencyResult(s, mode, ms), head: mode == "head")
+                : TestConnectLatenciesAsync(servers, mode);
+        }
 
         // "connect" mode: direct TCP-handshake probe to each server endpoint, in parallel
         // (capped concurrency). No proxy core involved.
-        private async Task TestConnectLatenciesAsync(List<ServerEntry> servers)
+        private async Task TestConnectLatenciesAsync(List<ServerEntry> servers, string mode)
         {
             using var throttle = new SemaphoreSlim(MaxConcurrentProbes);
-            var timeout = TimeSpan.FromSeconds(3);
+            var nodes = Servers.ToArray();
 
             var tasks = servers.Select(async server =>
             {
@@ -853,10 +910,8 @@ namespace XrayUI.ViewModels
                     // ProbeAsync is already async I/O, awaited directly (no Task.Run hop). No
                     // ConfigureAwait(false): the continuation resumes on the UI thread (WinUI
                     // sync context), so ApplyLatencyResult's bound updates are safe.
-                    var result = await _latencyProbe.ProbeAsync(server, Servers, timeout);
-                    ApplyLatencyResult(server, result.Status == LatencyProbeStatus.Success
-                        ? result.Milliseconds ?? -1
-                        : -1);
+                    var result = await MeasureEndpointAsync(server, nodes, mode, CancellationToken.None);
+                    ApplyLatencyResult(server, mode, result);
                 }
                 finally
                 {
@@ -870,8 +925,17 @@ namespace XrayUI.ViewModels
         // "real" mode: route a real HTTP request through each server via a dedicated throwaway
         // xray core. Works even when nothing is connected and never touches the live session.
         // ProbeAllAsync marshals ApplyLatencyResult back onto the UI thread.
-        private Task TestRealLatenciesAsync(List<ServerEntry> servers)
-            => _realLatencyProbe.ProbeAllAsync(servers, Servers, ApplyLatencyResult);
+        internal Task<int> MeasureDetailAsync(ServerEntry server, ServerEntry[] nodes, string mode, CancellationToken ct)
+            => ProbeMethods.ViaProxy(mode)
+                ? _realLatencyProbe.MeasureOneAsync(server, nodes, ct, head: mode == "head")
+                : MeasureEndpointAsync(server, nodes, mode, ct);
+
+        private async Task<int> MeasureEndpointAsync(ServerEntry server, ServerEntry[] nodes, string mode, CancellationToken ct)
+        {
+            var result = await _latencyProbe.ProbeAsync(server, nodes, TimeSpan.FromSeconds(3), icmp: mode == "icmp", cancellationToken: ct);
+            return result.Status == LatencyProbeStatus.Success ? result.Milliseconds ?? -2
+                : result.Status == LatencyProbeStatus.Timeout ? -1 : -2;
+        }
 
         // Single-node test from a row's context menu, through the toolbar sweep's own probe so
         // the two numbers compare. Progress shows only on the row (ServerEntry.IsTestingLatency):
@@ -882,6 +946,7 @@ namespace XrayUI.ViewModels
             if (server is null || !CanTestServerLatency(server))
                 return;
 
+            var mode = LatencyTestMode;
             server.IsTestingLatency = true;
             try
             {
@@ -891,11 +956,12 @@ namespace XrayUI.ViewModels
             {
                 // Fired from a menu click nobody awaits: a throw here would take the app down.
                 Debug.WriteLine($"[Latency] Single-node test failed for {server.Id}: {ex}");
-                ApplyLatencyResult(server, -1);
+                ApplyLatencyResult(server, mode, -2);
             }
             finally
             {
                 server.IsTestingLatency = false;
+                await SaveMeasurementsAsync();
             }
         }
 
@@ -907,21 +973,19 @@ namespace XrayUI.ViewModels
             && !IsTestingLatencies
             && CanRunServer(server);
 
-        // Per-result bookkeeping shared by both probe modes (always invoked on the UI thread,
-        // serially): record the latency, unlock the latency-sort option once the first result
-        // lands, and refresh latency sorting immediately for a standalone result or defer it
-        // until the current batch ends. The flags are reset for each TestAllLatencies run.
-        private bool _latencySortUnlocked;
-        private bool _latencySortRefreshPending;
-        private void ApplyLatencyResult(ServerEntry server, int latencyMs)
+        internal Task RecordDetailMeasurementAsync(ServerEntry server, string mode, int result)
         {
-            server.LatencyMs = latencyMs;
+            ApplyLatencyResult(server, mode, result);
+            return SaveMeasurementsAsync();
+        }
 
-            if (!_latencySortUnlocked)
-            {
-                _latencySortUnlocked = true;
-                OnPropertyChanged(nameof(CanSortByLatency));
-            }
+        private bool _latencySortRefreshPending;
+        private void ApplyLatencyResult(ServerEntry server, string mode, int latencyMs)
+        {
+            _latency.Record(server.Id, mode, latencyMs, DateTimeOffset.UtcNow);
+            if (mode != LatencyTestMode) return;
+            server.IsCachedLatency = false;
+            server.LatencyMs = latencyMs;
 
             if (SortMode != ServerSortMode.Latency)
                 return;
@@ -993,6 +1057,7 @@ namespace XrayUI.ViewModels
             }
 
             var skipped = subscriptions.Count - reserved.Count;
+            NotifyToolbarState();
             if (skipped > 0)
                 progress?.Invoke(skipped, subscriptions.Count);
 
@@ -1027,6 +1092,7 @@ namespace XrayUI.ViewModels
                         // silently dead until the slowest entry completes — and could strip a
                         // reservation a newer batch legitimately took for the same id meanwhile.
                         _refreshingSubscriptionIds.Remove(sub.Id);
+                        NotifyToolbarState();
                     }
 
                     // A URL edit saved after the refetch loop's last look had its own refetch
@@ -1288,7 +1354,7 @@ namespace XrayUI.ViewModels
         // the `subscription-userinfo` header; timeout overrides the shared client's. Never throws —
         // failures come back in error, and usage is simply null when the provider didn't send the header.
         private static async Task<(string? raw, SubscriptionUserInfo? usage, string? error)> FetchSubscriptionAsync(
-            string url, string? userAgent, bool sendHwid, bool headersOnly = false, TimeSpan? timeout = null)
+            string url, string? userAgent, bool sendHwid, bool headersOnly = false, TimeSpan? timeout = null, Action<HttpResponseMessage>? inspect = null)
         {
             try
             {
@@ -1328,6 +1394,7 @@ namespace XrayUI.ViewModels
                         return (null, null, Loc.GetString(sendHwid ? "Subscription_HwidRejected" : "Subscription_HwidRequired"));
                     if (!resp.IsSuccessStatusCode)
                         return (null, null, Loc.Format("Subscription_HttpError", (int)resp.StatusCode));
+                    inspect?.Invoke(resp);
                     return (headersOnly ? null : await SubscriptionDownloadLimits.ReadBodyAsync(resp.Content, cts.Token), ReadUserInfo(resp), null);
                 }
             }

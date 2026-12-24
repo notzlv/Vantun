@@ -18,6 +18,36 @@ namespace XrayUI.Services
         private static readonly string SettingsFile = AppPaths.SettingsJsonPath;
         private static readonly string ServersFile  = Path.Combine(DataDir, "servers.json");
 
+        private static readonly string LatencyFile = Path.Combine(DataDir, "latency.json");
+
+        internal async Task<LatencyCache> LoadLatencyAsync()
+        {
+            try
+            {
+                if (File.Exists(LatencyFile))
+                {
+                    var json = await File.ReadAllTextAsync(LatencyFile).ConfigureAwait(false);
+                    if (JsonSerializer.Deserialize(json, AppJsonSerializerContext.Default.LatencyCache)
+                        is { Results: not null } cache) return cache;
+                }
+            }
+            catch (Exception ex) { Debug.WriteLine($"Latency cache read failed: {ex.Message}"); }
+            return new();
+        }
+
+        internal async Task SaveLatencyAsync(LatencyCache snapshot)
+        {
+            await _writeGate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                if (_writesSealed || _serverReadFailed) return;
+                var json = JsonSerializer.Serialize(snapshot, AppJsonSerializerContext.Default.LatencyCache);
+                await AtomicFile.WriteAllTextAsync(LatencyFile, json).ConfigureAwait(false);
+            }
+            catch (Exception ex) { Debug.WriteLine($"Latency cache write failed: {ex.Message}"); }
+            finally { _writeGate.Release(); }
+        }
+
         private AppSettings? _cachedSettings;
         private bool _serverReadFailed; public bool ServerReadFailed => _serverReadFailed;
 
@@ -89,6 +119,7 @@ namespace XrayUI.Services
                 // The taskbar's recent list itself is emptied by the startup refresh after the
                 // restart, which prunes every ID the (now empty) server list no longer has.
                 File.Delete(AppPaths.RecentConnectionsPath);
+                File.Delete(LatencyFile);
                 // Jump-list launches put the node ID in the lifecycle log's START lines, i.e. the
                 // same timestamped history as the recent list. The restart that follows writes
                 // this process's EXIT into a fresh file.
@@ -97,7 +128,7 @@ namespace XrayUI.Services
 
                 var defaultSettings = new AppSettings
                 {
-                    RoutingRegion = InferDefaultRoutingRegion(),
+                    Preferences = ClientPreferences.Fresh(), RoutingRegion = InferDefaultRoutingRegion(),
                     SkipInitialImport = true,
                 };
                 _cachedSettings = defaultSettings;
@@ -129,7 +160,7 @@ namespace XrayUI.Services
             {
                 if (!File.Exists(SettingsFile))
                 {
-                    _cachedSettings = new AppSettings { RoutingRegion = InferDefaultRoutingRegion() };
+                    _cachedSettings = new AppSettings { Preferences = ClientPreferences.Fresh(), RoutingRegion = InferDefaultRoutingRegion() };
                     return _cachedSettings;
                 }
 
@@ -158,6 +189,8 @@ namespace XrayUI.Services
                 // in the UI to generate a password rather than migrating an open proxy.
                 if (loaded.AllowLanConnections && !LanAccessPolicy.IsValidPassword(loaded.LanPassword))
                     loaded.AllowLanConnections = false;
+                loaded.Preferences ??= new();
+                loaded.Preferences.Normalize(loaded.IsTunMode);
                 _cachedSettings = loaded;
 
                 // One-time migration: settings.json written before XrayLogLevel existed only has

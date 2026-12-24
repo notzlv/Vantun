@@ -207,6 +207,7 @@ namespace XrayUI.Services
 
             string? hint = diagnosis.Problem switch
             {
+                CoreStartupProblem.PortInUse => Loc.GetString("Health_Port"),
                 CoreStartupProblem.PlaintextProxy => L.Xray_Hint_PlaintextProxy,
                 CoreStartupProblem.UnknownCipher => Loc.Format("Xray_Hint_UnknownCipher", diagnosis.Detail),
                 CoreStartupProblem.MissingGeoCategory => Loc.Format("Xray_Hint_MissingGeoCategory", diagnosis.Detail),
@@ -222,8 +223,9 @@ namespace XrayUI.Services
         /// core is up.</param>
         public async Task<bool> StartAsync(BuiltXrayConfig config)
         {
-            if (IsRunning)
+            if (_process is not null)
             {
+                // Dispose an exited process too before replacing the reference.
                 // Restart path (e.g. ReapplyRoutingAsync): skip the DNS flush — the new xray
                 // session is about to repopulate the resolver cache anyway, and flushing
                 // adds avoidable latency to every routing/DNS/proxy-mode toggle.
@@ -445,6 +447,7 @@ namespace XrayUI.Services
 
         private void OnProcessExited(object? sender, EventArgs e)
         {
+            if (!ReferenceEquals(sender, _process)) return;
             RouteTest = null;
             AppendLog(L.XrayLog_ProcessExited);
             RunningChanged?.Invoke(this, false);

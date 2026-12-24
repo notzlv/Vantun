@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -168,6 +168,29 @@ namespace XrayUI
             {
                 await ViewModel.InitializeAsync(_launchKind);
                 _initialization.TrySetResult();
+#if ZLV_SMOKE_TEST
+                if (Array.Exists(Environment.GetCommandLineArgs(), a => a == "--test-settings"))
+                {
+                    ViewModel.ControlPanel.ShowPersonalizeCommand.Execute(null);
+                    await Task.Delay(600);
+                    var page = (Views.PersonalizeControl)PersonalizeHost.Children[0];
+                    var search = (TextBox)page.FindName("Search");
+                    var sections = (StackPanel)page.FindName("Sections");
+                    async Task<int> Count(string query)
+                    {
+                        search.Text = query;
+                        await Task.Delay(150);
+                        int visible = 0;
+                        foreach (var item in sections.Children)
+                            if (item is FrameworkElement { Tag: string, Visibility: Visibility.Visible }) visible++;
+                        return visible;
+                    }
+                    var result = $"all={await Count("")} dns={await Count("FakeDNS")} none={await Count("no-such-setting-123")} reset={await Count("")}";
+                    File.WriteAllText(Path.Combine(AppPaths.LocalAppDataDir, "settings-smoke.txt"), result);
+                    ((App)Application.Current).RequestShutdown("Settings smoke completed");
+                    return;
+                }
+#endif
             }
             catch (Exception ex)
             {
@@ -701,6 +724,8 @@ namespace XrayUI
             PersonalizeHost.Children.Add(new Views.PersonalizeControl
             {
                 ViewModel = ViewModel.Personalize,
+                Control = ViewModel.ControlPanel,
+                Servers = ViewModel.ServerList,
             });
         }
 
@@ -861,6 +886,7 @@ namespace XrayUI
         public void StopBackgroundServicesOnExit(bool fastShutdown = false)
         {
             ViewModel.StopSubscriptionRefreshScheduler();
+            ViewModel.ControlPanel.ShutdownMonitor();
             ViewModel.ControlPanel.XrayService.StopForShutdown();
             ViewModel.ControlPanel.CleanupTunOnExit(fastShutdown);
         }

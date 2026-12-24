@@ -28,7 +28,7 @@ namespace XrayUI
         private AppInstance? _mainInstance;
         private bool _cleanupStarted;
         private volatile bool _pendingExternalActivation;
-        private readonly ConcurrentQueue<(JumpListRequest Request, bool UseDefaultMode)> _pendingConnections = new();
+        private readonly ConcurrentQueue<JumpListRequest> _pendingConnections = new();
         private bool _processingConnections;
         private Task<bool> _takeover = Task.FromResult(true);
 
@@ -83,6 +83,9 @@ namespace XrayUI
         protected override async void OnLaunched(LaunchActivatedEventArgs args)
         {
             var cmdArgs = Environment.GetCommandLineArgs();
+#if ZLV_SMOKE_TEST
+            if (IsSiteCardSmoke) { await RunSiteCardSmokeAsync(); return; }
+#endif
             var jumpRequest = JumpListRequest.Parse(cmdArgs);
             var parentPid = TryGetParentProcessId(cmdArgs);
             var startMinimized = jumpRequest is null && cmdArgs.Contains(StartupService.StartupMinimizedArgument, StringComparer.OrdinalIgnoreCase);
@@ -101,7 +104,7 @@ namespace XrayUI
             _window = new MainWindow(launchKind);
             _window.Closed += (_, _) => CleanupOnExit("Window closed");
             if (jumpRequest is not null)
-                _pendingConnections.Enqueue((jumpRequest, !isTunLaunch));
+                _pendingConnections.Enqueue(jumpRequest);
 
             // Check for --tun: after restarting as administrator, enable TUN mode automatically.
             if (isTunLaunch)
@@ -196,6 +199,9 @@ namespace XrayUI
         /// already written a CRASH entry.</param>
         private void CleanupOnExit(string? reason, bool fastShutdown = false)
         {
+#if ZLV_SMOKE_TEST
+            if (IsSiteCardSmoke) return; // UI-only smoke never owns proxy or TUN.
+#endif
             if (_cleanupStarted)
             {
                 return;
@@ -400,7 +406,7 @@ namespace XrayUI
                 _ => string.Empty,
             };
             if (JumpListRequest.Parse(CommandLineArguments.Split(arguments)) is { } request)
-                _pendingConnections.Enqueue((request, false));
+                _pendingConnections.Enqueue(request);
             var window = _window;
             if (window is not null && window.DispatcherQueue.TryEnqueue(RestoreOrDeferActivation))
             {
@@ -441,7 +447,7 @@ namespace XrayUI
                 while (!_cleanupStarted && _pendingConnections.TryDequeue(out var pending))
                 {
                     mainWindow.ShowFullWindow();
-                    await mainWindow.ViewModel.ConnectFromJumpListAsync(pending.Request, pending.UseDefaultMode);
+                    await mainWindow.ViewModel.ConnectFromJumpListAsync(pending);
                 }
             }
             catch (Exception ex)

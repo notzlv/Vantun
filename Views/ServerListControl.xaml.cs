@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Numerics;
 using Microsoft.UI.Dispatching;
@@ -23,10 +23,10 @@ namespace XrayUI.Views
 
             // Localize attached properties that x:Uid does not address cleanly.
             AutomationProperties.SetName(FilterToggle, L.ServerList_FilterTooltip);
-            AutomationProperties.SetName(TestLatencyButton, L.ServerList_TestLatencyTooltip);
+            AutomationProperties.SetName(TestLatencyButton, Loc.GetString("Toolbar_PingHint"));
             AutomationProperties.SetName(SortButton,   L.ServerList_SortTooltip);
             ToolTipService.SetToolTip(FilterToggle, L.ServerList_FilterTooltip);
-            ToolTipService.SetToolTip(TestLatencyButton, L.ServerList_TestLatencyTooltip);
+            ToolTipService.SetToolTip(TestLatencyButton, Loc.GetString("Toolbar_PingHint"));
             ToolTipService.SetToolTip(SortActiveItem,  L.ServerList_SortActiveHint);
         }
 
@@ -231,6 +231,13 @@ namespace XrayUI.Views
             deleteItem.Click += (_, _) => ViewModel.RemoveServerCommand.Execute(null);
 
             flyout.Items.Add(testLatencyItem);
+            var diagnose = CreateMenuItem(Loc.GetString("Diag_Title"), "\uE9D9");
+            diagnose.IsEnabled = testLatencyItem.IsEnabled;
+            diagnose.Click += async (_, _) =>
+            {
+                if (server != null) await ShowDiagnosisAsync(server);
+            };
+            flyout.Items.Add(diagnose);
             flyout.Items.Add(favoriteItem);
             flyout.Items.Add(editItem);
             flyout.Items.Add(shareItem);

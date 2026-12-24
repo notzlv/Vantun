@@ -11,6 +11,7 @@ namespace XrayUI.Services;
 [JsonSourceGenerationOptions(
     WriteIndented = true,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSerializable(typeof(LatencyCache))]
 [JsonSerializable(typeof(AppSettings))]
 [JsonSerializable(typeof(List<string>))]
 [JsonSerializable(typeof(List<ServerEntry>))]

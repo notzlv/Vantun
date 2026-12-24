@@ -36,7 +36,44 @@ object Node(string proto)
     return s;
 }
 int passed=0, failed=0;
-foreach(var proto in new[]{"vless","vmess","ss","trojan","hysteria2","socks","http","wireguard"})
+
+// Exercise the source-generated metadata after trimming without touching the user's files.
+try
+{
+    var context = asm.GetType("XrayUI.Services.AppJsonSerializerContext", true)!;
+    var serializer = (System.Text.Json.Serialization.JsonSerializerContext)context.GetProperty("Default")!.GetValue(null)!;
+    var preferences = settingsT.GetProperty("Preferences")!;
+    var original = JsonSerializer.Deserialize("""{"IsTunMode":true}""", settingsT, serializer)!;
+    var prefs = preferences.GetValue(original)!;
+    prefs.GetType().GetMethod("Normalize")!.Invoke(prefs, [true]);
+    Set(prefs, "Sort", "Latency");
+    Set(prefs, "Group", "synthetic-group");
+    Set(prefs, "Probe", "connect");
+    Set(original, "IsTunMode", false);
+    var restored = JsonSerializer.Deserialize(JsonSerializer.Serialize(original, settingsT, serializer), settingsT, serializer)!;
+    var saved = preferences.GetValue(restored)!;
+    saved.GetType().GetMethod("Normalize")!.Invoke(saved, [false]);
+    object? Read(string key) => saved.GetType().GetProperty(key)!.GetValue(saved);
+    if (Read("PreferTun") is not true || Read("Sort") is not "Latency"
+        || Read("Group") is not "synthetic-group" || Read("Probe") is not "connect")
+        throw new Exception("Lost preferences on shutdown");
+    Console.WriteLine("OK trimmed settings migration and restart"); passed++;
+
+    var cacheT = asm.GetType("XrayUI.Models.LatencyCache", true)!;
+    var cache = Activator.CreateInstance(cacheT)!;
+    var now = DateTimeOffset.UtcNow;
+    cacheT.GetMethod("Record")!.Invoke(cache, ["synthetic", "real", 42, now]);
+    var cached = JsonSerializer.Deserialize(JsonSerializer.Serialize(cache, cacheT, serializer), cacheT, serializer)!;
+    if (cacheT.GetMethod("Read")!.Invoke(cached, ["synthetic", "real", now]) is not 42)
+        throw new Exception("Lost cached latency");
+    Console.WriteLine("OK trimmed latency cache"); passed++;
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"FAIL preferences or cache: {ex.InnerException?.Message ?? ex.Message}");
+    failed++;
+}
+foreach(var proto in new[]{"vless","vmess","ss","ss-chacha","trojan","hysteria2","socks","http","wireguard"})
 {
     foreach(var tun in new[]{false,true})
     {
@@ -48,9 +85,17 @@ foreach(var proto in new[]{"vless","vmess","ss","trojan","hysteria2","socks","ht
                 var setting=Activator.CreateInstance(settingsT)!;
                 Set(setting,"IsTunMode",tun); Set(setting,"RoutingRegion",region);
                 Set(setting,"RoutingMode","smart");
-                var built=builderT.GetMethod("Build", BindingFlags.Public|BindingFlags.Static)!.Invoke(null,new object?[]{Node(proto),setting,29091,null,null})!;
+                var node = Node(proto == "ss-chacha" ? "ss" : proto);
+                if (proto == "ss-chacha") Set(node, "Encryption", "chacha20-ietf-poly1305");
+                var built=builderT.GetMethod("Build", BindingFlags.Public|BindingFlags.Static)!.Invoke(null,new object?[]{node,setting,29091,null,null})!;
                 var json=(string)built.GetType().GetProperty("Json")!.GetValue(built)!;
                 using var cfg=JsonDocument.Parse(json);
+                var inputs = cfg.RootElement.GetProperty("inbounds").EnumerateArray().ToArray();
+                if (inputs.Count(i => i.GetProperty("protocol").GetString() == "tun") != (tun ? 1 : 0))
+                    throw new Exception("Unexpected TUN inbound count");
+                var mixed = inputs.Single(i => i.GetProperty("tag").GetString() == "mixed-in");
+                if (mixed.GetProperty("listen").GetString() != "127.0.0.1" || mixed.GetProperty("port").GetInt32() != 16890)
+                    throw new Exception("Unexpected local proxy endpoint");
                 var configFile=Path.Combine(outdir,name+".json");
                 File.WriteAllText(configFile,json);
                 var psi=new ProcessStartInfo(Path.Combine(pub,"Assets","engine","xray.exe")){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};

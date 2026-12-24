@@ -6,19 +6,7 @@ using XrayUI.Models;
 
 namespace XrayUI.Services
 {
-    public enum LatencyProbeStatus
-    {
-        Success,
-        Timeout,
-        Failed
-    }
 
-    public sealed class LatencyProbeResult
-    {
-        public LatencyProbeStatus Status { get; init; }
-
-        public int? Milliseconds { get; init; }
-    }
 
     public sealed class LatencyProbeService
     {
@@ -38,7 +26,7 @@ namespace XrayUI.Services
         public Task<LatencyProbeResult> ProbeAsync(
             ServerEntry server,
             IEnumerable<ServerEntry> availableServers,
-            TimeSpan timeout,
+            TimeSpan timeout, bool icmp,
             CancellationToken cancellationToken = default)
         {
             if (server is null
@@ -52,14 +40,10 @@ namespace XrayUI.Services
 
             var target = chainEntry ?? server;
 
-            // hysteria2 and wireguard expose a UDP endpoint that won't answer a TCP connect, so
-            // fall back to an ICMP ping of the host for their single-node latency readout.
-            var isUdpEndpoint =
-                string.Equals(target.Protocol, "hysteria2", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(target.Protocol, "wireguard", StringComparison.OrdinalIgnoreCase);
-
-            return isUdpEndpoint
-                ? _pingProbe.ProbeAsync(target.Host, timeout, cancellationToken)
+            if (icmp) return _pingProbe.ProbeAsync(target.Host, timeout, cancellationToken);
+            // A UDP-only service has no equivalent TCP handshake. Never substitute ICMP.
+            return !ProbeMethods.TcpApplicable(target.Protocol)
+                ? Task.FromResult(new LatencyProbeResult { Status = LatencyProbeStatus.Failed })
                 : _tcpConnectProbe.ProbeAsync(target.Host, target.Port, timeout, cancellationToken);
         }
     }

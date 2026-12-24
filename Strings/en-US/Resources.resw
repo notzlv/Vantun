@@ -1046,7 +1046,7 @@
     <value>AI Unlock Status</value>
   </data>
   <data name="ServerDetail_LatencyLabel.Text" xml:space="preserve">
-    <value>Latency</value>
+    <value>Via Proxy GET</value>
   </data>
   <data name="ServerDetail_Entry" xml:space="preserve">
     <value>Entry</value>
@@ -1561,12 +1561,8 @@ Path: {0}</value>
     <value>Could not find wintun.dll
 Path: {0}</value>
   </data>
-  <data name="ServerList_TestModeConnect.Text" xml:space="preserve">
-    <value>Tcping Latency</value>
-  </data>
-  <data name="ServerList_TestModeReal.Text" xml:space="preserve">
-    <value>Real Connection Latency</value>
-  </data>
+  <data name="ServerList_TestModeConnect.Text" xml:space="preserve"><value>Direct · TCP</value></data>
+  <data name="ServerList_TestModeReal.Text" xml:space="preserve"><value>Via proxy · HTTP GET</value></data>
   <data name="Personalize_RoutingRegionTitle.Text" xml:space="preserve">
     <value>Region</value>
   </data>
@@ -1625,4 +1621,117 @@ Path: {0}</value>
   <data name="Update_CheckTitle" xml:space="preserve"><value>Vantun updates</value></data>
   <data name="StoredData_ServerReadFailed" xml:space="preserve"><value>Could not decrypt or read the server list. The original file is preserved and will not be overwritten.</value></data>
   <data name="StoredData_Title" xml:space="preserve"><value>Vantun local data</value></data>
+  <data name="Tun_OfferProxy" xml:space="preserve"><value>TUN requires administrator rights. Use the system proxy for this session? Some apps may connect directly.</value></data>
+  <data name="Tun_UseProxy" xml:space="preserve"><value>Use proxy</value></data>
+  <data name="Latency_Cached" xml:space="preserve"><value>{0} · cached</value></data>
+  <data name="Settings_Name" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings_Title.Text" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings_Search.PlaceholderText" xml:space="preserve"><value>Search settings, e.g. DNS or startup</value></data>
+  <data name="Settings_Empty.Text" xml:space="preserve"><value>No matches. Try another word.</value></data>
+  <data name="Settings_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Settings_Check.Content" xml:space="preserve"><value>Check now</value></data>
+  <data name="Settings_Open.Content" xml:space="preserve"><value>Open</value></data>
+  <data name="Settings_Recovery.Text" xml:space="preserve"><value>Automatic recovery</value></data>
+  <data name="Settings_RecoveryHelp.Text" xml:space="preserve"><value>Check the proxy every 45 seconds. Repeated failures on Google and Cloudflare restart Xray on the same server. Custom JSON profiles only monitor the process.</value></data>
+  <data name="Settings_Tun.Text" xml:space="preserve"><value>TUN mode</value></data>
+  <data name="Settings_TunHelp.Text" xml:space="preserve"><value>Route app traffic through a virtual adapter. Requires administrator rights. Disconnect before switching.</value></data>
+  <data name="Settings_Proxy.Text" xml:space="preserve"><value>System proxy</value></data>
+  <data name="Settings_ProxyHelp.Text" xml:space="preserve"><value>Without TUN, tell Windows to use the local proxy. Turn off to configure individual apps manually.</value></data>
+  <data name="Settings_Port.Text" xml:space="preserve"><value>Local port and LAN access</value></data>
+  <data name="Settings_PortHelp.Text" xml:space="preserve"><value>HTTP and SOCKS port for this PC. Other devices use a separate password-protected port.</value></data>
+  <data name="Settings_Routing.Text" xml:space="preserve"><value>Routing</value></data>
+  <data name="Settings_RoutingHelp.Text" xml:space="preserve"><value>Smart routing uses region and rules. Global routes Internet traffic through the server. Custom JSON can override these settings.</value></data>
+  <data name="Settings_Rules.Text" xml:space="preserve"><value>Custom rules</value></data>
+  <data name="Settings_RulesHelp.Text" xml:space="preserve"><value>Choose domains and IPs to proxy, connect directly or block in Smart mode.</value></data>
+  <data name="Settings_Dns.Text" xml:space="preserve"><value>DNS and FakeDNS</value></data>
+  <data name="Settings_DnsHelp.Text" xml:space="preserve"><value>Set resolvers for direct and proxied requests. FakeDNS applies only to TUN.</value></data>
+  <data name="Settings_Profile.Text" xml:space="preserve"><value>Xray profiles</value></data>
+  <data name="Settings_ProfileHelp.Text" xml:space="preserve"><value>Separate JSON configurations for TUN and proxy. An enabled profile controls the port, DNS and routing.</value></data>
+  <data name="Settings_Log.Text" xml:space="preserve"><value>Connection log</value></data>
+  <data name="Settings_LogHelp.Text" xml:space="preserve"><value>Core messages and recovery attempts. Right-click a server and choose Diagnostics to test it.</value></data>
+  <data name="Settings_Updates.Text" xml:space="preserve"><value>Vantun updates</value></data>
+  <data name="Settings_UpdatesHelp.Text" xml:space="preserve"><value>Check GitHub for new releases. Installation is manual.</value></data>
+  <data name="Settings_Notify.Text" xml:space="preserve"><value>Release notifications</value></data>
+  <data name="Settings_NotifyHelp.Text" xml:space="preserve"><value>Check for updates at startup and show a badge on the settings icon.</value></data>
+  <data name="Health_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="Health_CoreExited" xml:space="preserve"><value>Xray stopped</value></data>
+  <data name="Health_TunMissing" xml:space="preserve"><value>TUN missing</value></data>
+  <data name="Health_NoResponse" xml:space="preserve"><value>No response</value></data>
+  <data name="Health_Retry" xml:space="preserve"><value>Retry in {0}s</value></data>
+  <data name="Health_RetryFailed" xml:space="preserve"><value>Restart failed</value></data>
+  <data name="Health_Stopped" xml:space="preserve"><value>Check log</value></data>
+  <data name="Health_Verify" xml:space="preserve"><value>Checking network</value></data>
+  <data name="Diag_Title" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="Diag_Duplicates" xml:space="preserve"><value>{0} Shadowsocks entries have identical connection settings. Labels alone do not change the exit country.</value></data>
+  <data name="Diag_Help" xml:space="preserve"><value>DNS and TCP use the current Windows route. Google and Cloudflare use the selected server. Optionally request a HEAD target from the subscription and include it in the test.</value></data>
+  <data name="Diag_Run" xml:space="preserve"><value>Run checks</value></data>
+  <data name="Diag_Hint" xml:space="preserve"><value>Get provider test address</value></data>
+  <data name="Diag_NoHint" xml:space="preserve"><value>The subscription supplied no supported HEAD target or did not respond.</value></data>
+  <data name="Diag_Good" xml:space="preserve"><value>Both external sites responded through this server.</value></data>
+  <data name="Diag_Partial" xml:space="preserve"><value>The proxy works. One site did not return the expected 204 response.</value></data>
+  <data name="Diag_OnlyEntry" xml:space="preserve"><value>The entry responded, but access to external sites was not confirmed.</value></data>
+  <data name="Diag_Failed" xml:space="preserve"><value>No external access confirmed. Check the profile and retry.</value></data>
+  <data name="Check_Timeout" xml:space="preserve"><value>Timeout</value></data>
+  <data name="Check_Dns" xml:space="preserve"><value>DNS failure</value></data>
+  <data name="Check_Refused" xml:space="preserve"><value>Connection refused</value></data>
+  <data name="Check_Transport" xml:space="preserve"><value>Connection or proxy error</value></data>
+  <data name="Check_Tls" xml:space="preserve"><value>TLS error</value></data>
+  <data name="Check_Core" xml:space="preserve"><value>Xray could not start the test</value></data>
+  <data name="Check_Skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="Search_Theme" xml:space="preserve"><value>Theme Light Dark System Theme</value></data>
+  <data name="Search_Backdrop" xml:space="preserve"><value>Background Effect Acrylic Backdrop</value></data>
+  <data name="Search_Language" xml:space="preserve"><value>Language &amp; Region Application language Choose interface language Restart XrayUI to apply changes Restart Region China Russia Iran Region routed setting Language</value></data>
+  <data name="Search_Colors" xml:space="preserve"><value>Protocol Colors Reset Other Protocols Unmatched protocols will use this color Customize the color indicator for each protocol Colors</value></data>
+  <data name="Search_Start" xml:space="preserve"><value>Startup Run at startup Launch XrayUI automatically Connect after launch Connect to the last used node in proxy mode At startup Launch manually Start</value></data>
+  <data name="Search_Display" xml:space="preserve"><value>Display Server info display Choose what to show on the detail card Latency Show latency on the node card AI Unlock Show AI unlock status on the node card Group Show the subscription group on the node card Expand filter bar on startup Show the group and sort options by default Applied — click "Done" below to save it Display</value></data>
+  <data name="Search_Hotkeys" xml:space="preserve"><value>Hotkeys Activation Hotkeys Quickly trigger common functions using hotkeys Start/Stop Proxy Restore Window from Tray Switch Routing Mode Hotkeys</value></data>
+  <data name="Search_Data" xml:space="preserve"><value>Import &amp; Export Done Import and Export your data Back up or restore your nodes and routing rules. A backup may contain passwords and private subscription links. Do not share it publicly. Export Import Restore from Backup Import Clash Config Clear All Data Remove all servers, subscriptions, custom rules, and settings to restore defaults Clear Data Data</value></data>
+  <data name="Search_Recovery" xml:space="preserve"><value>Automatic recovery Check the proxy every 45 seconds. Repeated failures on Google and Cloudflare restart Xray on the same server. Custom JSON profiles only monitor the process. Recovery reconnect переподключение восстановление авто</value></data>
+  <data name="Search_Tun" xml:space="preserve"><value>TUN mode Route app traffic through a virtual adapter. Requires administrator rights. Disconnect before switching. Tun тун тюн VPN</value></data>
+  <data name="Search_Proxy" xml:space="preserve"><value>System proxy Without TUN, tell Windows to use the local proxy. Turn off to configure individual apps manually. Proxy прокси</value></data>
+  <data name="Search_Port" xml:space="preserve"><value>Local port and LAN access HTTP and SOCKS port for this PC. Other devices use a separate password-protected port. Port </value></data>
+  <data name="Search_Routing" xml:space="preserve"><value>Routing Smart routing uses region and rules. Global routes Internet traffic through the server. Custom JSON can override these settings. Routing маршрут</value></data>
+  <data name="Search_Rules" xml:space="preserve"><value>Custom rules Choose domains and IPs to proxy, connect directly or block in Smart mode. Rules </value></data>
+  <data name="Search_Dns" xml:space="preserve"><value>DNS and FakeDNS Set resolvers for direct and proxied requests. FakeDNS applies only to TUN. Dns днс</value></data>
+  <data name="Search_Profile" xml:space="preserve"><value>Xray profiles Separate JSON configurations for TUN and proxy. An enabled profile controls the port, DNS and routing. Profile </value></data>
+  <data name="Search_Log" xml:space="preserve"><value>Connection log Core messages and recovery attempts. Right-click a server and choose Diagnostics to test it. Log диагностика логи ping пинг</value></data>
+  <data name="Search_Updates" xml:space="preserve"><value>Vantun updates Check GitHub for new releases. Installation is manual. Updates </value></data>
+  <data name="Search_Notify" xml:space="preserve"><value>Release notifications Check for updates at startup and show a badge on the settings icon. Notify </value></data>
+  <data name="Health_Port" xml:space="preserve"><value>The port is busy. Close the other app or choose another local port in Settings.</value></data>
+  <data name="Sites_Title.Text" xml:space="preserve"><value>Service status</value></data>
+  <data name="Sites_Run" xml:space="preserve"><value>Check sites</value></data>
+  <data name="Sites_Help" xml:space="preserve"><value>Checks home pages through the selected server, without signing in.</value></data>
+  <data name="Sites_Result" xml:space="preserve"><value>No explicit restriction: {0} of {1} · {2}. Hover for details.</value></data>
+  <data name="Sites_Available" xml:space="preserve"><value>The home page responded. Sign-in and service features were not tested.</value></data>
+  <data name="Sites_Restricted" xml:space="preserve"><value>Sign-in is required or access is restricted; this may not be a regional restriction.</value></data>
+  <data name="Sites_Redirect" xml:space="preserve"><value>Redirect, access unconfirmed</value></data>
+  <data name="Sites_Unclear" xml:space="preserve"><value>Access unconfirmed</value></data>
+  <data name="Sites_Failed" xml:space="preserve"><value>Connection error or timeout</value></data>
+  <data name="Sites_Challenge" xml:space="preserve"><value>The site requested a browser check. Access to the service was not confirmed.</value></data>
+  <data name="Sites_Elapsed" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="Sites_Idle" xml:space="preserve"><value>Not checked</value></data>
+  <data name="Sites_CompactFailed" xml:space="preserve"><value>No response</value></data>
+  <data name="Sites_CompactRestricted" xml:space="preserve"><value>Restricted</value></data>
+  <data name="Sites_CompactRedirect" xml:space="preserve"><value>Redirect</value></data>
+  <data name="Sites_CompactUnclear" xml:space="preserve"><value>Unconfirmed</value></data>
+  <data name="Sites_EvidenceGeminiShell" xml:space="preserve"><value>The page responded, but access to Gemini chat was not confirmed.</value></data>
+  <data name="Sites_EvidenceSignInRequired" xml:space="preserve"><value>Sign-in is required. Access to the service was not confirmed without an account.</value></data>
+  <data name="Sites_EvidenceRegionRestricted" xml:space="preserve"><value>The page reports a regional access restriction.</value></data>
+  <data name="Toolbar_RefreshOne" xml:space="preserve"><value>Refresh subscription: {0}</value></data>
+  <data name="Toolbar_SelectSub" xml:space="preserve"><value>Select a subscription group or one of its servers to refresh it.</value></data>
+  <data name="Toolbar_Refreshed" xml:space="preserve"><value>Subscription refreshed: {0}.</value></data>
+  <data name="Toolbar_RefreshFailed" xml:space="preserve"><value>Could not refresh {0}. See Manage subscriptions for details.</value></data>
+  <data name="Toolbar_PingHint" xml:space="preserve"><value>Measure latency of visible servers. Right-click to choose a method.</value></data>
+  <data name="ServerList_TestModeHead.Text" xml:space="preserve"><value>Via proxy · HTTP HEAD</value></data>
+  <data name="ServerList_TestModeIcmp.Text" xml:space="preserve"><value>Direct · ICMP</value></data>
+  <data name="Settings_PingMethod.Text" xml:space="preserve"><value>Server latency test method</value></data>
+  <data name="Search_PingMethod" xml:space="preserve"><value>server ping latency method delay test tcp icmp http head get via proxy</value></data>
+  <data name="PingMethod_Name_real" xml:space="preserve"><value>Via proxy · GET</value></data>
+  <data name="PingMethod_Name_head" xml:space="preserve"><value>Via proxy · HEAD</value></data>
+  <data name="PingMethod_Name_connect" xml:space="preserve"><value>TCP to port</value></data>
+  <data name="PingMethod_Name_icmp" xml:space="preserve"><value>ICMP to host</value></data>
+  <data name="PingMethod_Help_real" xml:space="preserve"><value>Default. Times a fresh HTTPS GET to a test site through the selected server. Requires HTTP 204.</value></data>
+  <data name="PingMethod_Help_head" xml:space="preserve"><value>Same proxy route, but requests headers only (HEAD). Requires HTTP 204.</value></data>
+  <data name="PingMethod_Help_connect" xml:space="preserve"><value>Tests the entry port via Windows routing, not through the selected proxy. Not applicable to UDP-only servers. This does not test internet access.</value></data>
+  <data name="PingMethod_Help_icmp" xml:space="preserve"><value>Pings the entry host via Windows routing, not through the selected proxy. A working server may still block ICMP.</value></data>
 </root>

@@ -13,6 +13,7 @@ namespace XrayUI.Services
         UnknownCipher,
         /// <summary>A geosite:/geoip: category absent from the shipped .dat. Detail is the rule.</summary>
         MissingGeoCategory,
+        PortInUse,
     }
 
     /// <summary>
@@ -43,6 +44,12 @@ namespace XrayUI.Services
                 return default;
 
             var tag = ValueAfter(startupLog, OutboundTagMarker);
+
+            if (startupLog.Contains("address already in use", StringComparison.OrdinalIgnoreCase) ||
+                startupLog.Contains("only one usage of each socket address", StringComparison.OrdinalIgnoreCase) ||
+                startupLog.Contains("WSAEADDRINUSE", StringComparison.OrdinalIgnoreCase) ||
+                startupLog.Contains("разрешается только одно использование каждого адреса", StringComparison.OrdinalIgnoreCase))
+                return new(CoreStartupProblem.PortInUse, tag, null);
 
             if (startupLog.Contains(PlaintextMarker, StringComparison.Ordinal))
                 return new(CoreStartupProblem.PlaintextProxy, tag, null);

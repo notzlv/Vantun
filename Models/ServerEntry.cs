@@ -76,7 +76,12 @@ namespace XrayUI.Models
         public partial bool IsActive { get; set; }
 
         // Runtime-only latency probe result in milliseconds; null = not yet measured.
-        // Never persisted — a probe is meaningless across sessions and would bloat exports.
+        // Last successful measurements live separately from exported server definitions.
+        [JsonIgnore]
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(LatencyText))]
+        public partial bool IsCachedLatency { get; set; }
+
         [JsonIgnore]
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(LatencyText))]
@@ -259,7 +264,9 @@ namespace XrayUI.Models
         public string LatencyText => LatencyMs switch
         {
             null   => string.Empty,
-            < 0    => L.ServerDetail_Timeout,
+            -1     => L.ServerDetail_Timeout,
+            < 0    => L.ServerDetail_Failed,
+            int ms when IsCachedLatency => Loc.Format("Latency_Cached", Loc.Format("ServerDetail_LatencyMs", ms)),
             int ms => Loc.Format("ServerDetail_LatencyMs", ms),
         };
 

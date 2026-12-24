@@ -39,7 +39,9 @@ namespace XrayUI.Models
         /// <summary>Domestic region treated as direct in smart routing: "cn" | "ru" | "ir".
         /// Maps to geosite/geoip tokens in <see cref="XrayUI.Services.XrayConfigBuilder"/>.</summary>
         public string RoutingRegion { get; set; } = "cn";
-        /// <summary>Whether TUN mode is enabled.</summary>
+        public ClientPreferences Preferences { get; set; } = new();
+
+        // Session snapshot for the config builder and recovery.
         public bool IsTunMode { get; set; } = false;
         public string? LastTunServerHost { get; set; }
         public int TunMtu { get; set; } = XrayConfigConstants.TunMtuDefault;

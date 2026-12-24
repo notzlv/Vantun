@@ -17,6 +17,7 @@ namespace XrayUI.Views
         public ServerDetailControl()
         {
             this.InitializeComponent();
+            InitSites();
             ApplyLocalizedAttachedProperties();
         }
 

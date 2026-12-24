@@ -93,7 +93,7 @@ namespace XrayUI.ViewModels
             Title = "Proxy Console";
 
             ServerList   = new ServerListViewModel(dialogs, settings, latencyProbe, realLatencyProbe);
-            ServerDetail = new ServerDetailViewModel(latencyProbe, aiUnlockCheck);
+            ServerDetail = new ServerDetailViewModel(realLatencyProbe, aiUnlockCheck);
             ControlPanel = new ControlPanelViewModel(
                 dialogs, settings, xray, tunService, updateService, new ConfigProfileStore());
             Personalize  = new PersonalizeViewModel(dialogs, settings, startupService);
@@ -103,6 +103,9 @@ namespace XrayUI.ViewModels
             ControlPanel.GetAllServers = () => ServerList.Servers;
             ControlPanel.CanStartSelectedServer = () => ServerList.CanRunSelectedServer;
             ServerList.ServersChanged += (_, _) => _ = _jumpList.RefreshAsync(ServerList.Servers);
+            ServerDetail.RecordDetailMeasurementAsync = ServerList.RecordDetailMeasurementAsync;
+            ServerDetail.MeasureDetailAsync = ServerList.MeasureDetailAsync;
+            ServerDetail.CurrentProbeMode = () => ServerList.LatencyTestMode;
             ServerDetail.GetAllServers = () => ServerList.Servers;
             ServerDetail.GetActiveLocalProxyPort = () => ControlPanel.ActiveLocalProxyPort;
             ServerDetail.ResolveGroupName = ServerList.GetGroupDisplayName;
@@ -150,6 +153,15 @@ namespace XrayUI.ViewModels
 
             // Load settings and apply to ControlPanel
             var s = await _settings.LoadSettingsAsync();
+            // --tun is an explicit elevation handoff.
+            if (ControlPanel.IsTunMode && AdminHelper.IsAdministrator())
+            {
+                s.Preferences.PreferTun = true;
+                await _settings.SaveSettingsAsync(s);
+            }
+            else
+                ControlPanel.SetTunEnabledSilently(s.Preferences.PreferTun == true);
+            ControlPanel.InitializeRecovery(s.Preferences.AutoRecover);
             ControlPanel.LocalPort             = s.LocalMixedPort;
             ControlPanel.AllowLanConnections   = s.AllowLanConnections;
             ControlPanel.UpdateNotificationsEnabled = s.UpdateNotificationsEnabled;
@@ -188,15 +200,14 @@ namespace XrayUI.ViewModels
             // Boot launches (--startup-minimized) follow IsAutoConnect; IsStartupEnabled is
             // deliberately not consulted: the launch itself proves the task exists, and an
             // external launcher passing our internal flag is opting into boot semantics.
-            // Hand-opened launches follow their own IsAutoConnectOnOpen. Neither carries
-            // --tun, so both connect in proxy mode without a UAC prompt.
+            // Hand-opened launches follow their own IsAutoConnectOnOpen. An unattended launch must never prompt for UAC or downgrade TUN.
             var autoConnect = launchKind switch
             {
                 LaunchKind.Boot       => s.IsAutoConnect,
                 LaunchKind.ManualOpen => s.IsAutoConnectOnOpen,
                 _                     => false,
             };
-            if (autoConnect)
+            if (autoConnect && (launchKind != LaunchKind.Boot || !ControlPanel.IsTunMode || AdminHelper.IsAdministrator()))
                 await TryAutoConnectAsync(s);
 
             await ServerList.InitializeSubscriptionRefreshSchedulesAsync(DateTimeOffset.UtcNow);
@@ -340,7 +351,7 @@ namespace XrayUI.ViewModels
             });
         }
 
-        public async Task ConnectFromJumpListAsync(JumpListRequest request, bool useDefaultMode)
+        public async Task ConnectFromJumpListAsync(JumpListRequest request)
         {
             ClosePersonalize();
             ServerEntry? FindTarget() => ServerList.Servers.FirstOrDefault(
@@ -351,7 +362,7 @@ namespace XrayUI.ViewModels
                 await _dialogs.ShowErrorAsync(L.JumpList_Title, L.JumpList_Unavailable);
                 return;
             }
-            if (useDefaultMode && (await _settings.LoadSettingsAsync()).IsFailedLoadFallback)
+            if ((await _settings.LoadSettingsAsync()).IsFailedLoadFallback)
             {
                 await _dialogs.ShowErrorAsync(L.Settings_InvalidTitle, L.Settings_InvalidMsg);
                 return;
@@ -361,7 +372,7 @@ namespace XrayUI.ViewModels
                 if (FindTarget() is not { } target) return false;
                 ServerList.RevealServer(target);
                 return true;
-            }, useDefaultMode);
+            });
         }
 
         private async Task TryAutoConnectAsync(AppSettings s)
@@ -437,6 +448,8 @@ namespace XrayUI.ViewModels
                 ControlPanel.NotifyStartStopStateChanged();
                 SwitchToSelectedServerCommand.NotifyCanExecuteChanged();
             }
+            else if (e.PropertyName == nameof(ServerListViewModel.LatencyTestMode))
+                ServerDetail.ProbeMethodChanged();
             else if (e.PropertyName == nameof(ServerListViewModel.CanRunSelectedServer))
             {
                 ControlPanel.NotifyStartStopStateChanged();

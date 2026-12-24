@@ -2,7 +2,7 @@
 #define AppName "Vantun"
 #endif
 #ifndef AppVersion
-#define AppVersion "1.0.1"
+#define AppVersion "1.0.4"
 #endif
 #ifndef PublishDir
 #define PublishDir "..\publish"

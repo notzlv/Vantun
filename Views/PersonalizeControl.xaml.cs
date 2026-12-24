@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.Windows.Storage.Pickers;
@@ -10,6 +10,44 @@ namespace XrayUI.Views
     public sealed partial class PersonalizeControl
     {
         public PersonalizeViewModel ViewModel { get; set; } = null!;
+
+        public ControlPanelViewModel Control { get; set; } = null!;
+        public ServerListViewModel Servers { get; set; } = null!;
+
+        private void Search_Changed(object sender, TextChangedEventArgs args)
+        {
+            if (Sections == null) return;
+            var query = Search.Text.Trim();
+            int found = 0;
+            foreach (var item in Sections.Children)
+            {
+                if (item is not FrameworkElement { Tag: string key } section) continue;
+                var text = Loc.GetString("Search_" + key);
+                var show = SettingsSearch.Matches(text, query);
+                section.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+                if (show) found++;
+            }
+            NoMatches.Visibility = found == 0 ? Visibility.Visible : Visibility.Collapsed;
+            SettingsScroller.ScrollTo(0, 0);
+        }
+
+        private async void Recovery_Toggled(object sender, RoutedEventArgs args)
+        {
+            if (sender is ToggleSwitch { IsLoaded: true } toggle && toggle.IsOn != Control.RecoveryEnabled)
+                await Control.SetRecoveryAsync(toggle.IsOn);
+        }
+
+        private void System_Toggled(object sender, RoutedEventArgs args)
+        {
+            if (sender is ToggleSwitch { IsLoaded: true } toggle && toggle.IsOn != Control.IsSystemProxyEnabled)
+                Control.SetProxyModeCommand.Execute(toggle.IsOn ? "system" : "manual");
+        }
+
+        private void Notify_Toggled(object sender, RoutedEventArgs args)
+        {
+            if (sender is ToggleSwitch { IsLoaded: true } toggle && toggle.IsOn != Control.UpdateNotificationsEnabled)
+                Control.ToggleUpdateNotificationsCommand.Execute(null);
+        }
 
         public string OnOffLabel(bool isOn) => isOn ? L.Dialog_On : L.Dialog_Off;
 

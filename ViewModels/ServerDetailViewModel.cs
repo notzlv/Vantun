@@ -16,7 +16,7 @@ namespace XrayUI.ViewModels
         private static SolidColorBrush GetBrush(string key) =>
             (SolidColorBrush)Application.Current.Resources[key];
 
-        private readonly LatencyProbeService _latencyProbe;
+        internal readonly RealLatencyProbeService NodeProbe;
         private readonly AiUnlockCheckService _aiUnlockCheck;
         private CancellationTokenSource? _latencyTestCts;
         private CancellationTokenSource? _aiCheckCts;
@@ -25,9 +25,9 @@ namespace XrayUI.ViewModels
         private AiUnlockStatus? _claudeStatus;
         private AiUnlockStatus? _geminiStatus;
 
-        public ServerDetailViewModel(LatencyProbeService latencyProbe, AiUnlockCheckService aiUnlockCheck)
+        public ServerDetailViewModel(RealLatencyProbeService latencyProbe, AiUnlockCheckService aiUnlockCheck)
         {
-            _latencyProbe = latencyProbe;
+            NodeProbe = latencyProbe;
             _aiUnlockCheck = aiUnlockCheck;
             LatencyText = L.ServerDetail_NotTested;
             ShowLatencyInDetails = true;
@@ -36,6 +36,15 @@ namespace XrayUI.ViewModels
             ResetAiUnlockDisplay();
         }
 
+        internal Func<ServerEntry, string, int, Task>? RecordDetailMeasurementAsync { get; set; }
+        internal Func<ServerEntry, ServerEntry[], string, CancellationToken, Task<int>>? MeasureDetailAsync { get; set; }
+        internal Func<string> CurrentProbeMode { get; set; } = () => "real";
+
+        internal void ProbeMethodChanged()
+        {
+            CancelPendingLatencyTest();
+            LatencyText = SelectedServer is { HasLatency: true } s ? s.LatencyText : L.ServerDetail_NotTested;
+        }
         public Func<IEnumerable<ServerEntry>> GetAllServers { get; set; } = () => Array.Empty<ServerEntry>();
 
         /// <summary>
@@ -263,8 +272,8 @@ namespace XrayUI.ViewModels
                 return;
             }
 
-            LatencyText = newValue.LatencyMs is int ms && ms >= 0
-                ? Loc.Format("ServerDetail_LatencyMs", ms)
+            LatencyText = newValue.LatencyMs is >= 0
+                ? newValue.LatencyText
                 : L.ServerDetail_NotTested;
         }
 
@@ -290,6 +299,9 @@ namespace XrayUI.ViewModels
 
             switch (e.PropertyName)
             {
+                case nameof(ServerEntry.LatencyText):
+                    if (!IsTestingLatency && sender is ServerEntry server) LatencyText = server.HasLatency ? server.LatencyText : L.ServerDetail_NotTested;
+                    break;
                 case nameof(ServerEntry.Name):
                     OnPropertyChanged(nameof(SelectedName));
                     OnPropertyChanged(nameof(SelectedNameAutomationText));
@@ -348,6 +360,7 @@ namespace XrayUI.ViewModels
             // for everything except runtime/display-only notifications — a field added to
             // ServerEntry later then can't silently leave the copied link stale.
             if (e.PropertyName is not (nameof(ServerEntry.IsActive)
+                or nameof(ServerEntry.IsCachedLatency)
                 or nameof(ServerEntry.LatencyMs)
                 or nameof(ServerEntry.LatencyText)
                 or nameof(ServerEntry.HasLatency)
@@ -553,24 +566,30 @@ namespace XrayUI.ViewModels
                 // Snapshot on the UI thread: the probe reads it off-thread to resolve a chain's
                 // current entry hop, and the live collection is only safe to read here.
                 var allServers = GetAllServers().ToArray();
-                var result = await Task.Run(
-                    () => _latencyProbe.ProbeAsync(server, allServers, TimeSpan.FromSeconds(3), token),
-                    token);
+                var mode = CurrentProbeMode();
+                var result = MeasureDetailAsync != null ? await MeasureDetailAsync(server, allServers, mode, token)
+                    : await NodeProbe.MeasureOneAsync(server, allServers, token);
 
                 if (!IsCurrentLatencyTest(version, cts, server))
                 {
                     return;
                 }
 
-                LatencyText = result.Status switch
+                LatencyText = result switch
                 {
-                    LatencyProbeStatus.Success => Loc.Format("ServerDetail_LatencyMs", result.Milliseconds ?? 0),
-                    LatencyProbeStatus.Timeout => L.ServerDetail_Timeout,
+                    >= 0 => Loc.Format("ServerDetail_LatencyMs", result),
+                    -1 => L.ServerDetail_Timeout,
                     _                          => L.ServerDetail_Failed
                 };
+                if (RecordDetailMeasurementAsync != null)
+                    await RecordDetailMeasurementAsync(server, mode, result);
             }
             catch (OperationCanceledException) when (cts.IsCancellationRequested)
             {
+            }
+            catch (Exception)
+            {
+                if (IsCurrentLatencyTest(version, cts, server)) LatencyText = L.ServerDetail_Failed;
             }
             finally
             {

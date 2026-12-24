@@ -140,11 +140,12 @@ namespace XrayUI.ViewModels
 
         public string StatusText =>
             IsReapplying ? L.ControlPanel_StatusApplying :
-            IsRunning    ? _activeServerName :
-                           L.ControlPanel_StatusNotRunning;
+            _healthText ?? (IsRunning ? _activeServerName :
+                           L.ControlPanel_StatusNotRunning);
 
         partial void OnIsRunningChanged(bool value)
         {
+            MonitorSession();
             StartStopButtonContent = value ? L.ControlPanel_Stop : L.ControlPanel_Start;
             StartStopButtonChecked = value;
             OnPropertyChanged(nameof(StatusText));
@@ -243,7 +244,7 @@ namespace XrayUI.ViewModels
 
         /// <summary>Connect to an explicit taskbar target, preserving an existing session's mode.
         /// Selection and the start/switch share the same gate as other connection operations.</summary>
-        public async Task ConnectFromJumpListAsync(string serverId, Func<bool> selectServer, bool useDefaultMode)
+        public async Task ConnectFromJumpListAsync(string serverId, Func<bool> selectServer)
         {
             await _reapplyLock.WaitAsync();
             try
@@ -256,14 +257,6 @@ namespace XrayUI.ViewModels
                 var live = IsRunning && _xray.IsRunning;
                 if (live && string.Equals(ActiveServerId, serverId, StringComparison.Ordinal)) return;
                 if (IsRunning) await StopCurrentSessionAsync();
-
-                if (!live && useDefaultMode)
-                {
-                    // For this session only: SetProxyMode is the sole writer of the saved proxy
-                    // mode, so the next normal launch comes back in the mode the user chose.
-                    SetTunEnabledSilently(false);
-                    IsSystemProxyEnabled = true;
-                }
 
                 // Selection may change while stopping; the explicit request remains authoritative.
                 if (!await SelectTargetAsync()) return;
@@ -318,6 +311,23 @@ namespace XrayUI.ViewModels
             var tunMode = IsTunMode;
 
             var appSettings = await _settings.LoadSettingsAsync();
+            if (tunMode && !AdminHelper.IsAdministrator())
+            {
+                if (await _dialogs.ShowTunConfirmationDialogAsync(appSettings))
+                {
+                    await TrySaveSettingsAsync(appSettings, "TUN options");
+                    if (RestartAsAdmin("--tun " + new JumpListRequest(server.Id).ToArguments()))
+                        return false;
+                }
+
+                if (!await _dialogs.ShowConfirmationAsync(L.Tun_PreflightErrorTitle,
+                    Loc.GetString("Tun_OfferProxy"), Loc.GetString("Tun_UseProxy")))
+                    return false;
+
+                SetTunEnabledSilently(false);
+                IsSystemProxyEnabled = true;
+                tunMode = false;
+            }
             ApplyLiveSessionState(appSettings, tunMode);
             // Auto-connect lives in Personalize now; settings are the shared truth and this
             // load is already on the path, so read the flags from there instead of mirroring
@@ -363,6 +373,7 @@ namespace XrayUI.ViewModels
             _activeServer            = server;
             _activeServerName        = server.Name;
             _activeLocalProxyPort   = built.SystemProxyPort;
+            if (IsRunning) MonitorSession();
             IsRunning = true;
 
 
@@ -400,7 +411,7 @@ namespace XrayUI.ViewModels
         ///
         /// IsSystemProxyEnabled is deliberately not here, nor written back on start or reapply:
         /// the builder never reads it, and SetProxyMode is its only persisted writer — so a
-        /// jump-list cold start can switch it on for one session without replacing the saved mode.
+        /// one-session fallback can switch it on without replacing the saved mode.
         /// </summary>
         /// <param name="tunMode">Pins TUN mode for callers that captured one value for a whole
         /// sequence, rather than reading the live property that the user can toggle mid-start.</param>
@@ -507,6 +518,7 @@ namespace XrayUI.ViewModels
 
                     _activeLocalProxyPort = built.SystemProxyPort;
                     ApplySystemProxy(built.SystemProxyPort);
+                    MonitorSession();
                     // IsRunning is managed manually by this VM (no subscription to
                     // _xray.RunningChanged), and the guard at the top of this method
                     // already proves it's true here — so no reassignment is needed.
@@ -775,9 +787,13 @@ namespace XrayUI.ViewModels
         /// </summary>
         private async Task HandleTunToggleAsync(bool wantEnable)
         {
-            // No extra work is needed when disabling TUN or already elevated.
             if (!wantEnable || AdminHelper.IsAdministrator())
+            {
+                var settings = await _settings.LoadSettingsAsync();
+                settings.Preferences.PreferTun = wantEnable;
+                await TrySaveSettingsAsync(settings, "connection preference");
                 return;
+            }
 
             // Revert the toggle before prompting for elevation.
             _isTunInternalUpdate = true;
@@ -792,24 +808,25 @@ namespace XrayUI.ViewModels
             RestartAsAdmin("--tun");
         }
 
-        private static void RestartAsAdmin(string arguments)
+        private static bool RestartAsAdmin(string arguments)
         {
             try
             {
                 var exePath = Environment.ProcessPath;
-                if (string.IsNullOrEmpty(exePath)) return;
+                if (string.IsNullOrEmpty(exePath)) return false;
                 var currentPid = Environment.ProcessId;
                 var restartArguments = string.IsNullOrWhiteSpace(arguments)
                     ? $"--parent-pid={currentPid}"
                     : $"{arguments} --parent-pid={currentPid}";
 
-                Process.Start(new ProcessStartInfo
+                using var child = Process.Start(new ProcessStartInfo
                 {
                     FileName       = exePath,
                     Arguments      = restartArguments,
                     UseShellExecute = true,
                     Verb           = "runas"
-                })?.Dispose();
+                });
+                if (child is null) return false;
 
                 _ = Task.Run(async () =>
                 {
@@ -832,6 +849,7 @@ namespace XrayUI.ViewModels
                 {
                     Environment.Exit(0);
                 }
+                return true;
             }
             catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
             {
@@ -842,6 +860,7 @@ namespace XrayUI.ViewModels
             {
                 Debug.WriteLine($"[TUN] 以管理员身份重启失败: {ex.Message}");
             }
+            return false;
         }
 
         /// <summary>
@@ -994,8 +1013,8 @@ namespace XrayUI.ViewModels
             var s = await _settings.LoadSettingsAsync();
 
             // No-op guard: clicking the already-selected radio must not re-hit
-            // the registry or re-write settings. The exception is a mode a jump-list
-            // cold start switched on without saving: this pick is the user's own and gets saved.
+            // the registry or re-write settings. An explicit pick after temporary
+            // proxy fallback should persist even if the UI already shows that mode.
             if (!changed && want == s.IsSystemProxyEnabled) return;
 
             IsSystemProxyEnabled = want;

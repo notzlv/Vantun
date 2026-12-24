@@ -1046,7 +1046,7 @@
     <value>AI 访问解锁</value>
   </data>
   <data name="ServerDetail_LatencyLabel.Text" xml:space="preserve">
-    <value>网络延迟</value>
+    <value>Via Proxy GET</value>
   </data>
   <data name="ServerDetail_Entry" xml:space="preserve">
     <value>入口</value>
@@ -1564,12 +1564,8 @@
     <value>找不到 wintun.dll
 路径：{0}</value>
   </data>
-  <data name="ServerList_TestModeConnect.Text" xml:space="preserve">
-    <value>Tcping延迟</value>
-  </data>
-  <data name="ServerList_TestModeReal.Text" xml:space="preserve">
-    <value>真连接延迟</value>
-  </data>
+  <data name="ServerList_TestModeConnect.Text" xml:space="preserve"><value>直连 · TCP</value></data>
+  <data name="ServerList_TestModeReal.Text" xml:space="preserve"><value>通过代理 · HTTP GET</value></data>
   <data name="Personalize_RoutingRegionTitle.Text" xml:space="preserve">
     <value>区域设置</value>
   </data>
@@ -1628,4 +1624,117 @@
   <data name="Update_CheckTitle" xml:space="preserve"><value>Vantun 更新</value></data>
   <data name="StoredData_ServerReadFailed" xml:space="preserve"><value>无法解密或读取服务器列表。原始文件将保留，不会覆盖。</value></data>
   <data name="StoredData_Title" xml:space="preserve"><value>Vantun 本地数据</value></data>
+  <data name="Tun_OfferProxy" xml:space="preserve"><value>TUN 需要管理员权限。本次使用系统代理吗？部分应用可能直连。</value></data>
+  <data name="Tun_UseProxy" xml:space="preserve"><value>使用代理</value></data>
+  <data name="Latency_Cached" xml:space="preserve"><value>{0} · 缓存</value></data>
+  <data name="Settings_Name" xml:space="preserve"><value>设置</value></data>
+  <data name="Settings_Title.Text" xml:space="preserve"><value>设置</value></data>
+  <data name="Settings_Search.PlaceholderText" xml:space="preserve"><value>搜索设置，例如 DNS 或启动</value></data>
+  <data name="Settings_Empty.Text" xml:space="preserve"><value>没有结果，请尝试其他关键词。</value></data>
+  <data name="Settings_Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="Settings_Check.Content" xml:space="preserve"><value>检查</value></data>
+  <data name="Settings_Open.Content" xml:space="preserve"><value>打开</value></data>
+  <data name="Settings_Recovery.Text" xml:space="preserve"><value>自动恢复连接</value></data>
+  <data name="Settings_RecoveryHelp.Text" xml:space="preserve"><value>每 45 秒检查代理。Google 和 Cloudflare 多次失败后使用相同服务器重启核心。自定义 JSON 配置仅监控进程。</value></data>
+  <data name="Settings_Tun.Text" xml:space="preserve"><value>TUN 模式</value></data>
+  <data name="Settings_TunHelp.Text" xml:space="preserve"><value>通过虚拟网卡接管应用流量。需要管理员权限，请先断开再切换。</value></data>
+  <data name="Settings_Proxy.Text" xml:space="preserve"><value>系统代理</value></data>
+  <data name="Settings_ProxyHelp.Text" xml:space="preserve"><value>未使用 TUN 时让 Windows 使用本地代理。关闭后需要在应用中手动设置。</value></data>
+  <data name="Settings_Port.Text" xml:space="preserve"><value>本地端口与局域网访问</value></data>
+  <data name="Settings_PortHelp.Text" xml:space="preserve"><value>本机使用 HTTP 和 SOCKS 端口。其他设备使用独立的密码保护端口。</value></data>
+  <data name="Settings_Routing.Text" xml:space="preserve"><value>路由</value></data>
+  <data name="Settings_RoutingHelp.Text" xml:space="preserve"><value>智能路由使用地区和规则。全局模式通过服务器转发互联网流量。自定义 JSON 可覆盖这些设置。</value></data>
+  <data name="Settings_Rules.Text" xml:space="preserve"><value>自定义规则</value></data>
+  <data name="Settings_RulesHelp.Text" xml:space="preserve"><value>智能模式下设置域名和 IP 的代理、直连或拦截规则。</value></data>
+  <data name="Settings_Dns.Text" xml:space="preserve"><value>DNS 和 FakeDNS</value></data>
+  <data name="Settings_DnsHelp.Text" xml:space="preserve"><value>设置直连和代理的域名解析。FakeDNS 仅在 TUN 模式下生效。</value></data>
+  <data name="Settings_Profile.Text" xml:space="preserve"><value>Xray 配置</value></data>
+  <data name="Settings_ProfileHelp.Text" xml:space="preserve"><value>为 TUN 和代理分别配置 JSON。启用后由配置控制端口、DNS 和路由。</value></data>
+  <data name="Settings_Log.Text" xml:space="preserve"><value>连接日志</value></data>
+  <data name="Settings_LogHelp.Text" xml:space="preserve"><value>查看核心消息与恢复记录。右键服务器选择“诊断”进行测试。</value></data>
+  <data name="Settings_Updates.Text" xml:space="preserve"><value>Vantun 更新</value></data>
+  <data name="Settings_UpdatesHelp.Text" xml:space="preserve"><value>检查 GitHub 上的新版本。需手动安装。</value></data>
+  <data name="Settings_Notify.Text" xml:space="preserve"><value>新版本通知</value></data>
+  <data name="Settings_NotifyHelp.Text" xml:space="preserve"><value>启动时检查更新并在设置图标上显示提示。</value></data>
+  <data name="Health_Offline" xml:space="preserve"><value>网络不可用</value></data>
+  <data name="Health_CoreExited" xml:space="preserve"><value>核心已停止</value></data>
+  <data name="Health_TunMissing" xml:space="preserve"><value>未找到 TUN</value></data>
+  <data name="Health_NoResponse" xml:space="preserve"><value>没有响应</value></data>
+  <data name="Health_Retry" xml:space="preserve"><value>{0} 秒后重试</value></data>
+  <data name="Health_RetryFailed" xml:space="preserve"><value>重启失败</value></data>
+  <data name="Health_Stopped" xml:space="preserve"><value>请查看日志</value></data>
+  <data name="Health_Verify" xml:space="preserve"><value>检查网络中</value></data>
+  <data name="Diag_Title" xml:space="preserve"><value>诊断</value></data>
+  <data name="Diag_Duplicates" xml:space="preserve"><value>有 {0} 个 Shadowsocks 条目使用相同的连接设置。名称不同不会改变出口国家。</value></data>
+  <data name="Diag_Help" xml:space="preserve"><value>DNS 和 TCP 使用 Windows 当前路由。Google 和 Cloudflare 通过所选服务器测试。可从订阅获取 HEAD 地址并一同测试。</value></data>
+  <data name="Diag_Run" xml:space="preserve"><value>开始测试</value></data>
+  <data name="Diag_Hint" xml:space="preserve"><value>获取提供商测试地址</value></data>
+  <data name="Diag_NoHint" xml:space="preserve"><value>订阅未提供支持的 HEAD 地址或未响应。</value></data>
+  <data name="Diag_Good" xml:space="preserve"><value>两个外部站点均通过此服务器响应。</value></data>
+  <data name="Diag_Partial" xml:space="preserve"><value>代理可用。一个站点未返回预期的 204 响应。</value></data>
+  <data name="Diag_OnlyEntry" xml:space="preserve"><value>入口已响应，但无法确认外部网站访问。</value></data>
+  <data name="Diag_Failed" xml:space="preserve"><value>未确认外部访问，请检查配置并重试。</value></data>
+  <data name="Check_Timeout" xml:space="preserve"><value>超时</value></data>
+  <data name="Check_Dns" xml:space="preserve"><value>域名解析失败</value></data>
+  <data name="Check_Refused" xml:space="preserve"><value>连接被拒绝</value></data>
+  <data name="Check_Transport" xml:space="preserve"><value>连接或代理错误</value></data>
+  <data name="Check_Tls" xml:space="preserve"><value>TLS 错误</value></data>
+  <data name="Check_Core" xml:space="preserve"><value>Xray 无法启动测试</value></data>
+  <data name="Check_Skipped" xml:space="preserve"><value>跳过</value></data>
+  <data name="Search_Theme" xml:space="preserve"><value>主题 浅色 深色 跟随系统 Theme</value></data>
+  <data name="Search_Backdrop" xml:space="preserve"><value>背景效果 亚克力 Backdrop</value></data>
+  <data name="Search_Language" xml:space="preserve"><value>语言和区域 应用语言 选择应用界面的显示语言 重启应用以应用更改 重启 区域设置 中国 俄罗斯 伊朗 选择智能路由的国家或地区 Language</value></data>
+  <data name="Search_Colors" xml:space="preserve"><value>协议颜色 重置 其他协议 未匹配的协议将使用此颜色 自定义不同协议的颜色标识 Colors</value></data>
+  <data name="Search_Start" xml:space="preserve"><value>启动选项 开机自启动 登录 Windows 后自动启动 XrayUI 启动后自动连接 连接上次使用的节点 开机启动时 手动打开时 Start</value></data>
+  <data name="Search_Display" xml:space="preserve"><value>显示设置 服务器信息显示 选择详情卡片上的信息展示 延迟 节点卡片上展示延迟 AI 解锁 节点卡片上展示AI的解锁状态 分组 节点卡片上展示所属订阅分组 启动时展开筛选栏 默认显示分组和排序选项 已生效，记得点击下方「完成」保存 Display</value></data>
+  <data name="Search_Hotkeys" xml:space="preserve"><value>快捷键 激活快捷键 配置快捷键操作触发常用功能 启动/停止代理 从托盘恢复窗口 切换路由模式 Hotkeys</value></data>
+  <data name="Search_Data" xml:space="preserve"><value>数据管理 完成 配置导入与导出 备份或恢复节点及路由规则。备份可能包含密码和私密订阅链接，请勿公开分享。 导出 导入 恢复配置备份 导入 Clash 配置 清除所有数据 清空全部节点、订阅源、自定义规则与设置，恢复初始状态 清除数据 Data</value></data>
+  <data name="Search_Recovery" xml:space="preserve"><value>自动恢复连接 每 45 秒检查代理。Google 和 Cloudflare 多次失败后使用相同服务器重启核心。自定义 JSON 配置仅监控进程。 Recovery reconnect переподключение восстановление авто</value></data>
+  <data name="Search_Tun" xml:space="preserve"><value>TUN 模式 通过虚拟网卡接管应用流量。需要管理员权限，请先断开再切换。 Tun тун тюн VPN</value></data>
+  <data name="Search_Proxy" xml:space="preserve"><value>系统代理 未使用 TUN 时让 Windows 使用本地代理。关闭后需要在应用中手动设置。 Proxy прокси</value></data>
+  <data name="Search_Port" xml:space="preserve"><value>本地端口与局域网访问 本机使用 HTTP 和 SOCKS 端口。其他设备使用独立的密码保护端口。 Port </value></data>
+  <data name="Search_Routing" xml:space="preserve"><value>路由 智能路由使用地区和规则。全局模式通过服务器转发互联网流量。自定义 JSON 可覆盖这些设置。 Routing маршрут</value></data>
+  <data name="Search_Rules" xml:space="preserve"><value>自定义规则 智能模式下设置域名和 IP 的代理、直连或拦截规则。 Rules </value></data>
+  <data name="Search_Dns" xml:space="preserve"><value>DNS 和 FakeDNS 设置直连和代理的域名解析。FakeDNS 仅在 TUN 模式下生效。 Dns днс</value></data>
+  <data name="Search_Profile" xml:space="preserve"><value>Xray 配置 为 TUN 和代理分别配置 JSON。启用后由配置控制端口、DNS 和路由。 Profile </value></data>
+  <data name="Search_Log" xml:space="preserve"><value>连接日志 查看核心消息与恢复记录。右键服务器选择“诊断”进行测试。 Log диагностика логи ping пинг</value></data>
+  <data name="Search_Updates" xml:space="preserve"><value>Vantun 更新 检查 GitHub 上的新版本。需手动安装。 Updates </value></data>
+  <data name="Search_Notify" xml:space="preserve"><value>新版本通知 启动时检查更新并在设置图标上显示提示。 Notify </value></data>
+  <data name="Health_Port" xml:space="preserve"><value>端口已被占用。请关闭占用端口的应用或在设置中选择其他本地端口。</value></data>
+  <data name="Sites_Title.Text" xml:space="preserve"><value>服务状态</value></data>
+  <data name="Sites_Run" xml:space="preserve"><value>检查</value></data>
+  <data name="Sites_Help" xml:space="preserve"><value>通过所选服务器检查网站首页，不登录账号。</value></data>
+  <data name="Sites_Result" xml:space="preserve"><value>未遇到明确限制：{0}/{1} · {2}。悬停查看详情。</value></data>
+  <data name="Sites_Available" xml:space="preserve"><value>首页已响应。未测试登录和服务功能。</value></data>
+  <data name="Sites_Restricted" xml:space="preserve"><value>需要登录或访问受限，不一定是地区限制。</value></data>
+  <data name="Sites_Redirect" xml:space="preserve"><value>已重定向，访问未确认</value></data>
+  <data name="Sites_Unclear" xml:space="preserve"><value>访问未确认</value></data>
+  <data name="Sites_Failed" xml:space="preserve"><value>连接错误或超时</value></data>
+  <data name="Sites_Challenge" xml:space="preserve"><value>网站要求验证浏览器，尚无法确认服务能否访问。</value></data>
+  <data name="Sites_Elapsed" xml:space="preserve"><value>{0} 毫秒</value></data>
+  <data name="Sites_Idle" xml:space="preserve"><value>未检查</value></data>
+  <data name="Sites_CompactFailed" xml:space="preserve"><value>无响应</value></data>
+  <data name="Sites_CompactRestricted" xml:space="preserve"><value>受限</value></data>
+  <data name="Sites_CompactRedirect" xml:space="preserve"><value>重定向</value></data>
+  <data name="Sites_CompactUnclear" xml:space="preserve"><value>未确认</value></data>
+  <data name="Sites_EvidenceGeminiShell" xml:space="preserve"><value>页面已响应，但尚无法确认 Gemini 聊天是否可用。</value></data>
+  <data name="Sites_EvidenceSignInRequired" xml:space="preserve"><value>需要登录账号；未登录时无法确认服务能否使用。</value></data>
+  <data name="Sites_EvidenceRegionRestricted" xml:space="preserve"><value>页面提示此地区的访问受限。</value></data>
+  <data name="Toolbar_RefreshOne" xml:space="preserve"><value>更新订阅：{0}</value></data>
+  <data name="Toolbar_SelectSub" xml:space="preserve"><value>选择订阅分组或其中的服务器以更新该订阅。</value></data>
+  <data name="Toolbar_Refreshed" xml:space="preserve"><value>已更新订阅：{0}。</value></data>
+  <data name="Toolbar_RefreshFailed" xml:space="preserve"><value>无法更新订阅：{0}。请在订阅管理中查看详情。</value></data>
+  <data name="Toolbar_PingHint" xml:space="preserve"><value>测量可见服务器的延迟。右键选择测量方式。</value></data>
+  <data name="ServerList_TestModeHead.Text" xml:space="preserve"><value>通过代理 · HTTP HEAD</value></data>
+  <data name="ServerList_TestModeIcmp.Text" xml:space="preserve"><value>直连 · ICMP</value></data>
+  <data name="Settings_PingMethod.Text" xml:space="preserve"><value>服务器延迟测试方式</value></data>
+  <data name="Search_PingMethod" xml:space="preserve"><value>服务器 延迟 测速 方法 ping tcp icmp http head get 代理</value></data>
+  <data name="PingMethod_Name_real" xml:space="preserve"><value>通过代理 · GET</value></data>
+  <data name="PingMethod_Name_head" xml:space="preserve"><value>通过代理 · HEAD</value></data>
+  <data name="PingMethod_Name_connect" xml:space="preserve"><value>TCP 端口</value></data>
+  <data name="PingMethod_Name_icmp" xml:space="preserve"><value>ICMP 主机</value></data>
+  <data name="PingMethod_Help_real" xml:space="preserve"><value>默认。通过所选服务器向测试站点发起新的 HTTPS GET 请求，计时到收到 HTTP 204 响应为止。</value></data>
+  <data name="PingMethod_Help_head" xml:space="preserve"><value>沿同一代理路径仅请求响应头（HEAD），需要 HTTP 204 响应。</value></data>
+  <data name="PingMethod_Help_connect" xml:space="preserve"><value>通过 Windows 路由测试入口节点的 TCP 端口，不经过所选代理。不适用于仅用 UDP 的节点，不能确认互联网连接。</value></data>
+  <data name="PingMethod_Help_icmp" xml:space="preserve"><value>通过 Windows 路由对入口主机执行 ICMP ping，不经过所选代理。可用的服务器也可能屏蔽 ICMP。</value></data>
 </root>

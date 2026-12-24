@@ -111,10 +111,18 @@ namespace XrayUI.Tests
             Assert.Null(d.Detail);
         }
 
+        [Fact]
+        public void Parse_LocalBindConflict_HasNoOutbound()
+        {
+            var d = CoreStartupDiagnosis.Parse("listen tcp 127.0.0.1:10808: bind: Only one usage of each socket address");
+            Assert.Equal(CoreStartupProblem.PortInUse, d.Problem);
+            Assert.Null(d.OutboundTag);
+        }
+
         [Theory]
         [InlineData(null)]
         [InlineData("")]
-        [InlineData("listen tcp 127.0.0.1:10808: bind: Only one usage of each socket address")]
+        [InlineData("listen tcp 127.0.0.1:10808: bind: unknown failure")]
         public void Parse_NoKnownCause_IsUnknown(string? log)
         {
             var d = CoreStartupDiagnosis.Parse(log);

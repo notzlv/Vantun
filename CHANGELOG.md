@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.0.4-alpha]
+
+- Measure a new HTTPS GET through the selected node in both the list and details. Discard old warm-connection measurements.
+- Show local country flags and test nine websites on demand from the main screen.
+- Add bundled icons for all nine site checks, report HTTP response time and distinguish explicit browser challenges from ordinary HTTP access restrictions.
+- Redesign site status chips for light and dark themes; never mark an anonymous Gemini HTML shell as confirmed chat access.
+- Add four persistent ping methods (proxy GET/HEAD, TCP and ICMP) with independent caches, plus selected-subscription refresh and a new ping action icon in the main toolbar.
+
+## [1.0.3-alpha]
+
+- Added searchable settings and descriptions for network options, updates and recovery.
+- Added per-node diagnostics for DNS, TCP, HTTPS and optional provider HEAD checks. No automatic trust in provider test URLs.
+- Compare two external HTTPS targets and reuse results for identical Shadowsocks aliases.
+- Added optional recovery on the same server with bounded retries and manual cancellation.
+
+## [1.0.2-alpha]
+
+- New profiles prefer TUN. Mode preference survives shutdown. Unelevated interactive connections offer elevation and an explicit system proxy fallback.
+- Remember list sorting, server group and probe mode. Cache successful measurements separately per mode for seven days.
+- Keep the first successful HTTP measurement if the warm request times out. Distinguish probe failures from timeouts and reject unexpected HTTP responses.
+
 ## [1.0.1-alpha]
 
 - Authenticated LAN proxy on a separate port; localhost remains available for system proxy.
