@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2011/08/nuspec.xsd">
+  <metadata>
+    <id>Microsoft.Windows.SDK.BuildTools.WinUIAnalyzer</id>
+    <version>0.8.0</version>
+    <authors>Microsoft</authors>
+    <developmentDependency>true</developmentDependency>
+    <license type="expression">MIT</license>
+    <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>
+    <icon>icon.png</icon>
+    <readme>README.md</readme>
+    <projectUrl>https://github.com/microsoft/winappCli</projectUrl>
+    <description>Roslyn analyzers for WinUI 3 / Windows App SDK apps. Catches UWP→WinUI compatibility issues, runtime pitfalls, MVVM regressions, and interop bugs at build time.</description>
+    <copyright>© Microsoft Corporation. All rights reserved.</copyright>
+    <tags>winui winui3 windowsappsdk analyzers roslyn</tags>
+    <repository type="git" url="https://github.com/microsoft/winappCli" commit="e5cedcc04921f6f74535cf45668292203e439d45" />
+  </metadata>
+</package>

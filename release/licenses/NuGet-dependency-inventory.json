@@ -1,0 +1,242 @@
+[
+  {
+    "Package": "CommunityToolkit.Common",
+    "Version": "8.2.1",
+    "License": "MIT",
+    "LicenseUrl": "https://licenses.nuget.org/MIT",
+    "Copyright": "(c) .NET Foundation and Contributors. All rights reserved.",
+    "Source": "https://github.com/CommunityToolkit/dotnet",
+    "Commit": "2258fd310359fb7434d2040b34f04366efbacbf8",
+    "CopiedNotices": 2
+  },
+  {
+    "Package": "CommunityToolkit.Mvvm",
+    "Version": "8.4.2",
+    "License": "MIT",
+    "LicenseUrl": "https://licenses.nuget.org/MIT",
+    "Copyright": "(c) .NET Foundation and Contributors. All rights reserved.",
+    "Source": "https://github.com/CommunityToolkit/dotnet",
+    "Commit": "35dfe7b12da0e64384bfaec7ebc0883196a89f9f",
+    "CopiedNotices": 2
+  },
+  {
+    "Package": "CommunityToolkit.WinUI.Controls.Segmented",
+    "Version": "8.2.251219",
+    "License": "MIT",
+    "LicenseUrl": "https://licenses.nuget.org/MIT",
+    "Copyright": "(c) .NET Foundation and Contributors.  All rights reserved.",
+    "Source": "https://github.com/CommunityToolkit/Windows",
+    "Commit": "a6b4dc451c0e54dd29f58743894a956100e7f713",
+    "CopiedNotices": 1
+  },
+  {
+    "Package": "CommunityToolkit.WinUI.Extensions",
+    "Version": "8.2.251219",
+    "License": "MIT",
+    "LicenseUrl": "https://licenses.nuget.org/MIT",
+    "Copyright": "(c) .NET Foundation and Contributors.  All rights reserved.",
+    "Source": "https://github.com/CommunityToolkit/Windows",
+    "Commit": "a6b4dc451c0e54dd29f58743894a956100e7f713",
+    "CopiedNotices": 1
+  },
+  {
+    "Package": "Microsoft.NET.ILLink.Tasks",
+    "Version": "11.0.1",
+    "License": "MIT",
+    "LicenseUrl": "https://licenses.nuget.org/MIT",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "https://github.com/dotnet/dotnet",
+    "Commit": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+    "CopiedNotices": 1
+  },
+  {
+    "Package": "Microsoft.Web.WebView2",
+    "Version": "1.0.3719.77",
+    "License": "LICENSE.txt",
+    "LicenseUrl": "https://aka.ms/deprecateLicenseUrl",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "",
+    "Commit": "",
+    "CopiedNotices": 2
+  },
+  {
+    "Package": "Microsoft.Windows.AI.MachineLearning",
+    "Version": "2.6.93",
+    "License": "license.txt",
+    "LicenseUrl": "https://aka.ms/deprecateLicenseUrl",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "https://github.com/microsoft/windowsml",
+    "Commit": "f22b06c25564a212ba4300501392d345d5fd4489",
+    "CopiedNotices": 2
+  },
+  {
+    "Package": "Microsoft.Windows.SDK.BuildTools",
+    "Version": "10.0.28000.1839",
+    "License": "",
+    "LicenseUrl": "https://aka.ms/WinSDKLicenseURL",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "",
+    "Commit": "",
+    "CopiedNotices": 0
+  },
+  {
+    "Package": "Microsoft.Windows.SDK.BuildTools.MSIX",
+    "Version": "1.7.251221100",
+    "License": "sdk_license.txt",
+    "LicenseUrl": "https://aka.ms/deprecateLicenseUrl",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "",
+    "Commit": "3d99c4ab878d466b1742f96929ec6ccc46e6530b",
+    "CopiedNotices": 1
+  },
+  {
+    "Package": "Microsoft.Windows.SDK.BuildTools.WinUIAnalyzer",
+    "Version": "0.8.0",
+    "License": "MIT",
+    "LicenseUrl": "https://licenses.nuget.org/MIT",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "https://github.com/microsoft/winappCli",
+    "Commit": "e5cedcc04921f6f74535cf45668292203e439d45",
+    "CopiedNotices": 0
+  },
+  {
+    "Package": "Microsoft.WindowsAppSDK",
+    "Version": "2.7.2",
+    "License": "license.txt",
+    "LicenseUrl": "https://aka.ms/deprecateLicenseUrl",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "",
+    "Commit": "",
+    "CopiedNotices": 2
+  },
+  {
+    "Package": "Microsoft.WindowsAppSDK.AI",
+    "Version": "2.7.2",
+    "License": "license.txt",
+    "LicenseUrl": "https://aka.ms/deprecateLicenseUrl",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "",
+    "Commit": "",
+    "CopiedNotices": 1
+  },
+  {
+    "Package": "Microsoft.WindowsAppSDK.Base",
+    "Version": "2.7.2",
+    "License": "license.txt",
+    "LicenseUrl": "https://aka.ms/deprecateLicenseUrl",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "",
+    "Commit": "",
+    "CopiedNotices": 2
+  },
+  {
+    "Package": "Microsoft.WindowsAppSDK.DWrite",
+    "Version": "2.7.2",
+    "License": "license.txt",
+    "LicenseUrl": "https://aka.ms/deprecateLicenseUrl",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "",
+    "Commit": "",
+    "CopiedNotices": 1
+  },
+  {
+    "Package": "Microsoft.WindowsAppSDK.Foundation",
+    "Version": "2.7.2",
+    "License": "license.txt",
+    "LicenseUrl": "https://aka.ms/deprecateLicenseUrl",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "",
+    "Commit": "",
+    "CopiedNotices": 1
+  },
+  {
+    "Package": "Microsoft.WindowsAppSDK.InteractiveExperiences",
+    "Version": "2.7.2",
+    "License": "license.txt",
+    "LicenseUrl": "https://aka.ms/deprecateLicenseUrl",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "",
+    "Commit": "",
+    "CopiedNotices": 1
+  },
+  {
+    "Package": "Microsoft.WindowsAppSDK.ML",
+    "Version": "2.7.2",
+    "License": "license.txt",
+    "LicenseUrl": "https://aka.ms/deprecateLicenseUrl",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "",
+    "Commit": "",
+    "CopiedNotices": 1
+  },
+  {
+    "Package": "Microsoft.WindowsAppSDK.Runtime",
+    "Version": "2.7.2",
+    "License": "license.txt",
+    "LicenseUrl": "https://aka.ms/deprecateLicenseUrl",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "",
+    "Commit": "",
+    "CopiedNotices": 2
+  },
+  {
+    "Package": "Microsoft.WindowsAppSDK.Search",
+    "Version": "2.7.2",
+    "License": "license.txt",
+    "LicenseUrl": "https://aka.ms/deprecateLicenseUrl",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "",
+    "Commit": "",
+    "CopiedNotices": 1
+  },
+  {
+    "Package": "Microsoft.WindowsAppSDK.Widgets",
+    "Version": "2.7.2",
+    "License": "license.txt",
+    "LicenseUrl": "https://aka.ms/deprecateLicenseUrl",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "",
+    "Commit": "",
+    "CopiedNotices": 1
+  },
+  {
+    "Package": "Microsoft.WindowsAppSDK.WinUI",
+    "Version": "2.7.2",
+    "License": "license.txt",
+    "LicenseUrl": "https://aka.ms/deprecateLicenseUrl",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "",
+    "Commit": "",
+    "CopiedNotices": 3
+  },
+  {
+    "Package": "System.Numerics.Tensors",
+    "Version": "9.0.0",
+    "License": "MIT",
+    "LicenseUrl": "https://licenses.nuget.org/MIT",
+    "Copyright": "© Microsoft Corporation. All rights reserved.",
+    "Source": "https://github.com/dotnet/runtime",
+    "Commit": "9d5a6a9aa463d6d10b0b0ba6d5982cc82f363dc3",
+    "CopiedNotices": 2
+  },
+  {
+    "Package": "WinUIEx",
+    "Version": "2.9.3",
+    "License": "MIT",
+    "LicenseUrl": "https://licenses.nuget.org/MIT",
+    "Copyright": "Copyright © 2021-2026 - Morten Nielsen",
+    "Source": "https://github.com/dotMorten/WinUIEx",
+    "Commit": "72f2975d2a237c0d7ad1113fe617d5894e66feb6",
+    "CopiedNotices": 0
+  },
+  {
+    "Package": "YamlDotNet",
+    "Version": "18.1.2",
+    "License": "MIT",
+    "LicenseUrl": "https://licenses.nuget.org/MIT",
+    "Copyright": "Copyright (c) Antoine Aubry and contributors",
+    "Source": "https://github.com/aaubry/YamlDotNet",
+    "Commit": "96e95091cd4f554fe0e6b5adfdd78032aed87272",
+    "CopiedNotices": 0
+  }
+]

@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>WinUIEx</id>
+    <version>2.9.3</version>
+    <authors>Morten Nielsen - https://xaml.dev</authors>
+    <license type="expression">MIT</license>
+    <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>
+    <icon>logo.png</icon>
+    <readme>README.md</readme>
+    <projectUrl>https://dotmorten.github.io/WinUIEx</projectUrl>
+    <description>A set of extension methods and classes to fill some gaps in WinUI 3, mostly around windowing.</description>
+    <releaseNotes>- Route `WebAuthenticator` callbacks to the correct app when multiple instances are running (Issue #273).
+        - Preserve the pre-fullscreen window size, position, and maximized state when using `WindowManager` persistence (Issue #253).
+        - Fix `TrayIcon` (and `WindowManager.IsVisibleInTray`) icon disappearing when `explorer.exe` restarts, by re-adding the icon on the `TaskbarCreated` broadcast message (Issue #276).</releaseNotes>
+    <copyright>Copyright © 2021-2026 - Morten Nielsen</copyright>
+    <tags>WinUI, WinAppSDK, Windows, XAML</tags>
+    <repository type="git" url="https://github.com/dotMorten/WinUIEx" commit="72f2975d2a237c0d7ad1113fe617d5894e66feb6" />
+    <dependencies>
+      <group targetFramework="net8.0-windows10.0.19041">
+        <dependency id="Microsoft.WindowsAppSDK.WinUI" version="1.8.250906003" exclude="Build,Analyzers" />
+      </group>
+    </dependencies>
+  </metadata>
+</package>

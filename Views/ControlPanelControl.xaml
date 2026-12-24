@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<UserControl x:Class="XrayUI.Views.ControlPanelControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:views="using:XrayUI.Views"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             Loaded="UserControl_Loaded"
+             Unloaded="UserControl_Unloaded">
+
+    <Grid RowSpacing="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ── Row 0: small button ─────────────────────────────────── -->
+        <Grid Grid.Row="0">
+            <TextBlock x:Uid="Zlv_ConnectionHeader" Text="Connection" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Spacing="2">
+
+                <Button x:Name="PersonalizeButton"
+                        Background="Transparent"
+                        BorderBrush="Transparent"
+                        VerticalAlignment="Center"
+                        Padding="8"
+                        Command="{x:Bind ViewModel.ShowPersonalizeCommand}">
+                    <FontIcon Glyph="&#xE771;" FontSize="16" />
+                </Button>
+
+                <Button Background="Transparent"
+                        BorderBrush="Transparent"
+                        VerticalAlignment="Center"
+                        Padding="8">
+                    <Grid Width="20" Height="20">
+                        <FontIcon Glyph="&#xE713;" FontSize="16"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center" />
+                        <InfoBadge Style="{StaticResource AttentionDotInfoBadgeStyle}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top"
+                                   Height="6" Width="6"
+                                   Visibility="{x:Bind ViewModel.UpdateBadgeVisibility, Mode=OneWay}" />
+                    </Grid>
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem Text="{x:Bind ViewModel.UpdateMenuText, Mode=OneWay}"
+                                            Command="{x:Bind ViewModel.UpdateAppCommand}"
+                                            Visibility="{x:Bind ViewModel.UpdateBadgeVisibility, Mode=OneWay}" />
+                            <MenuFlyoutSeparator Visibility="{x:Bind ViewModel.UpdateBadgeVisibility, Mode=OneWay}" />
+                            <MenuFlyoutItem x:Uid="ControlPanel_EditPortItem"
+                                            Text="编辑本地端口"
+                                            IsEnabled="{x:Bind ViewModel.IsBuiltInConfigEnabled, Mode=OneWay}"
+                                            Command="{x:Bind ViewModel.EditLocalPortCommand}" />
+                            <MenuFlyoutItem x:Uid="ControlPanel_ViewLogItem"
+                                            Text="查看日志"
+                                            Command="{x:Bind ViewModel.ShowLogsCommand}" />
+                            
+                            <MenuFlyoutSubItem x:Uid="ControlPanel_ProxySettingsItem"
+                                               Text="代理设置">
+                                <RadioMenuFlyoutItem x:Uid="ControlPanel_GlobalProxyItem"
+                                                     Text="全局代理"
+                                                     GroupName="ProxyModeGroup"
+                                                     IsChecked="{x:Bind ViewModel.IsGlobalProxyChecked, Mode=OneWay}"
+                                                     IsEnabled="{x:Bind ViewModel.IsModeToggleEnabled, Mode=OneWay}"
+                                                     Command="{x:Bind ViewModel.SetProxyModeCommand}"
+                                                     CommandParameter="system" />
+                                <RadioMenuFlyoutItem x:Uid="ControlPanel_NoProxyItem"
+                                                     Text="不接管代理"
+                                                     GroupName="ProxyModeGroup"
+                                                     IsChecked="{x:Bind ViewModel.IsNoTakeoverChecked, Mode=OneWay}"
+                                                     IsEnabled="{x:Bind ViewModel.IsModeToggleEnabled, Mode=OneWay}"
+                                                     Command="{x:Bind ViewModel.SetProxyModeCommand}"
+                                                     CommandParameter="manual" />
+                            </MenuFlyoutSubItem>
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem x:Uid="ControlPanel_ConfigProfilesItem"
+                                            Text="配置文件..."
+                                            Command="{x:Bind ViewModel.ShowConfigProfilesCommand}" />
+                            <MenuFlyoutSubItem x:Uid="ControlPanel_RoutingSettingsItem"
+                                               Text="路由设置"
+                                               IsEnabled="{x:Bind ViewModel.IsBuiltInConfigEnabled, Mode=OneWay}">
+                                <MenuFlyoutItem x:Uid="ControlPanel_RoutingGlobalItem"
+                                                Text="全局路由"
+                                                Command="{x:Bind ViewModel.SetRoutingModeCommand}"
+                                                CommandParameter="global" />
+                                <MenuFlyoutItem x:Uid="ControlPanel_RoutingSmartItem"
+                                                Text="智能分流"
+                                                Command="{x:Bind ViewModel.SetRoutingModeCommand}"
+                                                CommandParameter="smart" />
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutItem x:Uid="ControlPanel_CustomRulesItem"
+                                                Text="自定义规则..."
+                                                Command="{x:Bind ViewModel.ShowCustomRulesCommand}" />
+                                <MenuFlyoutItem x:Uid="ControlPanel_DnsItem"
+                                                Text="DNS设置"
+                                                Command="{x:Bind ViewModel.ShowDnsSettingsCommand}" />
+                            </MenuFlyoutSubItem>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+                <!-- GitHub button -->
+                <Button Background="Transparent"
+                        BorderBrush="Transparent"
+                        VerticalAlignment="Center"
+                        Padding="8"
+                        Click="GitHubButton_Click"
+                        ToolTipService.ToolTip="GitHub">
+                    <Viewbox Width="16" Height="16">
+                        <Path Data="{StaticResource GitHubIconPath}"
+                              Fill="{ThemeResource TextFillColorPrimaryBrush}" />
+                    </Viewbox>
+                </Button>
+
+            </StackPanel>
+        </Grid>
+
+        <!-- Row 1: main control area laid out left, center, and right -->
+        <Grid Grid.Row="1" RowSpacing="12" ColumnSpacing="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Row="0" Grid.ColumnSpan="2"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Spacing="12">
+                <ToggleButton MinWidth="146" Height="44" CornerRadius="12" FontSize="15" FontWeight="SemiBold"
+                              Content="{x:Bind ViewModel.StartStopButtonContent, Mode=OneWay}"
+                              IsChecked="{x:Bind ViewModel.StartStopButtonChecked, Mode=OneWay}"
+                              IsEnabled="{x:Bind ViewModel.CanStartStop, Mode=OneWay}"
+                              Command="{x:Bind ViewModel.StartStopCommand}" />
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Spacing="6">
+                    <FontIcon Glyph="&#xECCC;" FontSize="14" Opacity="{x:Bind views:ControlPanelControl.StatusOpacity(ViewModel.IsRunning), Mode=OneWay}"
+                              Foreground="{x:Bind ViewModel.IsRunning, Mode=OneWay, Converter={StaticResource RunningStatusBrushConverter}}">
+                        <FontIcon.OpacityTransition>
+                            <ScalarTransition Duration="0:0:0.18" />
+                        </FontIcon.OpacityTransition>
+                    </FontIcon>
+                    <TextBlock FontSize="14"
+                               Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
+                               MaxWidth="125"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center">
+                        <ToolTipService.ToolTip>
+                            <ToolTip Content="{x:Bind ViewModel.StatusText, Mode=OneWay}"
+                                     Visibility="{x:Bind ViewModel.IsRunning, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        </ToolTipService.ToolTip>
+                    </TextBlock>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="0"
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Left">
+                <TextBlock x:Uid="ControlPanel_TunModeLabel"
+                           Text="TUN 模式"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           VerticalAlignment="Center" />
+                <ToggleSwitch IsOn="{x:Bind ViewModel.IsTunMode, Mode=TwoWay}"
+                              IsEnabled="{x:Bind ViewModel.IsTunToggleEnabled, Mode=OneWay}"
+                              OnContent=""
+                              OffContent=""
+                              MinWidth="0"
+                              VerticalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="4"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center">
+                <TextBlock x:Uid="ControlPanel_RoutingLbl"
+                           Text="路由:"
+                           FontSize="14"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="{x:Bind ViewModel.RoutingModeText, Mode=OneWay}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+    </Grid>
+</UserControl>
+

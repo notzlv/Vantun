@@ -1,0 +1,305 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<UserControl x:Class="XrayUI.Views.ManageSubscriptionsDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:models="using:XrayUI.Models"
+             mc:Ignorable="d"
+             Width="360">
+
+    <!-- Root must be a Grid with a star row, not a StackPanel: ContentDialog's
+         content area does not scroll (its internal ScrollViewer is Disabled) and
+         clips overflow. A StackPanel measures children with infinite height, so
+         the list's MaxHeight always wins even when the dialog can't fit it; the
+         star row passes down the real remaining height instead. -->
+    <Grid RowSpacing="16"
+          Margin="0,4,0,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnDefinitions="*,Auto"
+              ColumnSpacing="12">
+            <TextBlock Grid.Column="0"
+                       Text="{x:Bind ViewModel.DialogTitle, Mode=OneWay}"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center" />
+
+            <controls:Segmented Grid.Column="1"
+                                HorizontalAlignment="Right"
+                                SelectedIndex="{x:Bind ViewModel.SelectedIndex, Mode=TwoWay}">
+                <controls:Segmented.Resources>
+                    <SolidColorBrush x:Key="SegmentedItemBackgroundPointerOver" Color="Transparent" />
+                    <SolidColorBrush x:Key="SegmentedItemBorderBrushPointerOver" Color="Transparent" />
+                </controls:Segmented.Resources>
+                <controls:SegmentedItem x:Name="AddPageSegment"
+                                        Padding="0">
+                    <controls:SegmentedItem.Icon>
+                        <FontIcon Glyph="&#xED0E;" FontSize="14" />
+                    </controls:SegmentedItem.Icon>
+                </controls:SegmentedItem>
+                <controls:SegmentedItem x:Name="ManagePageSegment"
+                                        Padding="0">
+                    <controls:SegmentedItem.Icon>
+                        <FontIcon Glyph="&#xEBC3;" FontSize="14" />
+                    </controls:SegmentedItem.Icon>
+                </controls:SegmentedItem>
+            </controls:Segmented>
+        </Grid>
+
+        <StackPanel Grid.Row="1"
+                    Spacing="14"
+                    Visibility="{x:Bind ViewModel.AddPageVisibility, Mode=OneWay}">
+            <TextBox x:Uid="Subscription_UrlBox"
+                     Header="订阅链接"
+                     PlaceholderText="https://..."
+                     TextWrapping="Wrap"
+                     Text="{x:Bind ViewModel.SubscriptionUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBox x:Uid="Subscription_NameBox"
+                     Header="备注名称（可选）"
+                     PlaceholderText="留空则使用链接域名"
+                     Text="{x:Bind ViewModel.SubscriptionName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <CheckBox x:Uid="Subscription_HwidEnable" Content="Send HWID"
+                      IsChecked="{x:Bind ViewModel.SendHwid, Mode=TwoWay}" />
+            <TextBlock x:Uid="Subscription_HwidHint" TextWrapping="Wrap" FontSize="12"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Uid="Subscription_AutoImportHintText"
+                       Text="将自动解析并导入该订阅中的全部节点"
+                       FontSize="12"
+                       Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+        </StackPanel>
+
+        <!-- MaxHeight caps the whole page rather than the list: the Auto/star rows below then
+             subtract the bulk-action row and the spacing themselves, instead of the ScrollView
+             carrying a hand-computed number that goes stale the moment that row changes size. -->
+        <Grid Grid.Row="1"
+              RowSpacing="8"
+              MaxHeight="440"
+              VerticalAlignment="Top"
+              Visibility="{x:Bind ViewModel.ManagePageVisibility, Mode=OneWay}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <TextBlock x:Uid="Subscription_EmptyText"
+                       Grid.Row="1"
+                       Text="暂无订阅"
+                       HorizontalAlignment="Center"
+                       Margin="0,48,0,48"
+                       FontSize="14"
+                       Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                       Visibility="{x:Bind ViewModel.EmptyStateVisibility, Mode=OneWay}" />
+
+            <!-- Bulk action row: only meaningful once at least one subscription exists. -->
+            <Grid Grid.Row="0"
+                  ColumnDefinitions="*,Auto"
+                  Padding="2,0"
+                  Visibility="{x:Bind ViewModel.ListVisibility, Mode=OneWay}">
+                <TextBlock Grid.Column="0"
+                           Text="{x:Bind ViewModel.SubscriptionCountText, Mode=OneWay}"
+                           FontSize="13"
+                           VerticalAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Button Grid.Column="1"
+                        AutomationProperties.AutomationId="RefreshAllSubscriptionsButton"
+                        Padding="10,4"
+                        Command="{x:Bind ViewModel.RefreshAllCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Grid Width="14" Height="14">
+                            <FontIcon Glyph="&#xE895;"
+                                      FontSize="14"
+                                      Visibility="{x:Bind ViewModel.IsRefreshingAll, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+                            <ProgressRing Width="14"
+                                          Height="14"
+                                          IsActive="{x:Bind ViewModel.IsRefreshingAll, Mode=OneWay}"
+                                          Visibility="{x:Bind ViewModel.IsRefreshingAll, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        </Grid>
+                        <TextBlock Text="{x:Bind ViewModel.RefreshAllText, Mode=OneWay}"
+                                   FontSize="13" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <ScrollView Grid.Row="1"
+                        VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Hidden"
+                        Visibility="{x:Bind ViewModel.ListVisibility, Mode=OneWay}">
+                <ItemsControl ItemsSource="{x:Bind ViewModel.Subscriptions, Mode=OneWay}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:SubscriptionEntry">
+                            <Border CornerRadius="6"
+                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    Padding="12,10"
+                                    Margin="0,0,0,8">
+                                <Grid ColumnDefinitions="*,Auto,Auto"
+                                      ColumnSpacing="4">
+                                    <StackPanel Grid.Column="0"
+                                                Spacing="2"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind Name, Mode=OneWay}"
+                                                   FontSize="14"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" />
+
+                                        <!-- Second line: traffic, plus expiry after a bullet, when the
+                                             provider returned subscription-userinfo; otherwise falls
+                                             back to the URL below. -->
+                                        <TextBlock Text="{x:Bind TrafficLineText, Mode=OneWay}"
+                                                   FontSize="12"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                   Visibility="{x:Bind HasTraffic, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                                        <TextBlock Text="{x:Bind Url, Mode=OneWay}"
+                                                   FontSize="12"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Visibility="{x:Bind HasTraffic, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+
+                                        <!-- Third line: update status, with this subscription's own
+                                             refresh next to it — the action belongs to the freshness
+                                             it changes, unlike edit/delete which are card-scoped.
+                                             The status line stays put when a refresh fails, with the
+                                             error underneath rather than replacing it: retry has to
+                                             stay reachable exactly then, the button needs the text
+                                             beside it to sit against, and "the copy you have is 20
+                                             minutes old" is the other half of what a failure means. -->
+                                        <StackPanel Orientation="Horizontal"
+                                                    Spacing="4">
+                                            <TextBlock Text="{x:Bind UpdateStatusText, Mode=OneWay}"
+                                                       FontSize="12"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+
+                                            <!-- The glyph keeps the inherited (primary) foreground the
+                                                 other card buttons use — graying it down to tertiary is
+                                                 what made an earlier attempt read as washed out. -->
+                                            <Button Padding="4"
+                                                    VerticalAlignment="Center"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    IsEnabled="{x:Bind IsNotBusy, Mode=OneWay}"
+                                                    Loaded="RefreshButton_Loaded"
+                                                    Click="RefreshButton_Click">
+                                                <Grid>
+                                                    <FontIcon Glyph="&#xEDAB;"
+                                                              FontSize="12"
+                                                              Visibility="{x:Bind IsNotBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                    <!-- MinWidth/MinHeight beat the default style's 16x16
+                                                         minimums, which would otherwise clamp the ring and
+                                                         make the button grow while busy. -->
+                                                    <ProgressRing Width="12"
+                                                                  Height="12"
+                                                                  MinWidth="12"
+                                                                  MinHeight="12"
+                                                                  IsActive="{x:Bind IsBusy, Mode=OneWay}"
+                                                                  Visibility="{x:Bind IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                </Grid>
+                                            </Button>
+                                        </StackPanel>
+
+                                        <!-- A sibling of the status line rather than a cell beside it:
+                                             the enclosing vertical StackPanel hands its children the
+                                             real available width, which is what lets this wrap at all.
+                                             Wraps rather than ellipsizes because a truncated error
+                                             ("...status code does n") tells the user nothing about what
+                                             broke. -->
+                                        <TextBlock Text="{x:Bind LastErrorText, Mode=OneWay}"
+                                                   FontSize="12"
+                                                   Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                                   TextWrapping="Wrap"
+                                                   Visibility="{x:Bind HasError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                    </StackPanel>
+
+                                    <Button Grid.Column="1"
+                                            Padding="6"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            IsEnabled="{x:Bind IsNotBusy, Mode=OneWay}"
+                                            Loaded="EditButton_Loaded">
+                                        <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                                        <Button.Flyout>
+                                            <Flyout Placement="Bottom"
+                                                    Opening="EditFlyout_Opening">
+                                                <StackPanel Spacing="12" Width="280">
+                                                    <TextBox x:Uid="Subscription_UrlBox"
+                                                             Header="订阅链接"
+                                                             PlaceholderText="https://..."
+                                                             TextWrapping="Wrap"
+                                                             MaxHeight="120"
+                                                             TextChanged="EditUrlBox_TextChanged" />
+                                                    <TextBox x:Uid="Subscription_NameBox"
+                                                             Header="备注名称（可选）"
+                                                             PlaceholderText="留空则使用链接域名" />
+                                                    <ComboBox x:Uid="Subscription_AutoRefreshBox"
+                                                              Header="自动更新"
+                                                              SelectedIndex="0"
+                                                              HorizontalAlignment="Stretch">
+                                                        <ComboBoxItem x:Uid="Subscription_AutoRefreshOff"
+                                                                      Content="关闭" />
+                                                        <ComboBoxItem x:Uid="Subscription_AutoRefresh1Hour"
+                                                                      Content="每 1 小时" />
+                                                        <ComboBoxItem x:Uid="Subscription_AutoRefresh6Hours"
+                                                                      Content="每 6 小时" />
+                                                        <ComboBoxItem x:Uid="Subscription_AutoRefresh12Hours"
+                                                                      Content="每 12 小时" />
+                                                        <ComboBoxItem x:Uid="Subscription_AutoRefresh24Hours"
+                                                                      Content="每 24 小时" />
+                                                    </ComboBox>
+                                                    <CheckBox x:Uid="Subscription_HwidEnable" Content="Send HWID" />
+                                                    <TextBlock x:Uid="Subscription_HwidHint" TextWrapping="Wrap" FontSize="12"
+                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                    <Button x:Uid="Subscription_SaveBtn"
+                                                            Click="ConfirmEdit_Click"
+                                                            Style="{StaticResource AccentButtonStyle}"
+                                                            HorizontalAlignment="Right"
+                                                            Content="保存" />
+                                                </StackPanel>
+                                            </Flyout>
+                                        </Button.Flyout>
+                                    </Button>
+
+                                    <Button Grid.Column="2"
+                                            Padding="6"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            IsEnabled="{x:Bind IsNotBusy, Mode=OneWay}"
+                                            Loaded="DeleteButton_Loaded">
+                                        <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                                        <Button.Flyout>
+                                            <Flyout Placement="Bottom">
+                                                <StackPanel Spacing="12" MaxWidth="240">
+                                                    <TextBlock x:Uid="Subscription_DeleteConfirmText"
+                                                               Text="删除订阅？"
+                                                               TextWrapping="Wrap"
+                                                               FontWeight="SemiBold" />
+                                                    <TextBlock x:Uid="Subscription_DeleteDescText"
+                                                               Text="将同时删除该订阅下的所有节点。"
+                                                               TextWrapping="Wrap"
+                                                               FontSize="12"
+                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                    <Button x:Uid="Subscription_DeleteConfirmBtn"
+                                                            Click="ConfirmDelete_Click"
+                                                            Style="{StaticResource DangerAccentButtonStyle}"
+                                                            HorizontalAlignment="Right"
+                                                            Content="删除" />
+                                                </StackPanel>
+                                            </Flyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollView>
+        </Grid>
+    </Grid>
+</UserControl>

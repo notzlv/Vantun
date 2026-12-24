@@ -1,0 +1,31 @@
+Vantun 1.0.0 — Third-party notices and source availability
+
+Vantun is an independently modified fork of PhoenixNil/XrayUI-dev 2.0.0 (Apache-2.0).
+Original copyright (c) PhoenixNil; Vantun changes: interface, Russian locale, HWID support, security and packaging.
+Original source: https://github.com/PhoenixNil/XrayUI-dev/tree/157175abf30ddaad311b201cfd43a64c6bfda7d7
+License: licenses/LICENSE-XrayUI-Apache-2.0.txt
+The source/patch archive for this release contains the Vantun modifications. Keep the notices and make the source archive available alongside the installer.
+
+Xray-core v26.12.22 — Mozilla Public License 2.0.
+Unmodified release xray.exe, separately executed by this GUI.
+Official release and corresponding source: https://github.com/XTLS/Xray-core/releases/tag/v26.12.22
+Official archive SHA-256: 911102b2e68f91e38c44a54081657c25c586a1f4119a809b68e24c2e382a369d
+License and upstream README are bundled in licenses/.
+
+Wintun 0.14.1 — unmodified official prebuilt signed binary, distributed as part of the Xray archive.
+Copyright (c) 2018-2021 WireGuard LLC. Source and binary terms: https://www.wintun.net/
+License: licenses/LICENSE-Wintun-PBL.txt
+
+Geodata: XTLS/Xray-rules-dat, release 20261222001533, GPL-3.0; standalone data files.
+Release: https://github.com/XTLS/Xray-rules-dat/releases/tag/20261222001533
+GeoIP Lite (geoip.dat) SHA-256: 0e5380f9386523be10408024796895cf020c723f5983beb16776ea6db697ed6a
+Corresponding GeoIP source: https://github.com/XTLS/Xray-rules-dat/tree/e44fdfa4cec0d7d1c93dcf09eddb6e72d5027e9b
+GeoSite Standard (geosite.dat) SHA-256: 4abb2103fb786456108124e82271ea99ca6f9dd109937f33e7181da614f295ba
+Corresponding GeoSite source: https://github.com/XTLS/Xray-rules-dat/tree/d3c42a5d3303da901307b6713d348b1ac1491ba5
+Source code, data source attribution and build instructions: see the exact GeoIP/GeoSite branches above and the bundled source README files. The GPL-3.0 license is bundled. Publish these source references alongside distribution; users can replace the standalone data files.
+
+Installer: Inno Setup 6.7.4, Jordan Russell & Martijn Laan, https://jrsoftware.org/
+Installer compiler provenance: https://github.com/jrsoftware/issrc/releases/tag/is-6_7_4
+License: licenses/LICENSE-Inno-Setup.txt
+
+.NET and Windows App SDK, CommunityToolkit, WinUIEx, YamlDotNet and other included dependencies retain their respective licenses and notices, under licenses/NuGet-current and licenses/NuGet-dependency-inventory.json. No claim is made to authorship of upstream projects.

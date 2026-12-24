@@ -1,0 +1,1595 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MainWindow_Title" xml:space="preserve"><value>Vantun</value>
+  </data>
+  <data name="MainWindow_ToggleMini" xml:space="preserve">
+    <value>Переключить мини-окно</value>
+  </data>
+  <data name="MainWindow_ExpandFull" xml:space="preserve">
+    <value>Вернуться к полному окну</value>
+  </data>
+  <data name="MainWindow_Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Показать приложение</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Выйти</value>
+  </data>
+  <data name="Tray_TooltipRunning" xml:space="preserve">
+    <value>Vantun — {0}</value>
+    <comment>{0} = active node name. Shown as the tray icon tooltip while running.</comment>
+  </data>
+  <data name="Tray_TooltipIdle" xml:space="preserve">
+    <value>Vantun — не подключено</value>
+  </data>
+  <data name="TrayPanel_Connected" xml:space="preserve">
+    <value>Подключено</value>
+  </data>
+  <data name="TrayPanel_Title.Text" xml:space="preserve">
+    <value>Быстрый доступ</value>
+  </data>
+  <data name="TrayPanel_OpenMain" xml:space="preserve">
+    <value>Главное окно</value>
+  </data>
+  <data name="TrayPanel_RoutingSmart.Content" xml:space="preserve">
+    <value>Умная</value>
+  </data>
+  <data name="TrayPanel_RoutingGlobal.Content" xml:space="preserve">
+    <value>Глобальная</value>
+  </data>
+  <data name="TrayPanel_SystemProxyLabel.Text" xml:space="preserve">
+    <value>Системный прокси</value>
+  </data>
+  <data name="TrayPanel_TunLabel.Text" xml:space="preserve">
+    <value>Режим TUN</value>
+  </data>
+  <data name="TrayPanel_NodeLabel.Text" xml:space="preserve">
+    <value>Сервер</value>
+  </data>
+  <data name="ServerList_Edit" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="ServerList_Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="ServerList_Share" xml:space="preserve">
+    <value>Поделиться</value>
+  </data>
+  <data name="ServerList_TestNodeLatency" xml:space="preserve">
+    <value>Проверить задержку</value>
+  </data>
+  <data name="ServerList_TestingNodeLatency" xml:space="preserve">
+    <value>Проверка задержки</value>
+  </data>
+  <data name="ServerList_SortActiveHint" xml:space="preserve">
+    <value>Доступно только при фильтре «Все серверы»</value>
+  </data>
+  <data name="ServerList_AllServers" xml:space="preserve">
+    <value>Все серверы</value>
+  </data>
+  <data name="ServerList_Ungrouped" xml:space="preserve">
+    <value>Без группы</value>
+  </data>
+  <data name="ServerList_UnnamedSub" xml:space="preserve">
+    <value>(Подписка без названия)</value>
+  </data>
+  <data name="ServerList_OrphanSub" xml:space="preserve">
+    <value>(Удалённая подписка)</value>
+  </data>
+  <data name="ControlPanel_Start" xml:space="preserve">
+    <value>Подключить</value>
+  </data>
+  <data name="ControlPanel_Stop" xml:space="preserve">
+    <value>Отключить</value>
+  </data>
+  <data name="ControlPanel_StatusNotRunning" xml:space="preserve">
+    <value>Не подключено</value>
+  </data>
+  <data name="ControlPanel_StatusApplying" xml:space="preserve">
+    <value>Применение...</value>
+  </data>
+  <data name="ControlPanel_Personalize" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="ControlPanel_RoutingGlobal" xml:space="preserve">
+    <value>Глобальная</value>
+  </data>
+  <data name="ControlPanel_RoutingSmart" xml:space="preserve">
+    <value>Умная</value>
+  </data>
+  <data name="ControlPanel_UpdateFound" xml:space="preserve">
+    <value>Новая версия {0}</value>
+  </data>
+  <data name="ServerDetail_Address" xml:space="preserve">
+    <value>Адрес</value>
+  </data>
+  <data name="ServerDetail_Port" xml:space="preserve">
+    <value>Порт</value>
+  </data>
+  <data name="ServerDetail_Encryption" xml:space="preserve">
+    <value>Шифрование</value>
+  </data>
+  <data name="ServerDetail_Security" xml:space="preserve">
+    <value>Безопасность</value>
+  </data>
+  <data name="ServerDetail_OpenInBrowser" xml:space="preserve">
+    <value>Открыть {0} в браузере</value>
+  </data>
+  <data name="ServerDetail_RetestLatency" xml:space="preserve">
+    <value>Повторить проверку задержки</value>
+  </data>
+  <data name="ServerDetail_CopyShareLink" xml:space="preserve">
+    <value>Скопировать ссылку</value>
+  </data>
+  <data name="ServerDetail_NoServer" xml:space="preserve">
+    <value>Сервер не выбран</value>
+  </data>
+  <data name="ServerDetail_NotTested" xml:space="preserve">
+    <value>Не проверено</value>
+  </data>
+  <data name="ServerDetail_Testing" xml:space="preserve">
+    <value>Проверка...</value>
+  </data>
+  <data name="ServerDetail_Timeout" xml:space="preserve">
+    <value>Тайм-аут</value>
+  </data>
+  <data name="ServerDetail_Failed" xml:space="preserve">
+    <value>Ошибка</value>
+  </data>
+  <data name="Personalize_Header.Text" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="Personalize_Theme.Text" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="Personalize_Light.Content" xml:space="preserve">
+    <value>Светлая</value>
+  </data>
+  <data name="Personalize_Dark.Content" xml:space="preserve">
+    <value>Тёмная</value>
+  </data>
+  <data name="Personalize_FollowSystem.Content" xml:space="preserve">
+    <value>Системная</value>
+  </data>
+  <data name="Personalize_Backdrop.Text" xml:space="preserve">
+    <value>Эффект фона</value>
+  </data>
+  <data name="Personalize_Acrylic.Content" xml:space="preserve">
+    <value>Акрил</value>
+  </data>
+  <data name="Personalize_ProtocolColors.Text" xml:space="preserve">
+    <value>Цвета протоколов</value>
+  </data>
+  <data name="Personalize_Reset.Text" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="Personalize_OtherProtocol.Text" xml:space="preserve">
+    <value>Другие протоколы</value>
+  </data>
+  <data name="Personalize_OtherProtocolDesc.Text" xml:space="preserve">
+    <value>Этот цвет используется для остальных протоколов</value>
+  </data>
+  <data name="Personalize_DataManagement.Text" xml:space="preserve">
+    <value>Импорт и экспорт</value>
+  </data>
+  <data name="ConfigProfile_Header.Text" xml:space="preserve">
+    <value>Профили конфигурации</value>
+  </data>
+  <data name="ConfigProfile_SlotTun.Content" xml:space="preserve">
+    <value>Режим TUN</value>
+  </data>
+  <data name="ConfigProfile_SlotProxy.Content" xml:space="preserve">
+    <value>Системный прокси</value>
+  </data>
+  <data name="ConfigProfile_Subtitle.Text" xml:space="preserve">
+    <value>Не добавляйте outbounds: они создаются из сервера, выбранного в списке.</value>
+  </data>
+  <data name="ConfigProfile_EnableTitle.Text" xml:space="preserve">
+    <value>Использовать свою конфигурацию</value>
+  </data>
+  <data name="ConfigProfile_ResetBtn.Content" xml:space="preserve">
+    <value>Сбросить по умолчанию</value>
+  </data>
+  <data name="ConfigProfile_SaveBtn.Content" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="ConfigProfile_CloseBtn.Content" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="ConfigProfile_Title" xml:space="preserve">
+    <value>Профили конфигурации</value>
+  </data>
+  <data name="ConfigProfile_ExternalChangeWarning" xml:space="preserve">
+    <value>В редакторе есть несохранённые изменения, поэтому профиль не обновлён. При сохранении файл на диске будет перезаписан.</value>
+  </data>
+  <data name="ConfigProfile_LoadFailed" xml:space="preserve">
+    <value>Не удалось прочитать профиль. Проверьте файл в папке profiles.</value>
+  </data>
+  <data name="ConfigProfile_SaveFailedTitle" xml:space="preserve">
+    <value>Не удалось сохранить профиль</value>
+  </data>
+  <data name="ConfigProfile_SettingsUnwritable" xml:space="preserve">
+    <value>Не удалось разобрать settings.json. Сохранение приостановлено, чтобы не перезаписать файл. Исправьте его и попробуйте снова.</value>
+  </data>
+  <data name="ConfigProfile_SavedInactive" xml:space="preserve">
+    <value>Сохранено.</value>
+  </data>
+  <data name="ConfigProfile_Saved" xml:space="preserve">
+    <value>Сохранено. Изменения вступят в силу при следующем подключении.</value>
+  </data>
+  <data name="ConfigProfile_ResetTitle" xml:space="preserve">
+    <value>Сбросить конфигурацию по умолчанию?</value>
+  </data>
+  <data name="ConfigProfile_ResetMsg" xml:space="preserve">
+    <value>Текущий текст будет заменён. До сохранения файл на диске не изменится.</value>
+  </data>
+  <data name="ConfigProfile_PreviewStaleTitle" xml:space="preserve">
+    <value>Сначала сохраните</value>
+  </data>
+  <data name="ConfigProfile_PreviewStaleMsg" xml:space="preserve">
+    <value>Предпросмотр создаётся из сохранённого профиля, поэтому несохранённые изменения в нём не отображаются.</value>
+  </data>
+  <data name="ConfigProfile_PreviewTitle" xml:space="preserve">
+    <value>Предпросмотр конфигурации</value>
+  </data>
+  <data name="ConfigProfile_PreviewNoServer" xml:space="preserve">
+    <value>Выберите доступный сервер для предпросмотра конфигурации следующего запуска.</value>
+  </data>
+  <data name="ConfigProfile_DiscardTitle" xml:space="preserve">
+    <value>Отменить несохранённые изменения?</value>
+  </data>
+  <data name="ConfigProfile_DiscardMsg" xml:space="preserve">
+    <value>Изменения в редакторе не сохранены и будут потеряны.</value>
+  </data>
+  <data name="ConfigProfile_OpenFolderTooltip" xml:space="preserve">
+    <value>Открыть папку profiles</value>
+  </data>
+  <data name="ConfigProfile_PreviewTooltip" xml:space="preserve">
+    <value>Предпросмотр конфигурации следующего запуска</value>
+  </data>
+  <data name="ConfigProfile_EditorAutomationName" xml:space="preserve">
+    <value>Редактор JSON профиля конфигурации</value>
+  </data>
+  <data name="ConfigProfile_ErrEmpty" xml:space="preserve">
+    <value>Профиль должен содержать полную конфигурацию. Используйте сброс для получения рабочего шаблона.</value>
+  </data>
+  <data name="ConfigProfile_ErrRootMustBeObject" xml:space="preserve">
+    <value>Корнем профиля должен быть объект JSON, например { "log": { "loglevel": "warning" }, "inbounds": [ ... ] }.</value>
+  </data>
+  <data name="ConfigProfile_ErrOutboundsNotAllowed" xml:space="preserve">
+    <value>Профиль не должен содержать outbounds. Они создаются из выбранного сервера при каждом запуске.</value>
+  </data>
+  <data name="ConfigProfile_ErrInboundsMissing" xml:space="preserve">
+    <value>В профиле нужен непустой массив inbounds, иначе Xray не будет принимать трафик.</value>
+  </data>
+  <data name="ConfigProfile_ErrTunInboundMissing" xml:space="preserve">
+    <value>Профиль TUN должен содержать inbound с "protocol": "tun".</value>
+  </data>
+  <data name="ConfigProfile_ErrTunInboundNotAllowed" xml:space="preserve">
+    <value>Профиль системного прокси не должен содержать tun inbound. Режим TUN выбирается переключателем, который запускает приложение от администратора и очищает маршруты.</value>
+  </data>
+  <data name="ConfigProfile_ErrTunNameMismatch" xml:space="preserve">
+    <value>settings.name для tun inbound должен быть "{0}". Vantun удаляет маршруты адаптера с этим именем при отключении; другое имя оставит их в системе.</value>
+  </data>
+  <data name="ConfigProfile_WarnNoSystemProxyInbound" xml:space="preserve">
+    <value>Нет socks/http inbound с фиксированным портом, поэтому системный прокси не будет настроен.</value>
+  </data>
+  <data name="ConfigProfile_WarnNoAutoSystemRouting" xml:space="preserve">
+    <value>В tun inbound нет autoSystemRoutingTable, поэтому Xray не перехватит маршрут по умолчанию.</value>
+  </data>
+  <data name="ConfigProfile_WarnUnknownOutboundTag" xml:space="preserve">
+    <value>routing ссылается на тег outbound, который не добавляется автоматически ({0}) и не объявлен как balancer.</value>
+  </data>
+  <data name="Settings_InvalidTitle" xml:space="preserve">
+    <value>Не удалось разобрать settings.json</value>
+  </data>
+  <data name="Settings_InvalidMsg" xml:space="preserve">
+    <value>Изменения не применены. Сохранение приостановлено до исправления файла, чтобы ничего не перезаписать. Исправьте JSON и снова откройте эту панель.</value>
+  </data>
+  <data name="ControlPanel_ConfigProfilesItem.Text" xml:space="preserve">
+    <value>Профили конфигурации...</value>
+  </data>
+  <data name="ControlPanel_RoutingCustom" xml:space="preserve">
+    <value>своя</value>
+  </data>
+  <data name="Error_ConfigProfileMissingMsg" xml:space="preserve">
+    <value>Профиль конфигурации {0} включён, но файл отсутствует. Создайте его заново в профилях или отключите профиль.</value>
+  </data>
+  <data name="Error_ConfigProfileFailedMsg" xml:space="preserve">
+    <value>Не удалось использовать профиль конфигурации {0}: {1}</value>
+  </data>
+  <data name="Personalize_Done.Content" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="Personalize_ExportSuccess" xml:space="preserve">
+    <value>Экспорт завершён</value>
+  </data>
+  <data name="Language_FollowSystem" xml:space="preserve">
+    <value>Как в системе</value>
+    <comment>Display name of the "follow system" language row — referenced by LanguageInfo.DisplayName when Tag is null.</comment>
+  </data>
+  <data name="Subscription_AddTooltip" xml:space="preserve">
+    <value>Добавить подписку</value>
+  </data>
+  <data name="Subscription_ManageTooltip" xml:space="preserve">
+    <value>Управление подписками</value>
+  </data>
+  <data name="Subscription_Refresh" xml:space="preserve">
+    <value>Обновить подписку</value>
+  </data>
+  <data name="Subscription_DeleteTooltip" xml:space="preserve">
+    <value>Удалить подписку</value>
+  </data>
+  <data name="Subscription_EditTooltip" xml:space="preserve">
+    <value>Изменить подписку</value>
+  </data>
+  <data name="Subscription_FetchFailed" xml:space="preserve">
+    <value>Не удалось загрузить подписку</value>
+  </data>
+  <data name="Subscription_NoParsed" xml:space="preserve">
+    <value>В подписке не найдено ни одного подходящего сервера.</value>
+  </data>
+  <data name="Subscription_UpdateFailed" xml:space="preserve">
+    <value>Ошибка обновления: {0}</value>
+  </data>
+  <data name="Subscription_StopFirst_Delete" xml:space="preserve">
+    <value>Перед удалением отключите прокси</value>
+  </data>
+  <data name="CustomRules_Title" xml:space="preserve">
+    <value>Свои правила маршрутизации</value>
+  </data>
+  <data name="AddRule_Title" xml:space="preserve">
+    <value>Добавить правило</value>
+  </data>
+  <data name="AddRule_ErrorEmpty" xml:space="preserve">
+    <value>Введите условие совпадения</value>
+  </data>
+  <data name="Log_Title" xml:space="preserve">
+    <value>Журнал прокси</value>
+  </data>
+  <data name="Log_NotRunning" xml:space="preserve">
+    <value>Не запущен</value>
+  </data>
+  <data name="Log_Running" xml:space="preserve">
+    <value>Запущен</value>
+  </data>
+  <data name="Log_Lines" xml:space="preserve">
+    <value>(строк: {0})</value>
+  </data>
+  <data name="Log_PrivacyTooltip" xml:space="preserve">
+    <value>Настройки журнала</value>
+  </data>
+  <data name="Log_IpMask" xml:space="preserve">
+    <value>Маскировка IP-адресов</value>
+  </data>
+  <data name="Log_MaskOff" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="Log_Level" xml:space="preserve">
+    <value>Уровень журнала</value>
+  </data>
+  <data name="Log_DnsLog" xml:space="preserve">
+    <value>Журнал DNS-запросов</value>
+  </data>
+  <data name="Log_DnsLogOn" xml:space="preserve">
+    <value>Вкл.</value>
+  </data>
+  <data name="Log_AutoScroll" xml:space="preserve">
+    <value>Автопрокрутка</value>
+  </data>
+  <data name="Log_CopyAll" xml:space="preserve">
+    <value>Копировать всё</value>
+  </data>
+  <data name="Log_Clear" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="Log_PrivacyTitle" xml:space="preserve">
+    <value>Конфиденциальность журнала</value>
+  </data>
+  <data name="Log_PrivacyFailed" xml:space="preserve">
+    <value>Ошибка сохранения: {0}</value>
+  </data>
+  <data name="RouteTest_Title" xml:space="preserve">
+    <value>Проверить маршрут</value>
+  </data>
+  <data name="RouteTest_Placeholder" xml:space="preserve">
+    <value>Домен или IP, например google.com</value>
+  </data>
+  <data name="RouteTest_Run" xml:space="preserve">
+    <value>Проверить</value>
+  </data>
+  <data name="RouteTest_Proxy" xml:space="preserve">
+    <value>Прокси</value>
+  </data>
+  <data name="RouteTest_Direct" xml:space="preserve">
+    <value>Напрямую</value>
+  </data>
+  <data name="RouteTest_Block" xml:space="preserve">
+    <value>Блокировать</value>
+  </data>
+  <data name="RouteTest_OutboundTag" xml:space="preserve">
+    <value>Исходящий маршрут: {0}</value>
+  </data>
+  <data name="RouteTest_NoRuleMatched" xml:space="preserve">
+    <value>Правило не найдено; используется маршрут по умолчанию {0}</value>
+  </data>
+  <data name="RouteTest_NotRunning" xml:space="preserve">
+    <value>Доступно при подключении</value>
+  </data>
+  <data name="RouteTest_ApiOwnedByProfile" xml:space="preserve">
+    <value>У активного профиля есть собственная секция api, поэтому проверить маршруты невозможно</value>
+  </data>
+  <data name="RouteTest_InvalidInput" xml:space="preserve">
+    <value>Введите корректный домен или IP-адрес</value>
+  </data>
+  <data name="RouteTest_Failed" xml:space="preserve">
+    <value>Ошибка проверки: {0}</value>
+  </data>
+  <data name="Dialog_OK" xml:space="preserve">
+    <value>ОК</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Dialog_Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Dialog_Done" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="Dialog_Confirm" xml:space="preserve">
+    <value>Подтвердить</value>
+  </data>
+  <data name="Dialog_Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="Dialog_Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Dialog_Replace" xml:space="preserve">
+    <value>Заменить</value>
+  </data>
+  <data name="Dialog_Preparing" xml:space="preserve">
+    <value>Подготовка…</value>
+  </data>
+  <data name="Dialog_On" xml:space="preserve">
+    <value>Вкл.</value>
+  </data>
+  <data name="Dialog_Off" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="Import_Placeholder" xml:space="preserve">
+    <value>Вставьте ссылки на серверы (поддерживаются разные протоколы)</value>
+  </data>
+  <data name="Import_Title" xml:space="preserve">
+    <value>Импорт ссылок</value>
+  </data>
+  <data name="Import_SupportHint" xml:space="preserve">
+    <value>Поддерживаются распространённые протоколы</value>
+  </data>
+  <data name="Import_ParseFailed" xml:space="preserve">
+    <value>Ошибка разбора</value>
+  </data>
+  <data name="Import_ParseFailedMsg" xml:space="preserve">
+    <value>Не найдено корректных ссылок. Проверьте ввод и попробуйте снова.</value>
+  </data>
+  <data name="EditServer_AddTitle" xml:space="preserve">
+    <value>Добавить сервер вручную</value>
+  </data>
+  <data name="EditServer_EditTitle" xml:space="preserve">
+    <value>Изменить сервер</value>
+  </data>
+  <data name="EditServer_Name" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="EditServer_Address" xml:space="preserve">
+    <value>Адрес / домен</value>
+  </data>
+  <data name="EditServer_Port" xml:space="preserve">
+    <value>Порт</value>
+  </data>
+  <data name="EditServer_Protocol" xml:space="preserve">
+    <value>Протокол</value>
+  </data>
+  <data name="EditServer_Encryption" xml:space="preserve">
+    <value>Шифрование (SS)</value>
+  </data>
+  <data name="EditServer_Password" xml:space="preserve">
+    <value>Пароль</value>
+  </data>
+  <data name="EditServer_ShowPassword" xml:space="preserve">
+    <value>Показать пароль</value>
+  </data>
+  <data name="EditServer_HidePassword" xml:space="preserve">
+    <value>Скрыть пароль</value>
+  </data>
+  <data name="EditServer_Transport" xml:space="preserve">
+    <value>Транспортный протокол</value>
+  </data>
+  <data name="EditServer_Path" xml:space="preserve">
+    <value>Путь (WS/gRPC/XHTTP)</value>
+  </data>
+  <data name="EditServer_WsHost" xml:space="preserve">
+    <value>Заголовок Host (WS/XHTTP)</value>
+  </data>
+  <data name="EditServer_Security" xml:space="preserve">
+    <value>Безопасность</value>
+  </data>
+  <data name="EditServer_Fingerprint" xml:space="preserve">
+    <value>Отпечаток (uTLS)</value>
+  </data>
+  <data name="EditServer_AllowInsecure" xml:space="preserve">
+    <value>Разрешить небезопасное соединение (без проверки сертификата)</value>
+  </data>
+  <data name="EditServer_UseSystemCa" xml:space="preserve">
+    <value>Проверять через хранилище сертификатов Windows (серверы с частным CA)</value>
+  </data>
+  <data name="EditServer_CertFingerprint" xml:space="preserve">
+    <value>Отпечаток сертификата (SHA-256)</value>
+  </data>
+  <data name="EditServer_FlowPlaceholder" xml:space="preserve">
+    <value>xtls-rprx-vision или оставьте пустым</value>
+  </data>
+  <data name="EditPort_Title" xml:space="preserve">
+    <value>Изменить локальный порт</value>
+  </data>
+  <data name="EditPort_Header" xml:space="preserve">
+    <value>Локальный порт</value>
+  </data>
+  <data name="EditPort_Range" xml:space="preserve">
+    <value>Диапазон: {0} — {1}</value>
+  </data>
+  <data name="EditPort_AllowLan" xml:space="preserve">
+    <value>Разрешить подключения из LAN (другим устройствам)</value>
+  </data>
+  <data name="EditPort_LanAddress" xml:space="preserve">
+    <value>Адрес LAN: {0}</value>
+  </data>
+  <data name="EditPort_LanUnavailable" xml:space="preserve">
+    <value>Локальная сеть не обнаружена</value>
+  </data>
+  <data name="EditPort_CopyAddress" xml:space="preserve">
+    <value>Скопировать адрес</value>
+  </data>
+  <data name="Share_Title" xml:space="preserve">
+    <value>Поделиться сервером</value>
+  </data>
+  <data name="Share_CopyLink" xml:space="preserve">
+    <value>Скопировать ссылку</value>
+  </data>
+  <data name="Share_NotSupported" xml:space="preserve">
+    <value>Общий доступ не поддерживается</value>
+  </data>
+  <data name="Share_NotSupportedMsg" xml:space="preserve">
+    <value>Протокол этого сервера не поддерживает создание ссылок для обмена.</value>
+  </data>
+  <data name="Startup_SetFailed" xml:space="preserve">
+    <value>Не удалось настроить автозапуск</value>
+  </data>
+  <data name="Confirm_DeleteTitle" xml:space="preserve">
+    <value>Подтверждение удаления</value>
+  </data>
+  <data name="Confirm_DeleteMsg" xml:space="preserve">
+    <value>Удалить {0}?</value>
+  </data>
+  <data name="Confirm_ReplaceTitle" xml:space="preserve">
+    <value>Заменить текущую конфигурацию?</value>
+  </data>
+  <data name="Confirm_ReplaceMsg" xml:space="preserve">
+    <value>Все текущие серверы и правила маршрутизации будут перезаписаны. Настоятельно рекомендуется сначала экспортировать резервную копию. Продолжить?</value>
+  </data>
+  <data name="EditServer_SocksUsername" xml:space="preserve">
+    <value>Имя пользователя</value>
+  </data>
+  <data name="EditServer_EchPlaceholder" xml:space="preserve">
+    <value>Например udp://1.1.1.1 или ECHConfig от сервера</value>
+  </data>
+  <data name="EditServer_FinalmaskPlaceholder" xml:space="preserve">
+    <value>Пусто = нет; либо mlkem768x25519plus.native.0rtt...</value>
+  </data>
+  <data name="ChainProxy_AddTitle" xml:space="preserve">
+    <value>Добавить цепочку прокси</value>
+  </data>
+  <data name="ChainProxy_EditTitle" xml:space="preserve">
+    <value>Изменить цепочку прокси</value>
+  </data>
+  <data name="Dns_DialogTitle" xml:space="preserve">
+    <value>Настройки DNS</value>
+  </data>
+  <data name="ControlPanel_DnsItem.Text" xml:space="preserve">
+    <value>Настройки DNS</value>
+  </data>
+  <data name="Dns_ResetDefaults" xml:space="preserve">
+    <value>Сбросить по умолчанию</value>
+  </data>
+  <data name="Dns_ServerPlaceholder" xml:space="preserve">
+    <value>Введите IP или адрес DoH (пусто = автоматически)</value>
+  </data>
+  <data name="Dns_QueryStrategyLabel" xml:space="preserve">
+    <value>Стратегия запросов</value>
+  </data>
+  <data name="Dns_EnableCacheLabel" xml:space="preserve">
+    <value>Включить кэш DNS</value>
+  </data>
+  <data name="Dns_DirectTitle" xml:space="preserve">
+    <value>Прямой DNS</value>
+  </data>
+  <data name="Dns_DirectDesc" xml:space="preserve">
+    <value>Для местных доменов (geosite:cn) запросы идут напрямую, без прокси</value>
+  </data>
+  <data name="Dns_ProxyTitle" xml:space="preserve">
+    <value>DNS через прокси</value>
+  </data>
+  <data name="Dns_ProxyDesc" xml:space="preserve">
+    <value>Для зарубежных доменов запросы идут через прокси, чтобы предотвратить подмену DNS</value>
+  </data>
+  <data name="Dns_TunOnlyHint" xml:space="preserve">
+    <value>Только для TUN</value>
+  </data>
+  <data name="Dns_Experimental" xml:space="preserve">
+    <value>Экспериментально</value>
+  </data>
+  <data name="Dns_Provider_Ali" xml:space="preserve">
+    <value>Alibaba</value>
+  </data>
+  <data name="Dns_Provider_Tencent" xml:space="preserve">
+    <value>Tencent</value>
+  </data>
+  <data name="Dns_Provider_Google" xml:space="preserve">
+    <value>Google</value>
+  </data>
+  <data name="Dns_Strategy_V4Only" xml:space="preserve">
+    <value>Только IPv4</value>
+  </data>
+  <data name="Dns_Strategy_V6Only" xml:space="preserve">
+    <value>Только IPv6</value>
+  </data>
+  <data name="Dns_Strategy_Auto" xml:space="preserve">
+    <value>Авто</value>
+  </data>
+  <data name="Error_NoServer" xml:space="preserve">
+    <value>Сервер не выбран</value>
+  </data>
+  <data name="Error_NoServerMsg" xml:space="preserve">
+    <value>Сначала выберите сервер из списка</value>
+  </data>
+  <data name="Error_StartFailed" xml:space="preserve">
+    <value>Ошибка подключения</value>
+  </data>
+  <data name="Error_XrayStartFailed" xml:space="preserve">
+    <value>Не удалось запустить Xray. Проверьте конфигурацию сервера.</value>
+  </data>
+  <data name="Error_ReapplyFailed" xml:space="preserve">
+    <value>Ошибка применения конфигурации</value>
+  </data>
+  <data name="Error_XrayReapplyFailed" xml:space="preserve">
+    <value>Xray не смог применить новую конфигурацию и остановился.</value>
+  </data>
+  <data name="Error_UpdateFailed" xml:space="preserve">
+    <value>Ошибка обновления</value>
+  </data>
+  <data name="Error_UpdaterLaunchFailed" xml:space="preserve">
+    <value>Не удалось запустить обновление: {0}</value>
+  </data>
+  <data name="Update_Updating" xml:space="preserve">
+    <value>Обновление Vantun</value>
+  </data>
+  <data name="Update_ConfirmTitle" xml:space="preserve">
+    <value>Доступен XrayUI {0}</value>
+  </data>
+  <data name="Update_ConfirmNotesHeader" xml:space="preserve">
+    <value>Что нового</value>
+  </data>
+  <data name="Update_ChangelogLanguage" xml:space="preserve">
+    <value>en</value>
+  </data>
+  <data name="Update_ConfirmNow" xml:space="preserve">
+    <value>Обновить сейчас</value>
+  </data>
+  <data name="Update_ConfirmLater" xml:space="preserve">
+    <value>Позже</value>
+  </data>
+  <data name="Tun_EnableTitle" xml:space="preserve">
+    <value>Включить режим TUN</value>
+  </data>
+  <data name="Tun_EnableMsg.Text" xml:space="preserve">
+    <value>Для TUN требуются права администратора. Приложение перезапустится. Продолжить?</value>
+  </data>
+  <data name="Main_NoSelection" xml:space="preserve">
+    <value>Не выбран</value>
+  </data>
+  <data name="Main_NotConnected" xml:space="preserve">
+    <value>Не подключено</value>
+  </data>
+  <data name="Update_FetchingChecksum" xml:space="preserve">
+    <value>Загрузка контрольной суммы…</value>
+  </data>
+  <data name="Update_ChecksumFormatError" xml:space="preserve">
+    <value>Ошибка формата файла контрольной суммы</value>
+  </data>
+  <data name="Update_ChecksumDownloadFailed" xml:space="preserve">
+    <value>Не удалось загрузить файл контрольной суммы: </value>
+  </data>
+  <data name="Update_ChecksumMismatch" xml:space="preserve">
+    <value>Ошибка проверки обновления: SHA256 не совпадает с контрольной суммой сервера.</value>
+  </data>
+  <data name="Update_Extracting" xml:space="preserve">
+    <value>Распаковка обновления…</value>
+  </data>
+  <data name="Update_ExtractFailed" xml:space="preserve">
+    <value>Ошибка распаковки обновления: </value>
+  </data>
+  <data name="Update_Verifying" xml:space="preserve">
+    <value>Проверка обновления…</value>
+  </data>
+  <data name="Update_MissingFiles" xml:space="preserve">
+    <value>Пакет обновления повреждён: отсутствуют необходимые файлы.</value>
+  </data>
+  <data name="Update_VersionMismatch" xml:space="preserve">
+    <value>Несовпадение версии обновления: ожидалась {0}, получена {1}.</value>
+  </data>
+  <data name="Update_MissingUpdater" xml:space="preserve">
+    <value>Отсутствует компонент обновления. Загрузите полный дистрибутив заново.</value>
+  </data>
+  <data name="Update_PrepRestart" xml:space="preserve">
+    <value>Подготовка к перезапуску…</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Загрузка {0} … {1:0.0} / {2:0.0} МБ</value>
+  </data>
+  <data name="Update_DownloadingNoTotal" xml:space="preserve">
+    <value>Загрузка {0} … {1:0.0} МБ</value>
+  </data>
+  <data name="AddRule_EditTitle" xml:space="preserve">
+    <value>Изменить правило</value>
+  </data>
+  <data name="Error_ExportFailed" xml:space="preserve">
+    <value>Ошибка экспорта</value>
+  </data>
+  <data name="Subscription_NeverUpdated" xml:space="preserve">
+    <value>Последнее обновление: никогда</value>
+  </data>
+  <data name="Subscription_JustNow" xml:space="preserve">
+    <value>только что</value>
+  </data>
+  <data name="Subscription_MinutesAgo" xml:space="preserve">
+    <value>{0} мин назад</value>
+  </data>
+  <data name="Subscription_HoursAgo" xml:space="preserve">
+    <value>{0} ч назад</value>
+  </data>
+  <data name="Subscription_DaysAgo" xml:space="preserve">
+    <value>дней назад: {0}</value>
+  </data>
+  <data name="Subscription_LastUpdated" xml:space="preserve">
+    <value>Последнее обновление: {0}</value>
+  </data>
+  <data name="Subscription_Expires" xml:space="preserve">
+    <value>Действует до {0}</value>
+  </data>
+  <data name="Subscription_UpdateAll" xml:space="preserve">
+    <value>Обновить всё</value>
+  </data>
+  <data name="Subscription_UpdatingAll" xml:space="preserve">
+    <value>Обновление {0}/{1}…</value>
+  </data>
+  <data name="Subscription_Count" xml:space="preserve">
+    <value>Подписок: {0}</value>
+  </data>
+  <data name="Subscription_AutoRefreshSummary" xml:space="preserve">
+    <value>Автообновление каждые {0} ч</value>
+  </data>
+  <data name="ControlPanel_EditPortItem.Text" xml:space="preserve">
+    <value>Изменить порт</value>
+  </data>
+  <data name="ControlPanel_ViewLogItem.Text" xml:space="preserve">
+    <value>Журнал</value>
+  </data>
+  <data name="ControlPanel_ProxySettingsItem.Text" xml:space="preserve">
+    <value>Настройки прокси</value>
+  </data>
+  <data name="ControlPanel_GlobalProxyItem.Text" xml:space="preserve">
+    <value>Системный прокси</value>
+  </data>
+  <data name="ControlPanel_NoProxyItem.Text" xml:space="preserve">
+    <value>Без системного прокси</value>
+  </data>
+  <data name="ControlPanel_RoutingSettingsItem.Text" xml:space="preserve">
+    <value>Маршрутизация</value>
+  </data>
+  <data name="ControlPanel_RoutingGlobalItem.Text" xml:space="preserve">
+    <value>Глобальная</value>
+  </data>
+  <data name="ControlPanel_RoutingSmartItem.Text" xml:space="preserve">
+    <value>Умная</value>
+  </data>
+  <data name="ControlPanel_CustomRulesItem.Text" xml:space="preserve">
+    <value>Свои правила...</value>
+  </data>
+  <data name="ControlPanel_TunModeLabel.Text" xml:space="preserve">
+    <value>Режим TUN</value>
+  </data>
+  <data name="ControlPanel_RoutingLbl.Text" xml:space="preserve">
+    <value>Маршрутизация:</value>
+  </data>
+  <data name="Personalize_LanguageLbl.Text" xml:space="preserve">
+    <value>Язык и регион</value>
+  </data>
+  <data name="ServerList_HeaderText.Text" xml:space="preserve">
+    <value>Серверы</value>
+  </data>
+  <data name="ServerList_AddBtnText.Text" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="ServerList_ImportNodeItem.Text" xml:space="preserve">
+    <value>Импортировать серверы</value>
+  </data>
+  <data name="ServerList_AddSubscriptionItem.Text" xml:space="preserve">
+    <value>Добавить подписку</value>
+  </data>
+  <data name="ServerList_AddManualItem.Text" xml:space="preserve">
+    <value>Добавить вручную</value>
+  </data>
+  <data name="ServerList_AddChainProxyItem.Text" xml:space="preserve">
+    <value>Цепочка прокси</value>
+  </data>
+  <data name="ServerList_EditText.Text" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="ServerList_DeleteText.Text" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="ServerList_SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Поиск серверов</value>
+  </data>
+  <data name="ServerList_FilterLabelText.Text" xml:space="preserve">
+    <value>Фильтр:</value>
+  </data>
+  <data name="ServerList_SortDefaultItem.Text" xml:space="preserve">
+    <value>По умолчанию</value>
+  </data>
+  <data name="ServerList_SortActiveItem.Text" xml:space="preserve">
+    <value>Активные</value>
+  </data>
+  <data name="ServerList_SortProtocolItem.Text" xml:space="preserve">
+    <value>Протокол</value>
+  </data>
+  <data name="ServerList_SortLatencyItem.Text" xml:space="preserve">
+    <value>Задержка</value>
+  </data>
+  <data name="ServerList_ActivatedBadge.Text" xml:space="preserve">
+    <value>● Активен</value>
+  </data>
+  <data name="ServerList_ChainBadgeText.Text" xml:space="preserve">
+    <value>Цепочка прокси</value>
+  </data>
+  <data name="ServerList_Favorites" xml:space="preserve">
+    <value>Избранное</value>
+  </data>
+  <data name="ServerList_AddFavorite" xml:space="preserve">
+    <value>В избранное</value>
+  </data>
+  <data name="ServerList_RemoveFavorite" xml:space="preserve">
+    <value>Убрать из избранного</value>
+  </data>
+  <data name="ServerList_FilterTooltip" xml:space="preserve">
+    <value>Группа и сортировка</value>
+  </data>
+  <data name="ServerList_SortTooltip" xml:space="preserve">
+    <value>Сортировать</value>
+  </data>
+  <data name="ServerList_TestLatencyTooltip" xml:space="preserve">
+    <value>Проверить задержку</value>
+  </data>
+  <data name="Confirm_DeleteBatchMsg" xml:space="preserve">
+    <value>Удалить выбранные элементы ({0})?</value>
+  </data>
+  <data name="Subscription_UnknownError" xml:space="preserve">
+    <value>Неизвестная ошибка</value>
+  </data>
+  <data name="ServerDetail_HeaderText.Text" xml:space="preserve">
+    <value>О сервере</value>
+  </data>
+  <data name="ServerDetail_GroupLabel.Text" xml:space="preserve">
+    <value>Группа</value>
+  </data>
+  <data name="ServerDetail_Favorited" xml:space="preserve">
+    <value>В избранном</value>
+  </data>
+  <data name="ServerDetail_ProtocolLabel.Text" xml:space="preserve">
+    <value>Протокол</value>
+  </data>
+  <data name="ServerDetail_TransportLabel.Text" xml:space="preserve">
+    <value>Транспорт</value>
+  </data>
+  <data name="ServerDetail_AiUnlockLabel.Text" xml:space="preserve">
+    <value>Доступность ИИ-сервисов</value>
+  </data>
+  <data name="ServerDetail_LatencyLabel.Text" xml:space="preserve">
+    <value>Задержка</value>
+  </data>
+  <data name="ServerDetail_Entry" xml:space="preserve">
+    <value>Вход</value>
+  </data>
+  <data name="ServerDetail_Exit" xml:space="preserve">
+    <value>Выход</value>
+  </data>
+  <data name="ServerDetail_EntryMissing" xml:space="preserve">
+    <value>(входной сервер отсутствует)</value>
+  </data>
+  <data name="ServerDetail_ExitMissing" xml:space="preserve">
+    <value>(выходной сервер отсутствует)</value>
+  </data>
+  <data name="ServerDetail_AuthLabel" xml:space="preserve">
+    <value>Авторизация</value>
+  </data>
+  <data name="ServerDetail_ChainLabel" xml:space="preserve">
+    <value>Цепочка</value>
+  </data>
+  <data name="ServerDetail_NoAuth" xml:space="preserve">
+    <value>Без авторизации</value>
+  </data>
+  <data name="ServerDetail_UserPass" xml:space="preserve">
+    <value>Имя пользователя / пароль</value>
+  </data>
+  <data name="ServerDetail_LatencyMs" xml:space="preserve">
+    <value>{0} мс</value>
+  </data>
+  <data name="MainWindow_TitleText.Text" xml:space="preserve"><value>Vantun</value>
+  </data>
+  <data name="CustomRules_RuleListText.Text" xml:space="preserve">
+    <value>Правила</value>
+  </data>
+  <data name="CustomRules_AddBtnText.Text" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="CustomRules_NotEffectiveText.Text" xml:space="preserve">
+    <value>Активна глобальная маршрутизация. Свои правила действуют только в умном режиме.</value>
+  </data>
+  <data name="CustomRules_SaveBtn.Content" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="CustomRules_CancelBtn.Content" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="CustomRules_AdvancedEditorTooltip" xml:space="preserve">
+    <value>Расширенное редактирование (открыть settings.json во внешнем редакторе)</value>
+  </data>
+  <data name="CustomRules_EditRowTooltip" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="CustomRules_DeleteRowTooltip" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="CustomRules_PrepFailedTitle" xml:space="preserve">
+    <value>Не удалось подготовить settings.json</value>
+  </data>
+  <data name="CustomRules_OpenEditorFailedTitle" xml:space="preserve">
+    <value>Не удалось открыть редактор</value>
+  </data>
+  <data name="CustomRules_OpenEditorFailedMsg" xml:space="preserve">
+    <value>Нет ассоциации с файлами .json или не удалось запустить редактор: {0}</value>
+  </data>
+  <data name="AddRule_TypeLabelText.Text" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="AddRule_TypeDomainItem.Content" xml:space="preserve">
+    <value>Домен</value>
+  </data>
+  <data name="AddRule_TypeProcessItem.Content" xml:space="preserve">
+    <value>Процесс</value>
+  </data>
+  <data name="AddRule_MatchLabelText.Text" xml:space="preserve">
+    <value>Условие совпадения</value>
+  </data>
+  <data name="AddRule_BrowseNameItem.Content" xml:space="preserve">
+    <value>По имени</value>
+  </data>
+  <data name="AddRule_BrowsePathItem.Content" xml:space="preserve">
+    <value>По полному пути</value>
+  </data>
+  <data name="AddRule_BrowseFolderItem.Content" xml:space="preserve">
+    <value>Вся папка</value>
+  </data>
+  <data name="AddRule_OutboundLabelText.Text" xml:space="preserve">
+    <value>Исходящий маршрут</value>
+  </data>
+  <data name="AddRule_OutboundProxyItem.Content" xml:space="preserve">
+    <value>прокси</value>
+  </data>
+  <data name="AddRule_OutboundDirectItem.Content" xml:space="preserve">
+    <value>напрямую</value>
+  </data>
+  <data name="AddRule_OutboundBlockItem.Content" xml:space="preserve">
+    <value>блокировать</value>
+  </data>
+  <data name="AddRule_ErrorTextElem.Text" xml:space="preserve">
+    <value>Введите условие совпадения</value>
+  </data>
+  <data name="AddRule_BrowseExe" xml:space="preserve">
+    <value>Выбрать файлы .exe...</value>
+  </data>
+  <data name="AddRule_BrowseFolder" xml:space="preserve">
+    <value>Выбрать папку...</value>
+  </data>
+  <data name="AddRule_PickerWaiting" xml:space="preserve">
+    <value>Ожидание выбора...</value>
+  </data>
+  <data name="AddRule_PickerFailed" xml:space="preserve">
+    <value>Не удалось открыть окно выбора файла или папки ({0}). Попробуйте снова или введите путь вручную.</value>
+  </data>
+  <data name="AddRule_PlaceholderDomain" xml:space="preserve">
+    <value>Один домен или правило на строку (например youtube.com или geosite:cn)</value>
+  </data>
+  <data name="AddRule_PlaceholderIp" xml:space="preserve">
+    <value>Одно IP-правило на строку (например 192.168.0.0/16 или geoip:cn)</value>
+  </data>
+  <data name="AddRule_PlaceholderProcess" xml:space="preserve">
+    <value>Одно имя процесса, полный путь или папка на строку</value>
+  </data>
+  <data name="AddRule_HintDomain" xml:space="preserve">
+    <value>Поддерживается точное совпадение и префиксы regexp:/geosite:. Одно значение на строку.</value>
+  </data>
+  <data name="AddRule_HintIp" xml:space="preserve">
+    <value>Поддерживаются CIDR и префикс geoip:. Одно значение на строку.</value>
+  </data>
+  <data name="AddRule_HintProcess" xml:space="preserve">
+    <value>Одно значение на строку. Можно выбрать несколько файлов, повторы будут удалены.</value>
+  </data>
+  <data name="Personalize_AppLanguageTitle.Text" xml:space="preserve">
+    <value>Язык приложения</value>
+  </data>
+  <data name="Personalize_AppLanguageDesc.Text" xml:space="preserve">
+    <value>Выберите язык интерфейса</value>
+  </data>
+  <data name="Personalize_LangRestartBar.Title" xml:space="preserve">
+    <value>Перезапустите Vantun для применения изменений</value>
+  </data>
+  <data name="Personalize_LangRestartBtn.Content" xml:space="preserve">
+    <value>Перезапустить</value>
+  </data>
+  <data name="Personalize_ProtocolColorsDesc.Text" xml:space="preserve">
+    <value>Настройте цвет каждого протокола</value>
+  </data>
+  <data name="Personalize_DisplaySettings.Text" xml:space="preserve">
+    <value>Отображение</value>
+  </data>
+  <data name="Personalize_DetailsHeader.Text" xml:space="preserve">
+    <value>Информация о сервере</value>
+  </data>
+  <data name="Personalize_DetailsDesc.Text" xml:space="preserve">
+    <value>Выберите, что отображать в карточке сервера</value>
+  </data>
+  <data name="Personalize_DetailLatency.Text" xml:space="preserve">
+    <value>Задержка</value>
+  </data>
+  <data name="Personalize_DetailLatencyDesc.Text" xml:space="preserve">
+    <value>Показывать задержку в карточке сервера</value>
+  </data>
+  <data name="Personalize_DetailAiUnlock.Text" xml:space="preserve">
+    <value>Доступность ИИ-сервисов</value>
+  </data>
+  <data name="Personalize_DetailAiUnlockDesc.Text" xml:space="preserve">
+    <value>Показывать доступность ИИ-сервисов в карточке</value>
+  </data>
+  <data name="Personalize_DetailGroup.Text" xml:space="preserve">
+    <value>Группа</value>
+  </data>
+  <data name="Personalize_DetailGroupDesc.Text" xml:space="preserve">
+    <value>Показывать группу подписки в карточке сервера</value>
+  </data>
+  <data name="Personalize_Startup.Text" xml:space="preserve">
+    <value>Автозапуск</value>
+  </data>
+  <data name="Personalize_StartupTitle.Text" xml:space="preserve">
+    <value>Запускать вместе с Windows</value>
+  </data>
+  <data name="Personalize_StartupDesc.Text" xml:space="preserve">
+    <value>Автоматически запускать Vantun</value>
+  </data>
+  <data name="Personalize_AutoConnectTitle.Text" xml:space="preserve">
+    <value>Подключаться после запуска</value>
+  </data>
+  <data name="Personalize_AutoConnectDesc.Text" xml:space="preserve">
+    <value>Подключаться к последнему серверу в режиме прокси</value>
+  </data>
+  <data name="Personalize_OpenFilterPanelOnStartup.Text" xml:space="preserve">
+    <value>Раскрывать фильтры при запуске</value>
+  </data>
+  <data name="Personalize_OpenFilterPanelOnStartupDesc.Text" xml:space="preserve">
+    <value>По умолчанию показывать параметры группировки и сортировки</value>
+  </data>
+  <data name="Personalize_DisplaySettingsUnsavedBar.Message" xml:space="preserve">
+    <value>Применено. Нажмите «Готово» ниже для сохранения</value>
+  </data>
+  <data name="Personalize_Hotkeys.Text" xml:space="preserve">
+    <value>Горячие клавиши</value>
+  </data>
+  <data name="Personalize_HotkeysHeader.Text" xml:space="preserve">
+    <value>Горячие клавиши управления</value>
+  </data>
+  <data name="Personalize_HotkeysDialogTitle" xml:space="preserve">
+    <value>Горячие клавиши управления</value>
+  </data>
+  <data name="Personalize_HotkeysDesc.Text" xml:space="preserve">
+    <value>Быстрый доступ к основным функциям с клавиатуры</value>
+  </data>
+  <data name="Personalize_HotkeyToggleTitle.Text" xml:space="preserve">
+    <value>Подключить / отключить прокси</value>
+  </data>
+  <data name="Personalize_HotkeyRestoreTitle.Text" xml:space="preserve">
+    <value>Восстановить окно из трея</value>
+  </data>
+  <data name="Personalize_HotkeyNotSet" xml:space="preserve">
+    <value>Назначить сочетание</value>
+  </data>
+  <data name="Personalize_HotkeyRoutingTitle.Text" xml:space="preserve">
+    <value>Сменить режим маршрутизации</value>
+  </data>
+  <data name="Personalize_HotkeyRoutingAutomationName" xml:space="preserve">
+    <value>Горячая клавиша переключения умной и глобальной маршрутизации</value>
+  </data>
+  <data name="Personalize_HotkeyConflictTitle" xml:space="preserve">
+    <value>Не удалось назначить горячую клавишу</value>
+  </data>
+  <data name="Personalize_HotkeyConflictMsg" xml:space="preserve">
+    <value>Это сочетание уже используется системой или другим приложением. Выберите другое.</value>
+  </data>
+  <data name="Personalize_HotkeySavedMsg" xml:space="preserve">
+    <value>Горячая клавиша активна. Нажмите «Готово» ниже для сохранения</value>
+  </data>
+  <data name="Personalize_HotkeyClearedMsg" xml:space="preserve">
+    <value>Горячая клавиша сброшена. Нажмите «Готово» ниже для сохранения</value>
+  </data>
+  <data name="Personalize_HotkeyInvalidTitle" xml:space="preserve">
+    <value>Недопустимое сочетание</value>
+  </data>
+  <data name="Personalize_HotkeyInvalidMsg" xml:space="preserve">
+    <value>Используйте хотя бы одну из клавиш Ctrl, Alt, Shift или Win.</value>
+  </data>
+  <data name="Personalize_HotkeyRecordTooltip" xml:space="preserve">
+    <value>Нажмите, чтобы назначить сочетание</value>
+  </data>
+  <data name="Personalize_HotkeyToggleAutomationName" xml:space="preserve">
+    <value>Горячая клавиша подключения и отключения прокси</value>
+  </data>
+  <data name="Personalize_HotkeyRestoreAutomationName" xml:space="preserve">
+    <value>Горячая клавиша восстановления окна из трея</value>
+  </data>
+  <data name="Personalize_ImportExportTitle.Text" xml:space="preserve">
+    <value>Импорт и экспорт данных</value>
+  </data>
+  <data name="Personalize_ImportExportDesc.Text" xml:space="preserve">
+    <value>Сохраните или восстановите серверы и правила. Резервная копия может содержать пароли и личные ссылки подписок. Не публикуйте её.</value>
+  </data>
+  <data name="Personalize_ExportBtn.Content" xml:space="preserve">
+    <value>Экспорт</value>
+  </data>
+  <data name="Personalize_ImportBtn.Content" xml:space="preserve">
+    <value>Импорт</value>
+  </data>
+  <data name="Personalize_ImportMenuRestore.Text" xml:space="preserve">
+    <value>Восстановить из копии</value>
+  </data>
+  <data name="Personalize_ImportMenuClash.Text" xml:space="preserve">
+    <value>Импортировать конфигурацию Clash</value>
+  </data>
+  <data name="Personalize_ClashImportSuccess" xml:space="preserve">
+    <value>Конфигурация Clash импортирована</value>
+  </data>
+  <data name="Personalize_ClashImportSuccessMsg" xml:space="preserve">
+    <value>Импортировано серверов: {0}; пропущено неподдерживаемых: {1}.</value>
+  </data>
+  <data name="Personalize_ClashImportNoNodesTitle" xml:space="preserve">
+    <value>Серверы не импортированы</value>
+  </data>
+  <data name="Personalize_ClashImportNoNodesMsg" xml:space="preserve">
+    <value>В файле нет подходящих серверов (неподдерживаемые протоколы или некорректная конфигурация Clash).</value>
+  </data>
+  <data name="Personalize_ClashImportFailed" xml:space="preserve">
+    <value>Ошибка импорта Clash</value>
+  </data>
+  <data name="Personalize_ImportBlockedTitle" xml:space="preserve">
+    <value>Сначала отключите прокси</value>
+  </data>
+  <data name="Personalize_ImportBlockedMsg" xml:space="preserve">
+    <value>Импорт обновляет список серверов. Перед импортом отключитесь.</value>
+  </data>
+  <data name="Personalize_ExportTooltip" xml:space="preserve">
+    <value>Экспорт конфигурации</value>
+  </data>
+  <data name="Personalize_ImportTooltip" xml:space="preserve">
+    <value>Импорт конфигурации</value>
+  </data>
+  <data name="Personalize_ExportSuccessMsgFmt" xml:space="preserve">
+    <value>Экспортировано в {0}</value>
+  </data>
+  <data name="Personalize_ImportFailed" xml:space="preserve">
+    <value>Ошибка импорта</value>
+  </data>
+  <data name="Personalize_ImportSuccess" xml:space="preserve">
+    <value>Импорт завершён</value>
+  </data>
+  <data name="Personalize_ImportSuccessMsg" xml:space="preserve">
+    <value>Импортировано: серверов — {0}, подписок — {1}, правил — {2}{3}.</value>
+  </data>
+  <data name="Personalize_ImportProfilesSuffix" xml:space="preserve">
+    <value>, профили конфигурации</value>
+  </data>
+  <data name="Personalize_ImportAdvancedSuffix" xml:space="preserve">
+    <value>, включая расширенную маршрутизацию</value>
+  </data>
+  <data name="Personalize_PresetMissingTitle" xml:space="preserve">
+    <value>Нет резервной копии для восстановления</value>
+  </data>
+  <data name="Personalize_PresetMissingMsg" xml:space="preserve">
+    <value>Сначала поместите экспортированную копию в папку Import рядом с приложением.</value>
+  </data>
+  <data name="Personalize_ClearDataTitle.Text" xml:space="preserve">
+    <value>Очистить все данные</value>
+  </data>
+  <data name="Personalize_ClearDataDesc.Text" xml:space="preserve">
+    <value>Удалить все серверы, подписки, правила и настройки, вернув значения по умолчанию</value>
+  </data>
+  <data name="Personalize_ClearDataBtn.Content" xml:space="preserve">
+    <value>Очистить данные</value>
+  </data>
+  <data name="Personalize_ClearDataConfirmTitle" xml:space="preserve">
+    <value>Очистить все данные приложения?</value>
+  </data>
+  <data name="Personalize_ClearDataConfirmMsg" xml:space="preserve">
+    <value>Будут навсегда удалены все сохранённые серверы, подписки, свои правила и настройки. Приложение автоматически перезапустится с настройками по умолчанию.
+
+Это действие нельзя отменить. Продолжить?</value>
+  </data>
+  <data name="Personalize_ClearDataConfirmBtn" xml:space="preserve">
+    <value>Очистить все данные</value>
+  </data>
+  <data name="Personalize_ClearDataFailed" xml:space="preserve">
+    <value>Не удалось очистить данные</value>
+  </data>
+  <data name="Personalize_ClearDataBlockedTitle" xml:space="preserve">
+    <value>Сначала отключите прокси</value>
+  </data>
+  <data name="Personalize_ClearDataBlockedMsg" xml:space="preserve">
+    <value>Прокси сейчас работает. Перед очисткой данных отключитесь.</value>
+  </data>
+  <data name="Personalize_ClearDataTooltip" xml:space="preserve">
+    <value>Очистить данные и вернуть настройки по умолчанию</value>
+  </data>
+  <data name="ChainProxy_NameLabel.Text" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="ChainProxy_NameBox.PlaceholderText" xml:space="preserve">
+    <value>Название цепочки прокси</value>
+  </data>
+  <data name="ChainProxy_EntryLabel.Text" xml:space="preserve">
+    <value>Входной прокси</value>
+  </data>
+  <data name="ChainProxy_EntryBox.PlaceholderText" xml:space="preserve">
+    <value>Выберите входной сервер</value>
+  </data>
+  <data name="ChainProxy_ExitLabel.Text" xml:space="preserve">
+    <value>Выходной прокси</value>
+  </data>
+  <data name="ChainProxy_ExitBox.PlaceholderText" xml:space="preserve">
+    <value>Выберите выходной сервер</value>
+  </data>
+  <data name="ChainProxy_Hint.Text" xml:space="preserve">
+    <value>Трафик проходит через входной прокси и выходит через выходной прокси</value>
+  </data>
+  <data name="ChainProxy_NameRequired" xml:space="preserve">
+    <value>Введите название цепочки прокси.</value>
+  </data>
+  <data name="ChainProxy_EntryRequired" xml:space="preserve">
+    <value>Выберите входной прокси.</value>
+  </data>
+  <data name="ChainProxy_ExitRequired" xml:space="preserve">
+    <value>Выберите выходной прокси.</value>
+  </data>
+  <data name="ChainProxy_EntryExitSame" xml:space="preserve">
+    <value>Входной и выходной прокси не могут быть одним сервером.</value>
+  </data>
+  <data name="Tun_MoreOptionsBtn.Content" xml:space="preserve">
+    <value>Дополнительные параметры</value>
+  </data>
+  <data name="Tun_MtuLabel.Text" xml:space="preserve">
+    <value>Максимальный размер пакета (MTU)</value>
+  </data>
+  <data name="Tun_InterfaceLabel.Text" xml:space="preserve">
+    <value>Исходящий сетевой интерфейс</value>
+  </data>
+  <data name="Tun_InterfaceTooltip" xml:space="preserve">
+    <value>По умолчанию Xray выбирает автоматически. Указывайте вручную только при недоступности автоматического режима.</value>
+  </data>
+  <data name="Tun_AutoInterfaceLabel" xml:space="preserve">
+    <value>Авто (рекомендуется)</value>
+  </data>
+  <data name="Tun_LeakGuardLabel.Text" xml:space="preserve">
+    <value>Блокировать утечки DNS</value>
+  </data>
+  <data name="Tun_LeakGuardTooltip" xml:space="preserve">
+    <value>Использует Windows Filtering Platform, чтобы запретить другим программам DNS-запросы вне TUN, и блокирует IP-версию, не маршрутизируемую через TUN (весь IPv6, если он не включён). При этом DNS других VPN, разрешение имён виртуальных машин с NAT и страницы входа в публичные Wi-Fi могут перестать работать.</value>
+  </data>
+  <data name="Tun_Ipv6Label.Text" xml:space="preserve">
+    <value>Включить адрес IPv6</value>
+  </data>
+  <data name="Subscription_DialogTitle_Add" xml:space="preserve">
+    <value>Добавить подписку</value>
+  </data>
+  <data name="Subscription_DialogTitle_Manage" xml:space="preserve">
+    <value>Управление подписками</value>
+  </data>
+  <data name="Subscription_UrlBox.Header" xml:space="preserve">
+    <value>URL подписки</value>
+  </data>
+  <data name="Subscription_NameBox.Header" xml:space="preserve">
+    <value>Название (необязательно)</value>
+  </data>
+  <data name="Subscription_NameBox.PlaceholderText" xml:space="preserve">
+    <value>Оставьте пустым для использования домена ссылки</value>
+  </data>
+  <data name="Subscription_AutoRefreshBox.Header" xml:space="preserve">
+    <value>Автообновление</value>
+  </data>
+  <data name="Subscription_AutoRefreshOff.Content" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="Subscription_AutoRefresh1Hour.Content" xml:space="preserve">
+    <value>Каждый час</value>
+  </data>
+  <data name="Subscription_AutoRefresh6Hours.Content" xml:space="preserve">
+    <value>Каждые 6 часов</value>
+  </data>
+  <data name="Subscription_AutoRefresh12Hours.Content" xml:space="preserve">
+    <value>Каждые 12 часов</value>
+  </data>
+  <data name="Subscription_AutoRefresh24Hours.Content" xml:space="preserve">
+    <value>Каждые 24 часа</value>
+  </data>
+  <data name="Subscription_AutoImportHintText.Text" xml:space="preserve">
+    <value>Автоматический разбор и импорт серверов подписки.</value>
+  </data>
+  <data name="Subscription_EmptyText.Text" xml:space="preserve">
+    <value>Нет подписок</value>
+  </data>
+  <data name="Subscription_DeleteConfirmText.Text" xml:space="preserve">
+    <value>Удалить подписку?</value>
+  </data>
+  <data name="Subscription_DeleteDescText.Text" xml:space="preserve">
+    <value>Все серверы этой подписки также будут удалены.</value>
+  </data>
+  <data name="Subscription_DeleteConfirmBtn.Content" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Subscription_SaveBtn.Content" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Xray_ExeNotFound" xml:space="preserve">
+    <value>Не найден xray.exe
+Путь: {0}</value>
+  </data>
+  <data name="Xray_Hint_PlaintextProxy" xml:space="preserve">
+    <value>Ядро больше не разрешает незашифрованные соединения VLESS / Trojan с публичными серверами. Включите TLS или REALITY для этого сервера (VLESS также поддерживает VLESS Encryption) либо выберите другой.</value>
+  </data>
+  <data name="Xray_Hint_UnknownCipher" xml:space="preserve">
+    <value>Ядро не поддерживает шифр "{0}". Методы Shadowsocks none / plain удалены; используйте AEAD или шифр 2022.</value>
+  </data>
+  <data name="Xray_Hint_MissingGeoCategory" xml:space="preserve">
+    <value>Правило ссылается на {0}, но в текущих geosite.dat / geoip.dat нет такой категории. Удалите или замените её в правилах, расширенной маршрутизации или профиле конфигурации.</value>
+  </data>
+  <data name="Xray_ExitedImmediately" xml:space="preserve">
+    <value>Xray завершился сразу после запуска (код {0})</value>
+  </data>
+  <data name="XrayLog_Started" xml:space="preserve">
+    <value>[Запуск] {0}</value>
+  </data>
+  <data name="XrayLog_Config" xml:space="preserve">
+    <value>[Конфигурация] {0}</value>
+  </data>
+  <data name="XrayLog_Error" xml:space="preserve">
+    <value>[Ошибка] {0}</value>
+  </data>
+  <data name="XrayLog_StartFailed" xml:space="preserve">
+    <value>[Ошибка] Не удалось запустить: {0}</value>
+  </data>
+  <data name="XrayLog_Exception" xml:space="preserve">
+    <value>[Исключение] {0}</value>
+  </data>
+  <data name="XrayLog_Stopped" xml:space="preserve">
+    <value>[Остановлено]</value>
+  </data>
+  <data name="XrayLog_Shutdown" xml:space="preserve">
+    <value>[завершение] Xray остановлен</value>
+  </data>
+  <data name="XrayLog_ProcessExited" xml:space="preserve">
+    <value>[процесс Xray завершён]</value>
+  </data>
+  <data name="Chain_NeedServerList" xml:space="preserve">
+    <value>Для цепочки прокси нужен список серверов, чтобы найти входной и выходной серверы.</value>
+  </data>
+  <data name="Chain_EndpointMissing" xml:space="preserve">
+    <value>Входной или выходной сервер больше не существует. Измените цепочку прокси.</value>
+  </data>
+  <data name="Chain_NoNesting" xml:space="preserve">
+    <value>Нельзя вкладывать цепочку прокси в другую цепочку. Выберите другие серверы.</value>
+  </data>
+  <data name="Tun_PreflightErrorTitle" xml:space="preserve">
+    <value>Ошибка режима TUN</value>
+  </data>
+  <data name="Tun_WintunNotFound" xml:space="preserve">
+    <value>Не найден wintun.dll
+Путь: {0}</value>
+  </data>
+  <data name="ServerList_TestModeConnect.Text" xml:space="preserve">
+    <value>Задержка TCP</value>
+  </data>
+  <data name="ServerList_TestModeReal.Text" xml:space="preserve">
+    <value>Задержка реального соединения</value>
+  </data>
+  <data name="Personalize_RoutingRegionTitle.Text" xml:space="preserve">
+    <value>Регион</value>
+  </data>
+  <data name="Personalize_LanguageRegionExpanderAutomationName" xml:space="preserve">
+    <value>Настройки языка и региона приложения</value>
+  </data>
+  <data name="Personalize_Region_CN.Content" xml:space="preserve">
+    <value>Китай</value>
+  </data>
+  <data name="Personalize_Region_RU.Content" xml:space="preserve">
+    <value>Россия</value>
+  </data>
+  <data name="Personalize_Region_IR.Content" xml:space="preserve">
+    <value>Иран</value>
+  </data>
+  <data name="Personalize_RoutingRegionDesc.Text" xml:space="preserve">
+    <value>Регион маршрутизации</value>
+  </data>
+  <data name="Personalize_HotkeyDialogClear" xml:space="preserve">
+    <value>Сбросить сочетание</value>
+  </data>
+  <data name="Personalize_HotkeyRecorderPlaceholder" xml:space="preserve">
+    <value>Нажмите сочетание клавиш…</value>
+  </data>
+  <data name="HotkeyRecorder_Instruction.Text" xml:space="preserve">
+    <value>Щёлкните поле ниже и нажмите нужное сочетание</value>
+  </data>
+  <data name="JumpList_Recent" xml:space="preserve">
+    <value>Недавние подключения</value>
+  </data>
+  <data name="JumpList_Title" xml:space="preserve">
+    <value>Быстрое подключение с панели задач</value>
+  </data>
+  <data name="JumpList_ActivationFailed" xml:space="preserve">
+    <value>Не удалось обработать запрос подключения с панели задач. Откройте Vantun и выберите сервер.</value>
+  </data>
+  <data name="JumpList_Unavailable" xml:space="preserve">
+    <value>Сервер удалён или недоступен. Выберите другой.</value>
+  </data>
+  <data name="Personalize_AutoConnectAtBoot.Content" xml:space="preserve">
+    <value>При автозапуске</value>
+  </data>
+  <data name="Personalize_AutoConnectOnOpen.Content" xml:space="preserve">
+    <value>При ручном запуске</value>
+  </data>
+  <data name="Zlv_ConnectionHeader.Text" xml:space="preserve"><value>Подключение</value></data>
+<data name="Subscription_HwidEnable.Content" xml:space="preserve"><value>Передавать HWID</value></data><data name="Subscription_HwidHint.Text" xml:space="preserve"><value>Зарегистрирует Vantun как отдельное устройство у провайдера. Используется постоянный случайный ID, а не серийные номера. Только HTTPS.</value></data><data name="Subscription_HwidRequired" xml:space="preserve"><value>Провайдер требует идентификатор устройства. Включите «Передавать HWID» в настройках подписки и обновите её.</value></data><data name="Subscription_HwidRejected" xml:space="preserve"><value>Провайдер не принял HWID. Уточните у поддержки, разрешён ли Vantun.</value></data><data name="Subscription_HwidHttpsOnly" xml:space="preserve"><value>Для передачи HWID нужна ссылка подписки HTTPS.</value></data><data name="Subscription_HwidRedirect" xml:space="preserve"><value>Подписка перенаправляет на другой адрес. Используйте конечную ссылку HTTPS; HWID не передан на другой сайт.</value></data><data name="Subscription_HwidLimit" xml:space="preserve"><value>Достигнут лимит устройств. Управляйте зарегистрированными устройствами у провайдера подписки.</value></data><data name="Subscription_Timeout" xml:space="preserve"><value>Время ожидания загрузки подписки истекло.</value></data><data name="Subscription_TooLarge" xml:space="preserve"><value>Подписка превышает безопасный лимит: 4 МБ или 5000 серверов.</value></data><data name="Subscription_HttpError" xml:space="preserve"><value>Ошибка загрузки подписки (HTTP {0}).</value></data><data name="Subscription_HttpsRequired" xml:space="preserve"><value>Используйте корректную HTTPS-ссылку на подписку. Небезопасный HTTP не поддерживается.</value></data><data name="Subscription_UnsupportedProtocol" xml:space="preserve"><value>Нет серверов с протоколом, поддерживаемым официальным Xray. Протокол AnyTLS недоступен.</value></data></root>

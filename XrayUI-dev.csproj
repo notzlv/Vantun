@@ -1,0 +1,199 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>XrayUI</RootNamespace><AssemblyName>ZLV-Proxy</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x86;x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
+    <PublishProfile>win-$(Platform).pubxml</PublishProfile>
+    <UseWinUI>true</UseWinUI>
+    <WinUISDKReferences>false</WinUISDKReferences>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WebView2EnableCsWinRTProjectionExcludeCoreRef>true</WebView2EnableCsWinRTProjectionExcludeCoreRef>
+    <!-- PRI fallback target when the system locale has no matching Strings/{lang}/Resources.resw.
+         Keeps non-zh/en users (ko/ja/ru/...) on English rather than relying on PRI's
+         alphabetical default. -->
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <Nullable>enable</Nullable>
+    <DefineConstants Condition="'$(ZlvSmokeTest)' == 'true'">$(DefineConstants);ZLV_SMOKE_TEST</DefineConstants>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <WindowsPackageType>None</WindowsPackageType>
+  </PropertyGroup>
+
+
+  <ItemGroup>
+    <!-- Keep engine + rules out of MSIX packaging but copy them to the output directory -->
+    <Content Remove="Assets\engine\wintun.dll" />
+    <Content Remove="Assets\engine\xray.exe" />
+    <Content Remove="Assets\engine\arm64\wintun.dll" />
+    <Content Remove="Assets\engine\arm64\xray.exe" />
+    <Content Remove="Assets\rules\geoip.dat" />
+    <Content Remove="Assets\rules\geosite.dat" />
+  </ItemGroup>
+
+  <!-- The standalone Updater is a Rust project (updater-rs); built via the
+       PublishUpdaterAlongside target below. Keep its sources and (large) Cargo
+       target/ dir out of the C# build's default file globs. -->
+  <ItemGroup>
+    <Compile Remove="updater-rs\**" />
+    <Content Remove="updater-rs\**" />
+    <None Remove="updater-rs\**" />
+    <Page Remove="updater-rs\**" />
+    <ApplicationDefinition Remove="updater-rs\**" />
+  </ItemGroup>
+
+  <!-- The unit test project (XrayUI.Tests) nests inside this project's root;
+       keep its sources out of the app's default globs the same way updater-rs is. -->
+  <ItemGroup>
+    <Compile Remove="XrayUI.Tests\**" />
+    <Content Remove="XrayUI.Tests\**" />
+    <None Remove="XrayUI.Tests\**" />
+    <Page Remove="XrayUI.Tests\**" />
+    <ApplicationDefinition Remove="XrayUI.Tests\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Default engine binaries (x64). Used for empty RID (plain `dotnet build`)
+         and explicit -r win-x64 publishes. Explicit form avoids silently matching
+         any future RID we haven't accounted for. -->
+    <None Include="Assets\engine\xray.exe" Condition="'$(RuntimeIdentifier)' == 'win-x64' or '$(RuntimeIdentifier)' == ''">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Assets\engine\wintun.dll" Condition="'$(RuntimeIdentifier)' == 'win-x64' or '$(RuntimeIdentifier)' == ''">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- ARM64 override: Link= flattens them to Assets/engine/ in the output so
+         XrayService/TunService's hard-coded paths stay unchanged. -->
+    <None Include="Assets\engine\arm64\xray.exe" Link="Assets\engine\xray.exe" Condition="'$(RuntimeIdentifier)' == 'win-arm64'">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Assets\engine\arm64\wintun.dll" Link="Assets\engine\wintun.dll" Condition="'$(RuntimeIdentifier)' == 'win-arm64'">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Assets\rules\geoip.dat">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Assets\rules\geosite.dat">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Manifest Include="$(ApplicationManifest)" />
+  </ItemGroup>
+
+  <!--
+    Defining the "Msix" ProjectCapability here allows the Single-project MSIX Packaging
+    Tools extension to be activated for this project even if the Windows App SDK Nuget
+    package has not yet been restored.
+  -->
+  <ItemGroup Condition="'$(DisableMsixProjectCapabilityAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
+    <ProjectCapability Include="Msix" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.Segmented" Version="8.2.251219" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.1839" />
+    <!-- Build-time only (WUI* diagnostics); nothing ships in the app output. -->
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinUIAnalyzer" Version="0.8.0">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <!-- Promote these two transitive deps of WindowsAppSDK to direct references so we can
+         strip their runtime assets (DirectML.dll / onnxruntime.dll / Microsoft.Windows.AI.MachineLearning.dll).
+         IncludeAssets=compile keeps the reference assemblies for compile-time use; PrivateAssets=all
+         prevents them from flowing to consumers. -->
+    <!-- Pinned exact: floating "2.0.*" caused intermittent restore-time mismatches with
+         Microsoft.WindowsAppSDK 2.0.1's transitive Foundation/InteractiveExperiences
+         expectations. Bump deliberately when WindowsAppSDK itself is upgraded. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.AI" Version="2.7.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>compile</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.WindowsAppSDK.ML" Version="2.7.2"><PrivateAssets>all</PrivateAssets><IncludeAssets>compile</IncludeAssets></PackageReference>
+    <PackageReference Include="Microsoft.Windows.AI.MachineLearning" Version="2.6.93">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>compile</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="WinUIEx" Version="2.9.3" />
+    <!-- Clash YAML import: parsed via YamlDotNet's reflection-free RepresentationModel
+         (YamlStream) only — never the typed Deserializer — to stay AOT/trim-safe. -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+    <TrimmerRootAssembly Include="YamlDotNet" RootMode="All" />
+  </ItemGroup>
+
+  <!--
+    Defining the "HasPackageAndPublishMenuAddedByProject" property here allows the Solution
+    Explorer "Package and Publish" context menu entry to be enabled for this project even if
+    the Windows App SDK Nuget package has not yet been restored.
+  -->
+  <PropertyGroup Condition="'$(DisableHasPackageAndPublishMenuAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
+    <HasPackageAndPublishMenu>true</HasPackageAndPublishMenu>
+  </PropertyGroup>
+
+  <!-- Publish Properties -->
+  <PropertyGroup>
+    <PublishReadyToRun>False</PublishReadyToRun>
+    <PublishTrimmed>False</PublishTrimmed>
+    <ApplicationIcon>Assets\Icons\output.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- Version & PE metadata. SignPath's artifact configuration enforces
+       ProductName ("XrayUI-dev") and ProductVersion on both signed exes, so the
+       two must match what updater-rs/build.rs writes. The SDK otherwise appends
+       "+<commit sha>" to ProductVersion, which the updater does not carry. -->
+  <PropertyGroup>
+    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>Vantun</Product>
+    <Company>notzlv (fork of PhoenixNil XrayUI)</Company>
+    <Description>A native Windows GUI client for the Xray core</Description>
+    <Copyright>Copyright (c) PhoenixNil</Copyright>
+  </PropertyGroup>
+
+  <!-- Auto-update channel marker. release.yml publishes two variants per RID:
+       plain zips (WindowsAppSDKSelfContained=false, Windows App Runtime must be
+       installed) and "-wasdk" zips (=true, runtime bundled into the app folder).
+       Derived from the same -p:WindowsAppSDKSelfContained the publish already
+       passes, so the binary and the zip it was packed into can never disagree.
+       UpdateService.cs uses this to request the matching release asset — the
+       updater only overwrites files, so a cross-variant update would leave a
+       framework-dependent exe stranded on machines without the runtime. -->
+  <PropertyGroup Condition="'$(WindowsAppSDKSelfContained)' == 'true'">
+    <DefineConstants>$(DefineConstants);WASDK_SELF_CONTAINED</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Update="Assets\Icons\output.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Update="Assets\Icons\running.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!-- Auto-build the standalone (Rust) Updater alongside the main app on local
+       `dotnet publish`, so testing the in-app upgrade flow doesn't require
+       running cargo by hand. CI bypasses this with -p:BuildingForCI=true
+       (it builds the updater explicitly to keep step logs separated).
+       Skipped when no RID is set (e.g. plain `dotnet build`). -->
+  <Target Name="PublishUpdaterAlongside" AfterTargets="Publish" Condition="'$(BuildingForCI)' != 'true' and '$(RuntimeIdentifier)' != ''">
+    <PropertyGroup>
+      <!-- RID -> Rust target triple. -->
+      <RustUpdaterTarget Condition="'$(RuntimeIdentifier)' == 'win-x64'">x86_64-pc-windows-msvc</RustUpdaterTarget>
+      <RustUpdaterTarget Condition="'$(RuntimeIdentifier)' == 'win-arm64'">aarch64-pc-windows-msvc</RustUpdaterTarget>
+      <RustUpdaterTarget Condition="'$(RuntimeIdentifier)' == 'win-x86'">i686-pc-windows-msvc</RustUpdaterTarget>
+    </PropertyGroup>
+    <Error Condition="'$(RustUpdaterTarget)' == ''" Text="No Rust target mapping for RuntimeIdentifier '$(RuntimeIdentifier)'. Add one to the PublishUpdaterAlongside target in XrayUI-dev.csproj." />
+    <!-- Always release-built (size-optimised, rarely debugged). Cargo can't emit a
+         dotted file name, so build xrayui-updater.exe and copy it to the contract
+         name XrayUI.Updater.exe that UpdateService.cs + shipped versions expect. -->
+    <Exec Command="cargo build --release --manifest-path &quot;$(MSBuildThisFileDirectory)updater-rs\Cargo.toml&quot; --bin xrayui-updater --target $(RustUpdaterTarget)" EnvironmentVariables="XRAYUI_VERSION=$(Version)" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)updater-rs\target\$(RustUpdaterTarget)\release\xrayui-updater.exe" DestinationFiles="$(PublishDir)XrayUI.Updater.exe" />
+    <Message Text="Bundled XrayUI.Updater.exe (Rust, $(RustUpdaterTarget)) into $(PublishDir)" Importance="high" />
+  </Target>
+
+</Project>
