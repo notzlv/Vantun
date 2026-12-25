@@ -6,29 +6,29 @@ Vantun is an Xray-based proxy client for Windows with a native WinUI 3 interface
 
 [Download Vantun](https://github.com/notzlv/Vantun/releases) · [Roadmap (in Russian)](docs/ROADMAP.md) · [Server diagnostics (in Russian)](docs/DIAGNOSTICS.md)
 
-> **Alpha.** Vantun is still in development. If something goes wrong, please report it in [Issues](https://github.com/notzlv/Vantun/issues).
+> **Beta.** Vantun is under active development. If something goes wrong, please report it in [Issues](https://github.com/notzlv/Vantun/issues).
 
 ## Site access and latency checks
 
-- **Check sites through a specific server.** Choose from 23 built-in services, including Google, YouTube, ChatGPT, Claude, Discord, GitHub, Gemini, Telegram and Reddit, or add up to six custom HTTPS addresses. Checks run on demand through the selected server. A successful HTTP response does not guarantee sign-in or full functionality.
-- **Measure latency four ways.** Choose Via Proxy GET (the default), Via Proxy HEAD, TCP or ICMP in Settings. Vantun remembers the method between launches and keeps measurements from different methods separate. [How the latency checks work (in Russian)](docs/PING-METHODS.md).
+- **Check sites through a specific server.** Choose from 23 built-in services, including Google, YouTube, ChatGPT, Claude, Discord, GitHub, Gemini, Telegram and Reddit, or add up to six custom HTTPS addresses. Checks run on demand through the active server, or the selected server when disconnected. A successful HTTP response does not guarantee sign-in or full functionality.
+- **Measure latency four ways.** Choose Via Proxy GET (the default), Via Proxy HEAD, TCP or ICMP in Settings. Vantun remembers the method between launches and keeps measurements from different methods separate. Retest the active connection from the dashboard or server menu. [How the latency checks work (in Russian)](docs/PING-METHODS.md).
 - **Smart server selection.** Five quality profiles, manual exclusions and standby candidates. A bounded download sample runs only on request, without switching the active VPN. Auto-selection on connect is opt-in.
 - **Manage subscriptions.** Refresh the selected subscription from the server list, search for servers or sort them by latency. Vantun remembers the selected group and sort order.
 
-![Vantun 1.0.11 Alpha main screen with sample servers and site check results](docs/screenshots/vantun-alpha-1.0.11.png)
+![Vantun 1.1.0 Beta main screen with sample servers and site check results](docs/screenshots/vantun-beta-1.1.0.png)
 
-*The screenshot shows the 1.0.11 Alpha interface. The servers and test results are examples.*
+*The screenshot shows the 1.1.0 Beta interface. The servers and test results are examples.*
 
 
 ## Features
 
-- **Appearance:** AMOLED (black background), Material You inspired by the Windows accent, Graphite, Fjord and Terracotta. The classic, light, dark and system options remain.
+- **Appearance:** Liquid Glass (glass-inspired gradients and system transparency when available), AMOLED (black background), Material You inspired by the Windows accent, Graphite, Fjord and Terracotta. The classic, light, dark and system options remain.
 
 - Supports VLESS, VMess, Shadowsocks, Trojan, Hysteria2, SOCKS, HTTP and WireGuard.
 - Supports system proxy mode, TUN and hardware IDs (HWID). TUN is the preferred mode for new profiles and may require administrator privileges.
 - Run connection diagnostics from a server's context menu, search the settings or enable automatic reconnection to the same server.
-- Russian localization, light and dark themes, service icons and country flags.
-- Adaptive dashboard, Basic and Advanced settings, persistent selections and more efficient large server lists.
+- Russian and English localization, light and dark themes, service icons and country flags.
+- Adaptive dashboard, Basic and Advanced settings, persistent selections, consistent scrolling, background parsing for large subscriptions and smooth transitions.
 - Local aggregate connection time and recovery counts; sanitized diagnostics without addresses or keys.
 
 ## Requirements and installation
@@ -41,7 +41,7 @@ Download the installer from [Releases](https://github.com/notzlv/Vantun/releases
 
 - Windows DPAPI protects the settings and server list. The keys stay in your Windows user profile.
 - LAN access requires a password and is separate from the local proxy.
-- Update notifications take you to Vantun's official GitHub repository. You install updates manually.
+- Channel-aware update notifications take you to Vantun's official GitHub repository. You install updates manually.
 - An installer, Russian localization and a compact, self-contained build.
 
 ## Updating

@@ -1676,8 +1676,9 @@ Path: {0}</value>
   <data name="Check_Tls" xml:space="preserve"><value>TLS error</value></data>
   <data name="Check_Core" xml:space="preserve"><value>Xray could not start the test</value></data>
   <data name="Check_Skipped" xml:space="preserve"><value>Skipped</value></data>
-  <data name="Palette_Help.Text" xml:space="preserve"><value>Material You uses the Windows accent. AMOLED has a black background and dark controls.</value></data>
+  <data name="Palette_Help.Text" xml:space="preserve"><value>Material You uses the Windows accent. AMOLED stays dark. Liquid Glass uses the current window material when Windows allows transparency, otherwise an opaque finish.</value></data>
   <data name="Palette_Amoled.Content" xml:space="preserve"><value>AMOLED</value></data>
+  <data name="Palette_LiquidGlass.Content" xml:space="preserve"><value>Liquid Glass</value></data>
   <data name="Palette_Material.Content" xml:space="preserve"><value>Material You</value></data>
   <data name="Palette_Picker.Header" xml:space="preserve"><value>Window palette</value></data>
   <data name="Palette_Default.Content" xml:space="preserve"><value>Classic</value></data>

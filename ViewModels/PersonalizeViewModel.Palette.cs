@@ -11,6 +11,6 @@ public partial class PersonalizeViewModel
     partial void OnSelectedPaletteIndexChanged(int value)
     {
         // ComboBox has no selection while its items/template are being initialized.
-        if (value is >= 0 and <= 5) WindowPalette.Select(WindowPalette.FromIndex(value));
+        if (value is >= 0 and <= 6) WindowPalette.Select(WindowPalette.FromIndex(value));
     }
 }

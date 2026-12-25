@@ -11,8 +11,8 @@ internal static class WindowPalette
 {
     internal static string Current { get; private set; } = "Default";
     private static event Action? Changed;
-    internal static int ToIndex(string? key) => key switch { "Graphite" => 1, "Fjord" => 2, "Terracotta" => 3, "Material" => 4, "Amoled" => 5, _ => 0 };
-    internal static string FromIndex(int index) => index switch { 1 => "Graphite", 2 => "Fjord", 3 => "Terracotta", 4 => "Material", 5 => "Amoled", _ => "Default" };
+    internal static int ToIndex(string? key) => key switch { "Graphite" => 1, "Fjord" => 2, "Terracotta" => 3, "Material" => 4, "Amoled" => 5, "LiquidGlass" => 6, _ => 0 };
+    internal static string FromIndex(int index) => index switch { 1 => "Graphite", 2 => "Fjord", 3 => "Terracotta", 4 => "Material", 5 => "Amoled", 6 => "LiquidGlass", _ => "Default" };
 
     internal static void Select(string? key)
     {
@@ -49,11 +49,18 @@ internal static class WindowPalette
         return rgb < 0 ? null : Color.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
     }
 
+    internal static void BackdropChanged() { if(Current=="LiquidGlass") Changed?.Invoke(); }
+#if ZLV_SMOKE_TEST
+    internal static bool GlassEffectsVeto {get;private set;}
+    internal static void TestGlassEffectsVeto(bool value) { GlassEffectsVeto=value;BackdropChanged(); }
+#endif
     internal static void Attach(Window window, FrameworkElement root)
     {
         if (root is not Panel panel) return;
         var original = panel.Background;
         SolidColorBrush? tint = null;
+        LiquidGlassMaterial? glass=null;
+        LinearGradientBrush? ownedGlass=null;
         ElementTheme appliedTheme = ElementTheme.Default;
         var grid = root as Grid;
         Microsoft.UI.System.ThemeSettings? accessibility = null;
@@ -66,6 +73,26 @@ internal static class WindowPalette
             Color accent = default; bool highContrast = true;
             try { highContrast = accessibility?.HighContrast != false; if (Current == "Material") accent = ui.GetColorValue(UIColorType.Accent); } catch(Exception) { highContrast = true; }
             var actualTheme = root.ActualTheme;
+            if(Current=="LiquidGlass")
+            {
+                if(grid!=null) grid.BackgroundTransition=null;
+                glass??=new LiquidGlassMaterial(window,root,ui,Refresh);
+                var next=glass.Resolve(actualTheme==ElementTheme.Dark,highContrast);
+                if(next!=null)
+                {
+                    if(!ReferenceEquals(panel.Background,next)) panel.Background=next;
+                }
+                else if((ownedGlass!=null && ReferenceEquals(panel.Background,ownedGlass)) ||
+                        (tint!=null && ReferenceEquals(panel.Background,tint))) panel.Background=original;
+                ownedGlass=next;tint=null;appliedTheme=actualTheme;
+                return;
+            }
+            if(glass!=null)
+            {
+                glass.Dispose();glass=null;
+                if(ownedGlass!=null && ReferenceEquals(panel.Background,ownedGlass)) panel.Background=original;
+                ownedGlass=null;
+            }
             if (Surface(Current, actualTheme == ElementTheme.Dark, highContrast, accent) is { } color)
             {
                 // Never blend across light/dark brightness: text changes immediately and must
@@ -112,6 +139,7 @@ internal static class WindowPalette
         window.Closed += (_, _) =>
         {
             closed = true;
+            glass?.Dispose();glass=null;
             Changed -= Refresh;
             UiMotion.Changed -= Refresh;
             if(grid != null) grid.BackgroundTransition=null;

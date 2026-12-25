@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0-beta.1]
+
+- Redesigned adaptive dashboard, settings categories, native selection and scrollbar, short page/hover transitions, and an accurate session timer.
+- Liquid Glass, AMOLED, Material You, Graphite, Fjord and Terracotta palettes; system-dependent transparency and an opaque fallback.
+- Active-connection latency retesting, separate measurement modes, selectable site checks and smart quality profiles.
+- More efficient large subscription parsing, protected server snapshots, list projection and settings search; stable scrolling and retained selection.
+- Preserve verified proxy ownership, protect local configurations and validate pinned Windows x64 components before packaging; channel-aware release notifications.
+
 ## [1.0.11-alpha] (local release candidate)
 
 - Fix persistent proxy-ownership refusal blocking TUN after a failed proxy change. Retire stale ownership evidence only after safe checks or explicit disconnected review; preserve unrelated Windows proxy/PAC state and log only allowlisted diagnostic codes.

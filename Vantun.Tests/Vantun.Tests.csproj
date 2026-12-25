@@ -49,6 +49,7 @@
     <Compile Include="..\Services\SettingsSearch.cs" Link="Prod\Services\SettingsSearch.cs" />
     <Compile Include="..\Models\CoreSessionDuration.cs" Link="Prod\Models\CoreSessionDuration.cs" />
     <Compile Include="..\Helpers\MotionPolicy.cs" Link="Prod\Helpers\MotionPolicy.cs" />
+    <Compile Include="..\Models\GlassPalette.cs" Link="Prod\Models\GlassPalette.cs" />
     <Compile Include="..\Services\ConnectionChecks.cs" Link="Prod\Services\ConnectionChecks.cs" />
     <Compile Include="..\Services\RecoveryPolicy.cs" Link="Prod\Services\RecoveryPolicy.cs" />
     <Compile Include="..\Models\SessionUsage.cs" Link="Prod\Models\SessionUsage.cs" />

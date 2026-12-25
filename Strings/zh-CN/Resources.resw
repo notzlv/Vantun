@@ -1679,8 +1679,9 @@
   <data name="Check_Tls" xml:space="preserve"><value>TLS 错误</value></data>
   <data name="Check_Core" xml:space="preserve"><value>Xray 无法启动测试</value></data>
   <data name="Check_Skipped" xml:space="preserve"><value>跳过</value></data>
-  <data name="Palette_Help.Text" xml:space="preserve"><value>Material You 使用 Windows 主题色。AMOLED 使用纯黑背景和深色控件。</value></data>
+  <data name="Palette_Help.Text" xml:space="preserve"><value>Material You 使用 Windows 主题色，AMOLED 始终为深色。系统允许透明效果时，Liquid Glass 会使用当前窗口材质，否则使用不透明外观。</value></data>
   <data name="Palette_Amoled.Content" xml:space="preserve"><value>AMOLED</value></data>
+  <data name="Palette_LiquidGlass.Content" xml:space="preserve"><value>Liquid Glass</value></data>
   <data name="Palette_Material.Content" xml:space="preserve"><value>Material You</value></data>
   <data name="Palette_Picker.Header" xml:space="preserve"><value>窗口配色</value></data>
   <data name="Palette_Default.Content" xml:space="preserve"><value>经典</value></data>

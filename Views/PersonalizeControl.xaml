@@ -356,8 +356,9 @@
                     <ComboBoxItem x:Uid="Palette_Terracotta" Content="Terracotta"/>
                     <ComboBoxItem x:Uid="Palette_Material" Content="Material You"/>
                     <ComboBoxItem x:Uid="Palette_Amoled" Content="AMOLED"/>
+                    <ComboBoxItem x:Uid="Palette_LiquidGlass" Content="Liquid Glass"/>
                 </ComboBox>
-                <TextBlock x:Uid="Palette_Help" Text="Material You uses the Windows accent. AMOLED always uses dark controls."
+                <TextBlock x:Uid="Palette_Help" Text="Material You follows the Windows accent. AMOLED stays dark. Liquid Glass uses the current window material when Windows allows transparency."
                            FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
             </StackPanel>
             </StackPanel>

@@ -1655,8 +1655,9 @@
   <data name="Check_Tls" xml:space="preserve"><value>Ошибка TLS</value></data>
   <data name="Check_Core" xml:space="preserve"><value>Xray не запустил проверку</value></data>
   <data name="Check_Skipped" xml:space="preserve"><value>Пропущено</value></data>
-  <data name="Palette_Help.Text" xml:space="preserve"><value>Material You берёт оттенок из Windows. У AMOLED чёрный фон и тёмные элементы.</value></data>
+  <data name="Palette_Help.Text" xml:space="preserve"><value>Material You берёт оттенок из Windows. AMOLED остаётся тёмной. В Liquid Glass фон стеклянный, если Windows разрешает прозрачность; иначе он непрозрачный.</value></data>
   <data name="Palette_Amoled.Content" xml:space="preserve"><value>AMOLED</value></data>
+  <data name="Palette_LiquidGlass.Content" xml:space="preserve"><value>Liquid Glass</value></data>
   <data name="Palette_Material.Content" xml:space="preserve"><value>Material You</value></data>
   <data name="Palette_Picker.Header" xml:space="preserve"><value>Палитра окон</value></data>
   <data name="Palette_Default.Content" xml:space="preserve"><value>Классическая</value></data>

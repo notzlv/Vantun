@@ -20,12 +20,12 @@ public partial class App
     private static async Task VerifyWindowPalettePickerAsync(PersonalizeControl view, PersonalizeViewModel vm, Func<Task> settle, string log)
     {
         var picker=(ComboBox)view.FindName("WindowPalettePicker");
-        if (picker.Items.Count != 6) throw new InvalidOperationException("Missing palette choices");
+        if (picker.Items.Count != 7) throw new InvalidOperationException("Missing palette choices");
         var old=WindowPalette.Current;
         var theme=ThemeHelper.CurrentTheme;
         try
         {
-            for(int i=1; i<=5; i++)
+            for(int i=1; i<=6; i++)
             {
                 picker.SelectedIndex=i;
                 await settle();
@@ -43,7 +43,7 @@ public partial class App
             if (WindowPalette.ToIndex("unknown")!=0 || WindowPalette.ToIndex(null)!=0 ||
                 WindowPalette.ToIndex(JsonSerializer.Deserialize("{}",AppJsonSerializerContext.Default.AppSettings)?.WindowPaletteSetting)!=0)
                 throw new InvalidOperationException("Legacy or unknown palette changed the classic theme.");
-            File.AppendAllText(log,"PASS window palette: real picker; five settings JSON round trips; unchanged brightness; high contrast and legacy/unknown preference fallback.\n");
+            File.AppendAllText(log,"PASS window palette: real picker; six settings JSON round trips (including Liquid Glass); unchanged brightness; high contrast and legacy/unknown preference fallback.\n");
         }
         finally { picker.SelectedIndex=WindowPalette.ToIndex(old); WindowPalette.Select(old); }
     }
@@ -70,7 +70,7 @@ public partial class App
         {
             AssertInkContrast();
             var accent=new UISettings().GetColorValue(UIColorType.Accent);
-            foreach(var key in new[]{"Graphite","Fjord","Terracotta","Material","Amoled"})
+            foreach(var key in new[]{"Graphite","Fjord","Terracotta","Material","Amoled","LiquidGlass"})
             foreach(var mode in new[]{ElementTheme.Dark,ElementTheme.Light})
             {
                 ThemeHelper.ApplyTheme(mode);
@@ -81,6 +81,7 @@ public partial class App
                 var expected=WindowPalette.Surface(key,effective==ElementTheme.Dark,highContrast,accent);
                 if(expected is { } color && (root.Background is not SolidColorBrush brush || brush.Color!=color))
                     throw new InvalidOperationException("Window surface did not follow "+key+" "+mode);
+                if(key=="LiquidGlass" && !highContrast) CheckGlassBrush(root,effective==ElementTheme.Dark,true); // fixture has no native backdrop
                 if(highContrast && !ReferenceEquals(root.Background,original))
                     throw new InvalidOperationException("High contrast brush replaced");
                 if(!ReferenceEquals(list.ViewModel.SelectedServer,selected) || !ReferenceEquals(rows.SelectedItem,rowSelection) ||
@@ -101,6 +102,7 @@ public partial class App
                 }
                 await capture($"palette-{key.ToLowerInvariant()}-{mode.ToString().ToLowerInvariant()}.png");
             }
+            var glassCheck=await VerifyGlassSystemPolicyAsync(window,root,original,highContrast,capture);
             bool oldMotion=MotionPolicy.ReduceMotion;
             try
             {
@@ -112,13 +114,73 @@ public partial class App
             WindowPalette.Select("Default");
             if (!ReferenceEquals(root.Background,original) || root.ActualTheme!=ElementTheme.Light) throw new InvalidOperationException("Classic backdrop or saved brightness was lost.");
             File.WriteAllText(Path.Combine(AppContext.BaseDirectory,"palette-dashboard.log"),
-                "PASS: five palettes x two brightness settings, nine themed SVGs each; valid system-focus/selection/availability, 80 ink contrast checks >=7:1, restored classic backdrop and light preference. Synthetic screen only.\n");
+                "PASS: six palettes x two brightness settings, nine themed SVGs each; valid system-focus/selection/availability, 80 opaque ink contrast checks >=7:1, restored classic backdrop and light preference. Synthetic screen only.\n"+glassCheck);
         }
         finally
         {
             WindowPalette.Select(old); ThemeHelper.ApplyTheme(oldPreference);
             ThemeHelper.RootElement=oldRoot; root.RequestedTheme=oldTheme;
         }
+    }
+
+    private static bool CheckGlassBrush(Grid root,bool dark,bool mustBeOpaque)
+    {
+        if(root.Background is not LinearGradientBrush brush) throw new InvalidOperationException("Glass material missing.");
+        var stops=dark ? GlassPalette.Dark : GlassPalette.Light;
+        if(brush.GradientStops.Count!=stops.Length || root.BackgroundTransition!=null) throw new InvalidOperationException("Wrong glass surface.");
+        bool translucent=brush.GradientStops[0].Color.A<255;
+        for(int i=0;i<stops.Length;i++)
+        {
+            var s=stops[i]; var g=brush.GradientStops[i];
+            if(Math.Abs(g.Offset-s.Offset)>.00001 || g.Color.R!=s.R || g.Color.G!=s.G || g.Color.B!=s.B ||
+               g.Color.A!=(translucent?s.A:255)) throw new InvalidOperationException("Glass stops not resolved together.");
+        }
+        if(mustBeOpaque && translucent)throw new InvalidOperationException("Glass ignored system veto/absent backdrop.");
+        return translucent;
+    }
+
+    private static async Task<string> VerifyGlassSystemPolicyAsync(Window window,Grid root,Brush? original,bool hc,Func<string,Task> capture)
+    {
+        var previous=window.SystemBackdrop;
+        bool nativeAttached=false,transparent=false;
+        try
+        {
+            // This window is the isolated synthetic dashboard only. Do not change OS preferences.
+            if(!hc && OperatingSystem.IsWindowsVersionAtLeast(10,0,22000))
+            {
+                try
+                {
+                    if(Microsoft.UI.Composition.SystemBackdrops.MicaController.IsSupported())
+                    { window.SystemBackdrop=new MicaBackdrop();nativeAttached=true; }
+                }
+                catch(Exception) { /* This host cannot attach a real native material. */ }
+            }
+            WindowPalette.BackdropChanged();
+            WindowPalette.Select("LiquidGlass");ThemeHelper.ApplyTheme(ElementTheme.Dark);
+            await Task.Delay(180);
+            var existing=window.SystemBackdrop;
+            if(!hc)
+            {
+                transparent=CheckGlassBrush(root,true,!nativeAttached && previous==null);
+                var cached=root.Background; WindowPalette.BackdropChanged();
+                if(!ReferenceEquals(cached,root.Background)) throw new InvalidOperationException("Identical material recreated.");
+                WindowPalette.TestGlassEffectsVeto(true);
+                CheckGlassBrush(root,true,true);await capture("glass-no-transparency-dark.png");
+                ThemeHelper.ApplyTheme(ElementTheme.Light);await Task.Delay(180);CheckGlassBrush(root,false,true);
+                await capture("glass-no-transparency-light.png");
+            }
+            else if(!ReferenceEquals(root.Background,original)) throw new InvalidOperationException("Glass replaced HC native surface.");
+            WindowPalette.Select("Default");ThemeHelper.ApplyTheme(ElementTheme.Light);
+            if(!ReferenceEquals(window.SystemBackdrop,existing) || !ReferenceEquals(root.Background,original))
+                throw new InvalidOperationException("Glass did not preserve backdrop ownership or restore original.");
+        }
+        finally
+        {
+            WindowPalette.TestGlassEffectsVeto(false);
+            if(nativeAttached)window.SystemBackdrop=previous;
+            WindowPalette.BackdropChanged();
+        }
+        return $"PASS Liquid Glass: opaque fallback when no backdrop or vetoed; preserved controller, preference, focus and original brush. Test window Mica attached={nativeAttached}, translucent tint allowed={transparent}, high contrast={hc}. RenderTargetBitmap captures XAML only, not DWM blur.\n";
     }
 
     private static void AssertInkContrast()

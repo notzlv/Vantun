@@ -84,6 +84,7 @@ namespace XrayUI.Helpers
                 _         => _micaBackdrop ??= new MicaBackdrop(),
             };
             _currentBackdrop = backdrop;
+            WindowPalette.BackdropChanged();
         }
     }
 }
