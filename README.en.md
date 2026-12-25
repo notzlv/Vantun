@@ -1,65 +1,84 @@
-# Vantun
-
 [Русский](README.md) · **English**
 
-Vantun is an Xray-based proxy client for Windows with a native WinUI 3 interface.
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-en-dark.svg"/>
+    <img src="docs/readme/hero-en-light.svg" alt="Vantun Beta 2. A Windows VPN client powered by Xray-core." width="1040"/>
+  </picture>
+</h1>
 
-[Download Vantun](https://github.com/notzlv/Vantun/releases) · [Roadmap (in Russian)](docs/ROADMAP.md) · [Server diagnostics (in Russian)](docs/DIAGNOSTICS.md)
+<p align="center">
+  <a href="https://github.com/notzlv/Vantun/releases/download/v1.1.0-beta.2/Vantun-1.1.0-beta.2-win-x64-Setup.exe"><img src="docs/readme/download-en.svg" width="214" height="40" alt="Download for Windows x64"/></a>
+  <a href="https://t.me/notzlvv"><img src="docs/readme/telegram.svg" width="132" height="40" alt="Telegram channel"/></a>
+</p>
 
-> **Beta.** Vantun is under active development. If something goes wrong, please report it in [Issues](https://github.com/notzlv/Vantun/issues).
+<p align="center"><a href="https://github.com/notzlv/Vantun/releases/tag/v1.1.0-beta.2">Beta 2 release notes</a> · <a href="https://github.com/notzlv/Vantun/releases">All releases</a></p>
 
-## Site access and latency checks
+Import your own subscription or server link. Vantun shows which sites respond through that server and helps you compare latency before connecting. No servers or subscriptions are included.
 
-- **Check sites through a specific server.** Choose from 23 built-in services, including Google, YouTube, ChatGPT, Claude, Discord, GitHub, Gemini, Telegram and Reddit, or add up to six custom HTTPS addresses. Checks run on demand through the active server, or the selected server when disconnected. A successful HTTP response does not guarantee sign-in or full functionality.
-- **Measure latency four ways.** Choose Via Proxy GET (the default), Via Proxy HEAD, TCP or ICMP in Settings. Vantun remembers the method between launches and keeps measurements from different methods separate. Retest the active connection from the dashboard or server menu. [How the latency checks work (in Russian)](docs/PING-METHODS.md).
-- **Smart server selection.** Five quality profiles, manual exclusions and standby candidates. A bounded download sample runs only on request, without switching the active VPN. Auto-selection on connect is opt-in.
-- **Manage subscriptions.** Refresh the selected subscription from the server list, search for servers or sort them by latency. Vantun remembers the selected group and sort order.
+## A look at Vantun
 
-![Vantun 1.1.0 Beta main screen with sample servers and site check results](docs/screenshots/vantun-beta-1.1.0.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/screen-en-dark.png"/>
+  <img src="docs/readme/screen-en-glass.png" alt="Vantun dashboard: the server list is on the left; connection details, latency and service checks are on the right." width="1024"/>
+</picture>
 
-*The screenshot shows the 1.1.0 Beta interface. The servers and test results are examples.*
+The dashboard with sample servers and results: [dark theme](docs/readme/screen-en-dark.png) · [light Liquid Glass](docs/readme/screen-en-glass.png).
 
+## What you can do
 
-## Features
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/readme/card-sites-en.svg" width="100%" alt="23 services: + custom HTTPS addresses"/><br/><strong>Check the sites you use</strong><p>Choose from 23 services or add up to six HTTPS addresses of your own. Select a card to see what the response means and what to try next.</p></td>
+<td width="50%" valign="top"><img src="docs/readme/card-ping-en.svg" width="100%" alt="4 methods: GET / HEAD / TCP / ICMP"/><br/><strong>Measure latency four ways</strong><p>GET and HEAD measure the route through your proxy. TCP and ICMP test the node itself. Each method keeps its own results.</p></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/readme/card-routes-en.svg" width="100%" alt="5 profiles: Compare your nodes"/><br/><strong>Compare servers</strong><p>Five quality profiles help you compare nodes by latency and stability. Exclude a server from recommendations without deleting it from your list.</p></td>
+<td width="50%" valign="top"><img src="docs/readme/card-subs-en.svg" width="100%" alt="Subscriptions: Refresh from the list"/><br/><strong>Manage subscriptions</strong><p>Refresh the selected subscription from the server list. Keep favorites close; Vantun remembers your group and sort order.</p></td>
+</tr>
+</table>
 
-- **Appearance:** Liquid Glass (glass-inspired gradients and system transparency when available), AMOLED (black background), Material You inspired by the Windows accent, Graphite, Fjord and Terracotta. The classic, light, dark and system options remain.
+**Profiles:** VLESS, VMess, Shadowsocks, Trojan, Hysteria2, SOCKS, HTTP and WireGuard.
 
-- Supports VLESS, VMess, Shadowsocks, Trojan, Hysteria2, SOCKS, HTTP and WireGuard.
-- Supports system proxy mode, TUN and hardware IDs (HWID). TUN is the preferred mode for new profiles and may require administrator privileges.
-- Run connection diagnostics from a server's context menu, search the settings or enable automatic reconnection to the same server.
-- Russian and English localization, light and dark themes, service icons and country flags.
-- Adaptive dashboard, Basic and Advanced settings, persistent selections, consistent scrolling, background parsing for large subscriptions and smooth transitions.
-- Local aggregate connection time and recovery counts; sanitized diagnostics without addresses or keys.
+**Appearance.** Choose Liquid Glass, AMOLED, Windows-accented Material You, Graphite, Fjord or Terracotta. Reduce motion in Settings if you prefer.
 
-## Requirements and installation
+## Installation
 
-Windows 10 (build 19044 or later) or Windows 11, x64.
+**Windows 10 (build 19044 or later) or Windows 11, x64.**
 
-Download the installer from [Releases](https://github.com/notzlv/Vantun/releases), install the app and add your own subscription or server link.
+1. Download the [Beta 2 installer](https://github.com/notzlv/Vantun/releases/download/v1.1.0-beta.2/Vantun-1.1.0-beta.2-win-x64-Setup.exe). If you are updating, disconnect the VPN and quit Vantun, including its system tray icon.
+2. Run the installer. To update an existing installation, install the new version over the old one.
+3. Under **Add**, import your subscription or server link. Select a server and choose **Connect**.
 
-## What Vantun adds
+> The installer is not digitally signed yet. Windows SmartScreen may show a warning. Download it from the official [Releases](https://github.com/notzlv/Vantun/releases); there is no need to disable Windows security.
 
-- Windows DPAPI protects the settings and server list. The keys stay in your Windows user profile.
-- LAN access requires a password and is separate from the local proxy.
-- Channel-aware update notifications take you to Vantun's official GitHub repository. You install updates manually.
-- An installer, Russian localization and a compact, self-contained build.
+## Common questions
 
-## Updating
+<details>
+<summary><strong>What do “Unconfirmed”, “Redirect” and “Restricted” mean?</strong></summary>
 
-Disconnect the VPN and quit Vantun completely. Download the new installer from [Releases](https://github.com/notzlv/Vantun/releases) and install it over the existing version. The installer is not yet digitally signed, so Windows may show a SmartScreen warning. Do not disable Windows security protections.
+“Unconfirmed” means access could not be verified. For example, Gemini’s start page can respond without confirming that chat works. “Redirect” means the site sent the request elsewhere; Vantun did not check the destination. “Restricted” means the site denied the request or asked for sign-in or a browser check. Select the card for the explanation specific to that response. To check chat or sign-in, open the service in a browser through the same server.
 
-Vantun does not provide VPN servers. You need your own subscription or configuration. Never post private subscription links, keys or passwords in Issues.
+</details>
 
-## Building from source
+<details>
+<summary><strong>Which latency test should I use?</strong></summary>
 
-[Build instructions](release/README-SOURCE.md)
+Start with GET: it times a response from a test site through the proxy. A low TCP or ICMP result alone does not prove a site will open. [Latency methods in detail (Russian)](docs/PING-METHODS.md).
 
-## Credits
+</details>
 
-- [XrayUI-dev](https://github.com/PhoenixNil/XrayUI-dev): the project Vantun is based on.
-- [Xray-core](https://github.com/XTLS/Xray-core): the networking engine.
-- [WinUI 3](https://github.com/microsoft/microsoft-ui-xaml): the user interface framework.
+<details>
+<summary><strong>How does TUN differ from system proxy mode?</strong></summary>
 
-## License
+System proxy mode works with apps that follow Windows proxy settings. TUN routes traffic through a virtual network adapter, including traffic from apps that ignore the system proxy. TUN may require administrator privileges.
 
-[Apache-2.0](LICENSE) · [Third-party licenses and notices](release/THIRD-PARTY-NOTICES.txt)
+</details>
+
+## Project
+
+Vantun is based on [XrayUI-dev](https://github.com/PhoenixNil/XrayUI-dev), with [Xray-core](https://github.com/XTLS/Xray-core) for networking and [WinUI 3](https://github.com/microsoft/microsoft-ui-xaml) for the interface.
+
+[All releases](https://github.com/notzlv/Vantun/releases) · [Build from source](release/README-SOURCE.md) · [Report an issue](https://github.com/notzlv/Vantun/issues)
+
+[Apache-2.0](LICENSE) · [Third-party notices](release/THIRD-PARTY-NOTICES.txt). Never include subscription links, keys or passwords in Issues.

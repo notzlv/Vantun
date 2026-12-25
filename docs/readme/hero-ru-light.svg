@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 270" width="1040" height="270" role="img" aria-labelledby="title desc">
+  <title id="title">Vantun · VPN-клиент для Windows</title>
+  <desc id="desc">Проверка сайтов и пинга через свой сервер.</desc>
+  <defs>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#cadbe4"/></pattern>
+    <clipPath id="edge"><rect x="1" y="1" width="1038" height="268" rx="22"/></clipPath>
+  </defs>
+  <g clip-path="url(#edge)">
+    <rect width="1040" height="270" fill="#eff5f8"/>
+    <path d="M676 0h364v270H555z" fill="url(#dots)"/>
+    <g fill="none" stroke="#b7d3df" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M571 222h83l37-37h43l34-34"/><path d="M618 43h58l28 28h27"/><path d="M902 205h53l24 24h61"/>
+      <path d="M818 21v15m-8-8h16m137 134v14m-7-7h14" opacity=".9"/>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M704 63l79 132a11 11 0 0 0 19 0l76-130" stroke="#b7d3df" stroke-width="2"/>
+      <path d="M716 70l69 115a8 8 0 0 0 14 0l70-119" stroke="#08749c" stroke-width="9"/>
+      <path d="M738 68l49 82a6 6 0 0 0 11 0l34-57h25l18-30h67" stroke="#08749c" stroke-width="3"/>
+      <path d="M710 82h29m134-33h61" stroke="#b7cdd9" stroke-width="2"/>
+    </g>
+    <g fill="#eff5f8" stroke="#08749c" stroke-width="2"><circle cx="716" cy="70" r="7"/><circle cx="869" cy="66" r="6"/><circle cx="945" cy="63" r="5"/></g>
+    <g font-family="Segoe UI, Arial, sans-serif">
+      <rect x="43" y="35" width="79" height="25" rx="12.5" fill="#e3f0f5" stroke="#c4d6df"/>
+      <circle cx="56" cy="47.5" r="3" fill="#08749c"/><text x="65" y="52" font-size="12" font-weight="700" letter-spacing=".8" fill="#08749c">BETA 2</text>
+      <text x="135" y="52" font-size="13" font-weight="600" letter-spacing="2.3" fill="#365567">WINDOWS x64</text>
+      <text x="40" y="143" font-size="91" letter-spacing="-5" font-weight="700" fill="#142837">Vantun</text>
+      <text x="44" y="184" font-size="26" font-weight="600" fill="#142837">VPN-клиент для Windows</text>
+      <text x="45" y="219" font-size="19" fill="#365567">Проверка сайтов и пинга через свой сервер.</text>
+    </g>
+  </g>
+  <rect x="1" y="1" width="1038" height="268" rx="22" fill="none" stroke="#c4d6df" stroke-width="2"/>
+</svg>

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.0-beta.2]
+
+- Open a service card to see what the result means and what to try next. A sign-in page, browser challenge or regional restriction is distinguished from a connection failure; opening the explanation does not send another request.
+- The connection panel shows country names in the selected interface language. Server names from your subscription stay unchanged.
+- Split the server-list and Xray configuration code by responsibility and moved WinUI smoke checks into a dedicated source folder. The refactor does not add a new routing or latency mode.
+
 ## [1.1.0-beta.1]
 
 - Keep runtime components in the app subdirectory, with a launcher in the installation root and documentation together; preserve existing local data and recognize known legacy program files.
