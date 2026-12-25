@@ -17,22 +17,24 @@
                 <FontIcon x:Name="StatusGlyph" motion:MotionEffect.Kind="Status"
                     Glyph="{x:Bind ViewModel.DashboardGlyph, Mode=OneWay}" FontSize="17"
                     AutomationProperties.AccessibilityView="Raw"
-                    Opacity="{x:Bind views:ControlPanelControl.StatusOpacity(ViewModel.IsRunning), Mode=OneWay}"/>
+                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
             </Border>
             <TextBlock x:Name="SessionHeading" Grid.Column="1" Text="{x:Bind ViewModel.ConnectionHeading, Mode=OneWay}"
                        TextWrapping="Wrap" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center"
                        AutomationProperties.LiveSetting="Polite"/>
             <Button x:Name="PersonalizeButton" Grid.Column="2" Background="Transparent" BorderBrush="Transparent" Padding="6"
                     Command="{x:Bind ViewModel.ShowPersonalizeCommand}">
-                <Grid Width="20" Height="20">
-                    <PathIcon Data="{StaticResource FluentSettingsPath}" Width="16" Height="16"/>
+                <Grid motion:HoverLift.Enabled="True" Width="20" Height="20">
+                    <Viewbox x:Name="SettingsGlyphViewport" Width="20" Height="20" Stretch="Uniform">
+                        <PathIcon Data="{StaticResource FluentSettingsPath}" Width="20" Height="20" />
+                    </Viewbox>
                     <InfoBadge Style="{StaticResource AttentionDotInfoBadgeStyle}" HorizontalAlignment="Right" VerticalAlignment="Top"
                          Height="6" Width="6" Visibility="{x:Bind ViewModel.UpdateBadgeVisibility, Mode=OneWay}"/>
                 </Grid>
             </Button>
             <Button x:Name="ProjectLinkButton" Grid.Column="3" Background="Transparent" BorderBrush="Transparent" Padding="6"
                     Click="GitHubButton_Click" ToolTipService.ToolTip="GitHub" AutomationProperties.Name="GitHub">
-                <Viewbox Width="16" Height="16"><Path Data="{StaticResource GitHubIconPath}" Fill="{ThemeResource TextFillColorPrimaryBrush}"/></Viewbox>
+                <Viewbox motion:HoverLift.Enabled="True" Width="16" Height="16"><Path Data="{StaticResource GitHubIconPath}" Fill="{ThemeResource TextFillColorPrimaryBrush}"/></Viewbox>
             </Button>
         </Grid>
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="10">

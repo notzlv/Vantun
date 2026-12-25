@@ -6,7 +6,6 @@ namespace XrayUI.Views
 {
     public sealed partial class ControlPanelControl
     {
-        public static double StatusOpacity(bool running) => running ? 1.0 : 0.62;
 
         private LogWindow? _logWindow;
         private CustomRulesWindow? _customRulesWindow;

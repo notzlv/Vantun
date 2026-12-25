@@ -8,7 +8,7 @@ public sealed partial class ServerListControl
 {
     private void ToolbarSizeChanged(object sender, SizeChangedEventArgs args)
     {
-        bool narrow = args.NewSize.Width < 248;
+        bool narrow = args.NewSize.Width < 264;
         Grid.SetColumn(ToolbarActions, narrow ? 0 : 1);
         Grid.SetRow(ToolbarActions, narrow ? 1 : 0);
         ToolbarActions.HorizontalAlignment = narrow ? HorizontalAlignment.Left : HorizontalAlignment.Right;

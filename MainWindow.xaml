@@ -48,7 +48,9 @@
                     Width="30" Height="28"
                     Padding="0"
                     VerticalAlignment="Center">
-                <PathIcon Data="{StaticResource FluentArrowLeftPath}"  Width="12" Height="12" />
+                <Viewbox Width="16" Height="16" Stretch="Uniform">
+                    <PathIcon Data="{StaticResource FluentArrowLeftPath}" Width="20" Height="20" />
+                </Viewbox>
             </Button>
 
             <TextBlock x:Uid="MainWindow_TitleText"
@@ -155,7 +157,9 @@
                         Padding="0"
                         BorderThickness="0"
                         Background="Transparent">
-                    <PathIcon Data="{StaticResource FluentDismissPath}" Width="12" Height="12" />
+                    <Viewbox Width="16" Height="16" Stretch="Uniform">
+                        <PathIcon Data="{StaticResource FluentDismissPath}" Width="20" Height="20" />
+                    </Viewbox>
                 </Button>
             </Grid>
         </Grid>

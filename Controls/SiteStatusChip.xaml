@@ -5,13 +5,16 @@
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Default">
-                    <SolidColorBrush x:Key="SiteIconWellBrush" Color="#25272C" />
+                    <x:String x:Key="SiteArtVariant">dark</x:String>
+                    <SolidColorBrush x:Key="SiteIconWellBrush" Color="#15181D" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="SiteIconWellBrush" Color="#F0F2F5" />
+                    <x:String x:Key="SiteArtVariant">light</x:String>
+                    <SolidColorBrush x:Key="SiteIconWellBrush" Color="#FAFBFC" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
-                    <SolidColorBrush x:Key="SiteIconWellBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <x:String x:Key="SiteArtVariant">dark</x:String>
+                    <SolidColorBrush x:Key="SiteIconWellBrush" Color="#15181D" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <Style x:Key="SiteDotIdle" TargetType="Ellipse">
@@ -33,10 +36,10 @@
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"
             CornerRadius="10" Padding="8,5" MinHeight="44">
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalAlignment="Center">
-            <Border Width="30" Height="30" CornerRadius="15" VerticalAlignment="Center"
+            <Border x:Name="IconWell" Width="32" Height="32" CornerRadius="16" VerticalAlignment="Center" HighContrastAdjustment="None"
                     Background="{ThemeResource SiteIconWellBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-                <Image x:Name="Logo" Width="18" Height="18" Stretch="Uniform"
+                <Image x:Name="Logo" Width="21" Height="21" Stretch="Uniform" Tag="{ThemeResource SiteArtVariant}"
                        AutomationProperties.AccessibilityView="Raw" />
             </Border>
             <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">

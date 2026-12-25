@@ -12,5 +12,8 @@ internal static class MotionPolicy
         set { if(_reduceMotion==value)return; _reduceMotion=value; Changed?.Invoke(); }
     }
     internal static bool CanRender(bool visible,bool minimized,bool hidden) => visible && !minimized && !hidden;
+    internal const double HoverOffset = -2d;
+    internal static int HoverDurationMs(bool entering) => entering ? 170 : 160;
+    internal static bool CanLift(bool mouse,bool enabled,bool motion,bool contrast) => mouse && enabled && motion && contrast;
     internal static bool Allow(bool systemAnimationsEnabled) => systemAnimationsEnabled && !ReduceMotion;
 }

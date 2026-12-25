@@ -36,6 +36,7 @@ public partial class App
             _window.Activate();
             await loaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
             await Task.Delay(250);
+            await ExerciseHoverLiftAsync(toolbar,log);
             if (!ping.ExercisePicker()) throw new InvalidOperationException("Ping method picker failed to change modes");
             File.AppendAllText(log,"PASS picker GET/HEAD/TCP/ICMP and selection explanation; synthetic toolbar command selection and busy guard passed.\n");
             async Task Capture(string filename, ElementTheme theme, double width)

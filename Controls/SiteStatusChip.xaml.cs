@@ -13,7 +13,8 @@ public sealed partial class SiteStatusChip : UserControl
     public SiteStatusChip()
     {
         InitializeComponent();
-        ActualThemeChanged += (_, _) => RefreshIcon();
+        // A high-contrast palette can change without changing ActualTheme. The theme dictionary selects the art and matte together.
+        Logo.RegisterPropertyChangedCallback(FrameworkElement.TagProperty, (_, _) => RefreshIcon());
     }
 
     internal void Configure(string name, string? icon=null)
@@ -28,8 +29,10 @@ public sealed partial class SiteStatusChip : UserControl
     {
         if (_slug == null) return;
         // A bundled transparent logo on a theme-aware circle; opening the view makes no network requests.
-        string suffix = ActualTheme == ElementTheme.Dark ? "-dark" : "";
-        Logo.Source = new SvgImageSource(new Uri($"ms-appx:///Assets/SiteIcons/{_slug}{suffix}.svg"));
+        string suffix = Logo.Tag as string == "dark" ? "-dark" : "";
+        var uri = new Uri($"ms-appx:///Assets/SiteIcons/{_slug}{suffix}.svg");
+        if (Logo.Source is not SvgImageSource existing || existing.UriSource != uri)
+            Logo.Source = new SvgImageSource(uri);
     }
 
     internal void Paint(SiteResult? result)

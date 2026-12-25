@@ -90,8 +90,10 @@ public partial class App
                 {
                     var logo=(Image)chip.FindName("Logo");
                     if (chip.ActualTheme!=effective || logo.Source is not SvgImageSource svg ||
-                        svg.UriSource.AbsolutePath.EndsWith("-dark.svg",StringComparison.Ordinal)!=(effective==ElementTheme.Dark) ||
-                        logo.ActualWidth<=0 || logo.ActualHeight<=0)
+                        svg.UriSource.AbsolutePath.EndsWith("-dark.svg",StringComparison.Ordinal)!=(highContrast || effective==ElementTheme.Dark) ||
+                        logo.ActualWidth<20 || logo.ActualHeight<20 ||
+                        chip.FindName("IconWell") is not Border { Background: SolidColorBrush matte } ||
+                        matte.Color != ((highContrast || effective==ElementTheme.Dark) ? Windows.UI.Color.FromArgb(255,21,24,29) : Windows.UI.Color.FromArgb(255,250,251,252)))
                         throw new InvalidOperationException("Site icon failed to use the rendered theme asset.");
                     if (string.IsNullOrWhiteSpace(((TextBlock)chip.FindName("Metric")).Text) ||
                         string.IsNullOrWhiteSpace(((TextBlock)chip.FindName("ServiceName")).Text))

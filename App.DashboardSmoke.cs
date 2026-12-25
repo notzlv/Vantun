@@ -94,6 +94,7 @@ public partial class App
             Assert(list.ViewModel.VisibleServers.Count==8 && ReferenceEquals(list.ViewModel.SelectedServer,node) &&
                    siteGrid.Children.Count==9 && siteBounds.Bottom<=canvas.ActualHeight+1 && siteBounds.Top>=0,
                    "README fixture must show the selected demo node and all nine site chips.");
+            await VerifyDashboardIconsAsync(list, controls, path);
             await Capture("dashboard-readme.png");
             await VerifyWindowPaletteFramesAsync(_window, canvas, siteGrid, list, Capture);
             _window.AppWindow.Resize(originalSize);
@@ -113,7 +114,7 @@ public partial class App
             // deliberately reserve padding around the list; assert each link of the layout chain.
             double inset=listFrame.Padding.Top+listFrame.Padding.Bottom+listFrame.BorderThickness.Top+listFrame.BorderThickness.Bottom;
             var bounds=$"short shell={shell.ActualHeight:0.##}; viewport={viewport.ViewportHeight:0.##}; extent={viewport.ExtentHeight:0.##}; scrollable={viewport.ScrollableHeight:0.##}; holder={holder.ActualHeight:0.##}; list={list.ActualHeight:0.##}; inset={inset:0.##}; row viewport={rows.ActualHeight:0.##}";
-            File.WriteAllText(path,bounds+Environment.NewLine);
+            File.AppendAllText(path,bounds+Environment.NewLine);
             Assert(Math.Abs(holder.ActualHeight-450)<1 && Math.Abs(list.ActualHeight+inset-holder.ActualHeight)<1 &&
                    viewport.ViewportHeight>0 && viewport.ViewportHeight<shell.ActualHeight &&
                    viewport.ScrollableHeight>0 && rows.ActualHeight>0 && rows.ActualHeight<=list.ActualHeight,

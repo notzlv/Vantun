@@ -29,8 +29,10 @@
                 <DropDownButton x:Name="BtnAdd" Grid.Column="1" MinWidth="0" Height="32" VerticalAlignment="Center"
                                 Padding="12,6">
                     <DropDownButton.Content>
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <PathIcon x:Name="AddNodeIcon" Data="{StaticResource FluentAddPath}" Width="16" Height="16" />
+                        <StackPanel motion:HoverLift.Enabled="True" Orientation="Horizontal" Spacing="6">
+                            <Viewbox x:Name="AddNodeIcon" Width="18" Height="18" Stretch="Uniform">
+                                <PathIcon Data="{StaticResource FluentAddPath}" Width="20" Height="20" />
+                            </Viewbox>
                             <TextBlock x:Uid="ServerList_AddBtnText" Text="添加" VerticalAlignment="Center" />
                         </StackPanel>
                     </DropDownButton.Content>
@@ -41,7 +43,7 @@
                                             Command="{x:Bind ViewModel.ImportFromLinkCommand}"
                                             FontWeight="Normal">
                                 <MenuFlyoutItem.Icon>
-                                    <PathIcon Width="18" Height="18" Data="{StaticResource FluentLinkPath}" />
+                                    <FontIcon motion:HoverLift.Enabled="True" Glyph="&#xE71B;" FontSize="16" />
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
                             <MenuFlyoutItem x:Uid="ServerList_AddSubscriptionItem"
@@ -49,7 +51,7 @@
                                             Command="{x:Bind ViewModel.OpenSubscriptionsCommand}"
                                             FontWeight="Normal">
                                 <MenuFlyoutItem.Icon>
-                                    <PathIcon Width="18" Height="18" Data="{StaticResource FluentFolderPath}" />
+                                    <FontIcon motion:HoverLift.Enabled="True" Glyph="&#xE8B7;" FontSize="16" />
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
                             <MenuFlyoutItem x:Uid="ServerList_AddManualItem"
@@ -57,7 +59,7 @@
                                             Command="{x:Bind ViewModel.AddManualCommand}"
                                             FontWeight="Normal">
                                 <MenuFlyoutItem.Icon>
-                                    <PathIcon Width="18" Height="18" Data="{StaticResource FluentAddPath}" />
+                                    <FontIcon motion:HoverLift.Enabled="True" Glyph="&#xE710;" FontSize="16" />
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
                             <MenuFlyoutItem x:Uid="ServerList_AddChainProxyItem"
@@ -65,7 +67,7 @@
                                             Command="{x:Bind ViewModel.AddChainProxyCommand}"
                                             FontWeight="Normal">
                                 <MenuFlyoutItem.Icon>
-                                    <PathIcon Width="18" Height="18" Data="{StaticResource FluentLinkPath}" />
+                                    <FontIcon motion:HoverLift.Enabled="True" Glyph="&#xE71B;" FontSize="16" />
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
                         </MenuFlyout>
@@ -91,7 +93,7 @@
                             QuerySubmitted="ServerSearchBox_QuerySubmitted">
                 <AutoSuggestBox.ItemTemplate>
                     <DataTemplate x:DataType="models:ServerEntry">
-                        <Grid ColumnDefinitions="Auto,*">
+                        <Grid motion:HoverLift.Enabled="True" ColumnDefinitions="Auto,*">
                                     <Image Width="24" Height="18" Margin="0,0,9,0" VerticalAlignment="Center" Source="{x:Bind views:ServerDetailControl.Flag(Name), Mode=OneWay}" Visibility="{x:Bind views:ServerDetailControl.FlagVisibility(Name), Mode=OneWay}" />
                                 <TextBlock Text="{x:Bind views:ServerDetailControl.DisplayName(Name), Mode=OneWay}" Grid.Column="1" />
                         </Grid>
@@ -102,11 +104,13 @@
             <StackPanel x:Name="ToolbarActions" Grid.Column="1" Orientation="Horizontal"
                         Spacing="4" VerticalAlignment="Center" HorizontalAlignment="Right">
             <DropDownButton x:Name="SortButton"
-                            Width="32" Height="32" MinWidth="0" Padding="0"
+                            Width="48" Height="32" MinWidth="0" Padding="0"
                             Background="Transparent"
                             BorderBrush="Transparent">
                 <DropDownButton.Content>
-                    <PathIcon Data="{StaticResource FluentSortPath}" Width="16" Height="16" />
+                    <Viewbox x:Name="SortGlyphViewport" motion:HoverLift.Enabled="True" Width="20" Height="20" Stretch="Uniform">
+                        <PathIcon Data="{StaticResource FluentSortPath}" Width="20" Height="20" />
+                    </Viewbox>
                 </DropDownButton.Content>
                 <DropDownButton.Flyout>
                     <MenuFlyout Placement="Bottom">
@@ -143,9 +147,10 @@
                     ToolTipService.ToolTip="{x:Bind ViewModel.ToolbarRefreshHint, Mode=OneWay}"
                     Command="{x:Bind ViewModel.RefreshToolbarSubscriptionCommand}"
                     Width="34" Height="32" Padding="0" VerticalAlignment="Center">
-                <Grid>
-                    <PathIcon Data="{StaticResource FluentRefreshPath}" Width="15" Height="15"
-                              Visibility="{x:Bind ViewModel.IsToolbarRefreshBusy, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+                <Grid motion:HoverLift.Enabled="True">
+                    <Viewbox x:Name="RefreshGlyphViewport" Visibility="{x:Bind ViewModel.IsToolbarRefreshBusy, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" Width="20" Height="20" Stretch="Uniform">
+                        <PathIcon Data="{StaticResource FluentRefreshPath}" Width="20" Height="20" />
+                    </Viewbox>
                     <ProgressRing Width="15" Height="15" IsActive="{x:Bind ViewModel.IsToolbarRefreshBusy, Mode=OneWay}"
                                   Visibility="{x:Bind ViewModel.IsToolbarRefreshBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
                 </Grid>
@@ -155,10 +160,10 @@
                     Width="34" Height="32" Padding="0" VerticalAlignment="Center"
                     IsEnabled="{x:Bind ViewModel.CanToolbarPing, Mode=OneWay}"
                     Command="{x:Bind ViewModel.TestAllLatenciesCommand}">
-                <Grid>
-                    <Viewbox Width="19" Height="17"
+                <Grid motion:HoverLift.Enabled="True">
+                    <Viewbox Width="20" Height="20"
                              Visibility="{x:Bind ViewModel.IsTestingLatencies, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
-                        <PathIcon Data="{StaticResource FluentPulsePath}" />
+                        <PathIcon Data="{StaticResource FluentPulsePath}" Width="20" Height="20" />
                     </Viewbox>
                     <ProgressRing Width="16"
                                   Height="16"
@@ -211,10 +216,10 @@
                   Click="ScopeSubscriptions_Click" AutomationProperties.Name="{x:Bind views:ServerListControl.SubscriptionScopeName(ViewModel.SelectedChip),Mode=OneWay}"
                   ToolTipService.ToolTip="{x:Bind views:ServerListControl.SubscriptionScopeName(ViewModel.SelectedChip),Mode=OneWay}"
                   AutomationProperties.ItemStatus="{x:Bind views:ServerListControl.SubscriptionsScopeStatus(ViewModel.SelectedChip),Mode=OneWay}">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+              <Grid motion:HoverLift.Enabled="True" ColumnDefinitions="*,Auto" ColumnSpacing="4">
                 <TextBlock Text="{x:Bind views:ServerListControl.SubscriptionScopeCaption(ViewModel.SelectedChip),Mode=OneWay}"
                            TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                <FontIcon Grid.Column="1" Glyph="&#xE70D;" FontSize="9" />
+                <FontIcon Grid.Column="1" Glyph="&#xE70D;" FontSize="12" />
               </Grid>
           </Button>
           <Border Grid.Row="1" Margin="5,0" Background="{ThemeResource AccentFillColorDefaultBrush}"
@@ -230,7 +235,9 @@
                     AutomationProperties.LabeledBy="{Binding ElementName=QualityHeading}">
             <Expander.Header>
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalAlignment="Center">
-                <PathIcon Data="{StaticResource FluentServerPath}" Width="15" Height="15" VerticalAlignment="Center" />
+                <Viewbox VerticalAlignment="Center" Width="20" Height="20" Stretch="Uniform">
+                    <PathIcon Data="{StaticResource FluentServerPath}" Width="20" Height="20" />
+                </Viewbox>
                 <TextBlock x:Name="QualityHeading" x:Uid="Quality_Title" Grid.Column="1"
                            Text="Server selection" FontWeight="SemiBold" TextWrapping="Wrap" />
               </Grid>
@@ -311,7 +318,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
-                                <Grid ColumnDefinitions="Auto,*">
+                                <Grid motion:HoverLift.Enabled="True" ColumnDefinitions="Auto,*">
                                     <Image Width="24" Height="18" Margin="0,0,9,0" VerticalAlignment="Center" Source="{x:Bind views:ServerDetailControl.Flag(Name), Mode=OneWay}" Visibility="{x:Bind views:ServerDetailControl.FlagVisibility(Name), Mode=OneWay}" />
                                     <TextBlock Text="{x:Bind views:ServerDetailControl.DisplayName(Name), Mode=OneWay}"
                                            FontSize="16"
@@ -341,7 +348,9 @@
                                         AutomationProperties.Name="{x:Bind views:ServerListControl.RowActionName(Name),Mode=OneWay}"
                                         ToolTipService.ToolTip="{x:Bind views:ServerListControl.RowActionName(Name),Mode=OneWay}"
                                         Click="RowMore_Click" DoubleTapped="RowMore_DoubleTapped">
-                                    <PathIcon Data="{StaticResource FluentMorePath}" Width="16" Height="16" />
+                                    <Viewbox motion:HoverLift.Enabled="True" Width="18" Height="18" Stretch="Uniform">
+                                        <PathIcon Data="{StaticResource FluentMorePath}" Width="20" Height="20" />
+                                    </Viewbox>
                                 </Button>
                             </Grid>
 
