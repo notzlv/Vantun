@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.1.0-beta.3] (candidate)
+## [1.1.0-beta.3]
 
 - Align service status cards across responsive layouts and preserve readable status text at larger font sizes.
 - Install the main executable as Vantun.exe; keep compatibility launchers for old shortcuts and preserve the existing profile and update identity.
