@@ -5,7 +5,7 @@
 #define AppVersion "1.1.0"
   // Default only: explicit release inputs below retain their original precedence.
   #ifndef DisplayVersion
-    #define DisplayVersion AppVersion + "-beta.2"
+    #define DisplayVersion AppVersion + "-beta.3"
   #endif
   #ifndef ArtifactVersion
     #define ArtifactVersion DisplayVersion

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.0-beta.3] (candidate)
+
+- Align service status cards across responsive layouts and preserve readable status text at larger font sizes.
+- Install the main executable as Vantun.exe; keep compatibility launchers for old shortcuts and preserve the existing profile and update identity.
+- Refresh the screenshots and concise 1.1.0 roadmap; archive the longer development history.
+
 ## [1.1.0-beta.2]
 
 - Open a service card to see what the result means and what to try next. A sign-in page, browser challenge or regional restriction is distinguished from a connection failure; opening the explanation does not send another request.

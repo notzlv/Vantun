@@ -156,7 +156,7 @@
   <!-- Current Vantun fallback; release builds can supply -p:Version. Keep the
        exact SemVer in PE ProductVersion (no appended commit SHA). -->
   <PropertyGroup>
-    <Version Condition="'$(Version)' == ''">1.1.0-beta.2</Version>
+    <Version Condition="'$(Version)' == ''">1.1.0-beta.3</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Vantun</Product>
     <AssemblyTitle>Vantun</AssemblyTitle>
