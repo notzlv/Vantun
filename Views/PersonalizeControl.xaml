@@ -790,7 +790,7 @@
                                            Text="开机自启"
                                            FontSize="14" />
                                 <TextBlock x:Uid="Personalize_StartupDesc"
-                                           Text="登录 Windows 后自动启动 XrayUI"
+                                           Text="登录 Windows 后自动启动 Vantun"
                                            FontSize="12"
                                            TextWrapping="Wrap"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

@@ -476,7 +476,7 @@ namespace XrayUI
             catch (Exception ex)
             {
                 Debug.WriteLine($"[SingleInstance] Failed to terminate duplicate process cleanly: {ex}");
-                Environment.FailFast("Duplicate XrayUI instance could not exit without running shutdown cleanup.", ex);
+                Environment.FailFast("Duplicate Vantun instance could not exit without running shutdown cleanup.", ex);
             }
         }
 

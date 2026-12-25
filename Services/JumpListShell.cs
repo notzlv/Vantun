@@ -57,7 +57,7 @@ public static unsafe class JumpListShell
             }
             catch (Exception ex) { completion.SetException(ex); }
             finally { if (initialized) CoUninitialize(); }
-        }) { IsBackground = true, Name = "XrayUI Jump List" };
+        }) { IsBackground = true, Name = "Vantun Jump List" };
         worker.SetApartmentState(ApartmentState.STA);
         worker.Start();
         return completion.Task;
@@ -156,7 +156,7 @@ public static unsafe class JumpListShell
             var store = Query(link, PropertyStoreIid);
             try
             {
-                SetStringProperty(store, TitleFormatId, 2, string.IsNullOrWhiteSpace(item.Name) ? "XrayUI" : item.Name);
+                SetStringProperty(store, TitleFormatId, 2, string.IsNullOrWhiteSpace(item.Name) ? "Vantun" : item.Name);
                 Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, int>)Table(store)[7])(store));
             }
             finally { Release(store); }

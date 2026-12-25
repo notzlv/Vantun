@@ -135,11 +135,11 @@
     <value>Quit</value>
   </data>
   <data name="Tray_TooltipRunning" xml:space="preserve">
-    <value>XrayUI - {0}</value>
+    <value>Vantun - {0}</value>
     <comment>{0} = active node name. Shown as the tray icon tooltip while running.</comment>
   </data>
   <data name="Tray_TooltipIdle" xml:space="preserve">
-    <value>XrayUI - Idle</value>
+    <value>Vantun - Idle</value>
   </data>
   <data name="TrayPanel_Connected" xml:space="preserve">
     <value>Connected</value>
@@ -388,7 +388,7 @@
     <value>The system-proxy profile must not contain a tun inbound. TUN is selected with the TUN mode switch, which is what elevates the app and cleans up routes.</value>
   </data>
   <data name="ConfigProfile_ErrTunNameMismatch" xml:space="preserve">
-    <value>The tun inbound's settings.name must be "{0}". XrayUI removes the adapter's routes by that name on disconnect, so a different one leaves them behind.</value>
+    <value>For this Vantun TUN profile, settings.name must be "{0}".</value>
   </data>
   <data name="ConfigProfile_WarnNoSystemProxyInbound" xml:space="preserve">
     <value>No socks/http inbound with a fixed port, so the system proxy will not be set.</value>
@@ -791,7 +791,7 @@
     <value>Could not launch updater: {0}</value>
   </data>
   <data name="Update_Updating" xml:space="preserve">
-    <value>Updating XrayUI</value>
+    <value>Updating Vantun</value>
   </data>
   <data name="Update_ConfirmTitle" xml:space="preserve">
     <value>Vantun {0} is now available</value>
@@ -1181,7 +1181,7 @@
     <value>Choose interface language</value>
   </data>
   <data name="Personalize_LangRestartBar.Title" xml:space="preserve">
-    <value>Restart XrayUI to apply changes</value>
+    <value>Restart Vantun to apply changes</value>
   </data>
   <data name="Personalize_LangRestartBtn.Content" xml:space="preserve">
     <value>Restart</value>
@@ -1223,7 +1223,7 @@
     <value>Run at startup</value>
   </data>
   <data name="Personalize_StartupDesc.Text" xml:space="preserve">
-    <value>Launch XrayUI automatically</value>
+    <value>Launch Vantun automatically</value>
   </data>
   <data name="Personalize_AutoConnectTitle.Text" xml:space="preserve">
     <value>Connect after launch</value>
@@ -1595,7 +1595,7 @@ Path: {0}</value>
     <value>Taskbar quick connect</value>
   </data>
   <data name="JumpList_ActivationFailed" xml:space="preserve">
-    <value>The taskbar connection request could not be handled. Please open XrayUI and select the node to try again.</value>
+    <value>The taskbar connection request could not be handled. Please open Vantun and select the node to try again.</value>
   </data>
   <data name="JumpList_Unavailable" xml:space="preserve">
     <value>This node was removed or is unavailable. Please choose another node.</value>
@@ -1687,9 +1687,9 @@ Path: {0}</value>
   <data name="Palette_Terracotta.Content" xml:space="preserve"><value>Terracotta</value></data>
   <data name="Search_Theme" xml:space="preserve"><value>Material You AMOLED Theme Light Dark System Theme Window palette Classic Graphite Fjord Terracotta</value></data>
   <data name="Search_Backdrop" xml:space="preserve"><value>Background Effect Acrylic Backdrop</value></data>
-  <data name="Search_Language" xml:space="preserve"><value>Language &amp; Region Application language Choose interface language Restart XrayUI to apply changes Restart Region China Russia Iran Region routed setting Language</value></data>
+  <data name="Search_Language" xml:space="preserve"><value>Language &amp; Region Application language Choose interface language Restart Vantun to apply changes Restart Region China Russia Iran Region routed setting Language</value></data>
   <data name="Search_Colors" xml:space="preserve"><value>Protocol Colors Reset Other Protocols Unmatched protocols will use this color Customize the color indicator for each protocol Colors</value></data>
-  <data name="Search_Start" xml:space="preserve"><value>Startup Run at startup Launch XrayUI automatically Connect after launch Connect to the last used node in proxy mode At startup Launch manually Start</value></data>
+  <data name="Search_Start" xml:space="preserve"><value>Startup Run at startup Launch Vantun automatically Connect after launch Connect to the last used node in proxy mode At startup Launch manually Start</value></data>
   <data name="Search_Display" xml:space="preserve"><value>Display Server info display Choose what to show on the detail card Latency Show latency on the node card AI Unlock Show AI unlock status on the node card Group Show the subscription group on the node card Expand filter bar on startup Show the group and sort options by default Applied — click "Done" below to save it Display</value></data>
   <data name="Search_Hotkeys" xml:space="preserve"><value>Hotkeys Activation Hotkeys Quickly trigger common functions using hotkeys Start/Stop Proxy Restore Window from Tray Switch Routing Mode Hotkeys</value></data>
   <data name="Search_Data" xml:space="preserve"><value>Import &amp; Export Done Import and Export your data Back up or restore your nodes and routing rules. A backup may contain passwords and private subscription links. Do not share it publicly. Export Import Restore from Backup Import Clash Config Clear All Data Remove all servers, subscriptions, custom rules, and settings to restore defaults Clear Data Data</value></data>

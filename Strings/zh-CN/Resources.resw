@@ -135,11 +135,11 @@
     <value>退出</value>
   </data>
   <data name="Tray_TooltipRunning" xml:space="preserve">
-    <value>XrayUI - {0}</value>
+    <value>Vantun - {0}</value>
     <comment>{0} = active node name. Shown as the tray icon tooltip while running.</comment>
   </data>
   <data name="Tray_TooltipIdle" xml:space="preserve">
-    <value>XrayUI - 未连接</value>
+    <value>Vantun - 未连接</value>
   </data>
   <data name="TrayPanel_Connected" xml:space="preserve">
     <value>已连接</value>
@@ -388,7 +388,7 @@
     <value>系统代理配置不能包含 tun 入站。TUN 由 TUN 模式开关决定，提权和路由清理都跟着它走。</value>
   </data>
   <data name="ConfigProfile_ErrTunNameMismatch" xml:space="preserve">
-    <value>tun 入站的 settings.name 必须是 "{0}"。断开时 XrayUI 按这个名字删除适配器路由，名字不符会留下残留路由。</value>
+    <value>Vantun 的 TUN 配置要求 settings.name 为“{0}”。</value>
   </data>
   <data name="ConfigProfile_WarnNoSystemProxyInbound" xml:space="preserve">
     <value>没有固定端口的 socks/http 入站，系统代理将不会被设置。</value>
@@ -791,7 +791,7 @@
     <value>无法启动升级器：{0}</value>
   </data>
   <data name="Update_Updating" xml:space="preserve">
-    <value>正在更新 XrayUI</value>
+    <value>正在更新 Vantun</value>
   </data>
   <data name="Update_ConfirmTitle" xml:space="preserve">
     <value>Vantun {0} 已发布</value>
@@ -1223,7 +1223,7 @@
     <value>开机自启动</value>
   </data>
   <data name="Personalize_StartupDesc.Text" xml:space="preserve">
-    <value>登录 Windows 后自动启动 XrayUI</value>
+    <value>登录 Windows 后自动启动 Vantun</value>
   </data>
   <data name="Personalize_AutoConnectTitle.Text" xml:space="preserve">
     <value>启动后自动连接</value>
@@ -1598,7 +1598,7 @@
     <value>任务栏快速连接</value>
   </data>
   <data name="JumpList_ActivationFailed" xml:space="preserve">
-    <value>无法处理任务栏连接请求。请打开 XrayUI，选择节点后重试。</value>
+    <value>无法处理任务栏连接请求。请打开 Vantun，选择节点后重试。</value>
   </data>
   <data name="JumpList_Unavailable" xml:space="preserve">
     <value>此节点已删除或当前不可用。请选择其他节点。</value>
@@ -1692,7 +1692,7 @@
   <data name="Search_Backdrop" xml:space="preserve"><value>背景效果 亚克力 Backdrop</value></data>
   <data name="Search_Language" xml:space="preserve"><value>语言和区域 应用语言 选择应用界面的显示语言 重启应用以应用更改 重启 区域设置 中国 俄罗斯 伊朗 选择智能路由的国家或地区 Language</value></data>
   <data name="Search_Colors" xml:space="preserve"><value>协议颜色 重置 其他协议 未匹配的协议将使用此颜色 自定义不同协议的颜色标识 Colors</value></data>
-  <data name="Search_Start" xml:space="preserve"><value>启动选项 开机自启动 登录 Windows 后自动启动 XrayUI 启动后自动连接 连接上次使用的节点 开机启动时 手动打开时 Start</value></data>
+  <data name="Search_Start" xml:space="preserve"><value>启动选项 开机自启动 登录 Windows 后自动启动 Vantun 启动后自动连接 连接上次使用的节点 开机启动时 手动打开时 Start</value></data>
   <data name="Search_Display" xml:space="preserve"><value>显示设置 服务器信息显示 选择详情卡片上的信息展示 延迟 节点卡片上展示延迟 AI 解锁 节点卡片上展示AI的解锁状态 分组 节点卡片上展示所属订阅分组 启动时展开筛选栏 默认显示分组和排序选项 已生效，记得点击下方「完成」保存 Display</value></data>
   <data name="Search_Hotkeys" xml:space="preserve"><value>快捷键 激活快捷键 配置快捷键操作触发常用功能 启动/停止代理 从托盘恢复窗口 切换路由模式 Hotkeys</value></data>
   <data name="Search_Data" xml:space="preserve"><value>数据管理 完成 配置导入与导出 备份或恢复节点及路由规则。备份可能包含密码和私密订阅链接，请勿公开分享。 导出 导入 恢复配置备份 导入 Clash 配置 清除所有数据 清空全部节点、订阅源、自定义规则与设置，恢复初始状态 清除数据 Data</value></data>

@@ -29,6 +29,9 @@ jobs:
       - name: Run unit tests
         shell: pwsh
         run: dotnet test Vantun.Tests/Vantun.Tests.csproj -c Release --nologo
+      - name: Check both legacy entry points with an inert client
+        shell: pwsh
+        run: ./release/Test-CompatLauncher.ps1 -Stage (Join-Path $env:RUNNER_TEMP ('vantun-compat-' + [guid]::NewGuid().ToString('N')))
       - name: Download verified Xray payload
         shell: pwsh
         run: |

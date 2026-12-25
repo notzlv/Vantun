@@ -32,9 +32,10 @@ $launcherDir=Join-Path $OutputDir ("compat-"+$semVersion)
 if(Test-Path -LiteralPath $launcherDir){throw 'Choose a fresh release staging directory.'}
 New-Item -ItemType Directory -Path $launcherDir | Out-Null
 $launcher=Join-Path $launcherDir 'ZLV-Proxy.exe'
-$layoutMarker=Join-Path $launcherDir 'vantun-layout-v2.txt'
-& (Join-Path $PSScriptRoot 'Build-CompatLauncher.ps1') -OutputFile $launcher -MarkerFile $layoutMarker
-& $iscc "/DLauncherPath=$launcher" "/DLayoutMarkerPath=$layoutMarker" "/DAppName=$Name" "/DAppVersion=$Version" "/DDisplayVersion=$semVersion" "/DArtifactVersion=$($identity.ArtifactVersion)" "/DPublishDir=$PublishDir" "/DReleaseOutput=$OutputDir" (Join-Path $PSScriptRoot 'Vantun.iss')
+$nestedLauncher=Join-Path $launcherDir 'compat-nested.exe'
+$layoutMarker=Join-Path $launcherDir 'vantun-layout-v3.txt'
+& (Join-Path $PSScriptRoot 'Build-CompatLauncher.ps1') -OutputFile $launcher -NestedOutputFile $nestedLauncher -MarkerFile $layoutMarker -ClientHostPath (Join-Path $PublishDir 'ZLV-Proxy.exe') -ClientPriPath (Join-Path $PublishDir 'ZLV-Proxy.pri')
+& $iscc "/DNestedLauncherPath=$nestedLauncher" "/DLauncherPath=$launcher" "/DLayoutMarkerPath=$layoutMarker" "/DAppName=$Name" "/DAppVersion=$Version" "/DDisplayVersion=$semVersion" "/DArtifactVersion=$($identity.ArtifactVersion)" "/DPublishDir=$PublishDir" "/DReleaseOutput=$OutputDir" (Join-Path $PSScriptRoot 'Vantun.iss')
 if($LASTEXITCODE){throw 'Installer compilation failed.'}
 $installer=Join-Path $OutputDir "$Name-$($identity.ArtifactVersion)-win-x64-Setup.exe"
 if(!(Test-Path -LiteralPath $installer)){throw 'Installer missing.'}

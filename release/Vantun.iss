@@ -30,6 +30,13 @@
 #ifndef LauncherPath
   #error "Compile release/Build-CompatLauncher.ps1 and pass /DLauncherPath."
 #endif
+#ifndef NestedLauncherPath
+  #error "Pass /DNestedLauncherPath, the nested compatibility host."
+#endif
+; Published x64 apphost hashes from Vantun 1.1.0-beta.1 and beta.2, not user configuration.
+#ifndef LegacyV2HostHashes
+  #define LegacyV2HostHashes "9e40d675dda19321647daf651093f596d35f1dde7d7969a434f3a01b2e59e769|ced6c51b668cc0fbeafb76ac3c0fc51a65bdaab7b0fb988b8c8713d5bda963ba"
+#endif
 #ifndef LayoutMarkerPath
   #error "Pass the matching /DLayoutMarkerPath generated with the launcher."
 #endif
@@ -53,7 +60,7 @@ MinVersion=10.0.19044
 OutputDir={#ReleaseOutput}
 OutputBaseFilename={#AppName}-{#ArtifactVersion}-win-x64-Setup
 SetupIconFile=..\Assets\Icons\output.ico
-UninstallDisplayIcon={app}\app\ZLV-Proxy.exe
+UninstallDisplayIcon={app}\app\Vantun.exe
 UninstallDisplayName={#AppName}
 Compression=lzma2/max
 SolidCompression=yes
@@ -80,10 +87,16 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 
 [Files]
-Source: "{#PublishDir}\*"; DestDir: "{app}\app"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pdb,*.log,*.dmp,settings.json,servers.json,subscription-device-id,xray_config.json,xray_config.preview.json,xray_speedtest.json,recent-connections.json"
+Source: "{#PublishDir}\*"; DestDir: "{app}\app"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "ZLV-Proxy.exe,Vantun.exe,Vantun.pri,vantun-layout-v2.txt,vantun-layout-v3.txt,*.pdb,*.log,*.dmp,settings.json,servers.json,subscription-device-id,xray_config.json,xray_config.preview.json,xray_speedtest.json,recent-connections.json"
 
+; Only the public apphost filename changes. It still loads its original managed DLL and PRI.
+Source: "{#PublishDir}\ZLV-Proxy.exe"; DestDir: "{app}\app"; DestName: "Vantun.exe"; Flags: ignoreversion
+; WinUI resolves the default unpackaged resource index by *process basename*.
+; Preserve the original assembly URI/PRI and install an identical branded PRI.
+Source: "{#PublishDir}\ZLV-Proxy.pri"; DestDir: "{app}\app"; DestName: "Vantun.pri"; Flags: ignoreversion
+Source: "{#NestedLauncherPath}"; DestDir: "{app}\app"; DestName: "ZLV-Proxy.exe"; Flags: ignoreversion
 Source: "{#LauncherPath}"; DestDir: "{app}"; DestName: "ZLV-Proxy.exe"; Flags: ignoreversion
-Source: "{#LayoutMarkerPath}"; DestDir: "{app}\app"; DestName: "vantun-layout-v2.txt"; Flags: ignoreversion
+Source: "{#LayoutMarkerPath}"; DestDir: "{app}\app"; DestName: "vantun-layout-v3.txt"; Flags: ignoreversion
 Source: "{#LegacyManifestPath}"; DestName: "LegacyFlatHashes.txt"; Flags: dontcopy
 Source: "{#PublishDir}\README-RU.txt"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "{#PublishDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}\docs"; Flags: ignoreversion
@@ -91,9 +104,9 @@ Source: "{#PublishDir}\UPDATING.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "{#PublishDir}\licenses\*"; DestDir: "{app}\docs\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{app}\{#AppName}"; Filename: "{app}\app\ZLV-Proxy.exe"; WorkingDir: "{app}\app"
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\app\ZLV-Proxy.exe"; WorkingDir: "{app}\app"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\app\ZLV-Proxy.exe"; WorkingDir: "{app}\app"; Tasks: desktopicon
+Name: "{app}\{#AppName}"; Filename: "{app}\app\Vantun.exe"; WorkingDir: "{app}\app"
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\app\Vantun.exe"; WorkingDir: "{app}\app"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\app\Vantun.exe"; WorkingDir: "{app}\app"; Tasks: desktopicon
 [CustomMessages]
 english.ClientRunning=Close Vantun and disconnect its VPN before updating or uninstalling. Setup did not close the client or replace any files.
 russian.ClientRunning=Закройте Vantun и отключите его VPN перед обновлением или удалением. Установщик не завершал работу клиента и не заменял файлы.
@@ -102,10 +115,15 @@ russian.CannotCheckClient=Не удалось проверить, закрыт �
 
 english.CannotMigrate=Setup cannot confirm the ownership or safety of the existing Vantun layout. No files were replaced. Choose an empty local installation folder or back up your files before uninstalling the previous version.
 russian.CannotMigrate=Установщик не может подтвердить принадлежность или безопасность файлов в выбранной папке. Файлы не заменены. Выберите пустую локальную папку или сохраните нужные файлы перед удалением прежней версии.
+english.DifferentFolder=Vantun is registered in another folder. Update that installation, or uninstall it before choosing a different folder.
+russian.DifferentFolder=Vantun зарегистрирован в другой папке. Обновите прежнюю установку или сначала удалите её, если хотите выбрать другую папку.
+english.ReceiptCleanupFailed=Vantun files were staged, but the old layout marker changed or could not be retired. Close any program holding the previous marker and retry setup. Do not delete personal settings.
+russian.ReceiptCleanupFailed=Файлы Vantun уже были подготовлены, но старая запись установки изменилась или занята. Закройте программу, удерживающую эту запись, и повторите установку. Не удаляйте личные настройки.
 [Code]
 var
   LegacyLines: TArrayOfString;
   MigrateFlat: Boolean;
+  V2MarkerBefore: String;
 function GetFileAttributesW(FileName: String): LongWord;
   external 'GetFileAttributesW@kernel32.dll stdcall';
 
@@ -127,24 +145,83 @@ begin
   until False;
   Result := True;
 end;
+type
+  TNativeFindData = record
+    Attr, CreatedLo, CreatedHi, AccessLo, AccessHi, WrittenLo, WrittenHi: LongWord;
+    SizeHi, SizeLo, Reserved0, Reserved1: LongWord;
+    EntryName: array[0..259] of Char;
+    AltName: array[0..13] of Char;
+  end;
+function OpenExisting(P: String; Access, Share: LongWord; Security: THandle; Disposition, Flags: LongWord; Template: THandle): THandle;
+  external 'CreateFileW@kernel32.dll stdcall';
+function NativeClose(H: THandle): Integer;
+  external 'CloseHandle@kernel32.dll stdcall';
+function NativeSize(H:THandle; var Bytes:Int64):Integer;
+  external 'GetFileSizeEx@kernel32.dll stdcall';
+function FirstNative(P: String; var D: TNativeFindData): THandle;
+  external 'FindFirstFileW@kernel32.dll stdcall';
+function NextNative(H: THandle; var D: TNativeFindData): Integer;
+  external 'FindNextFileW@kernel32.dll stdcall';
+function CloseNative(H: THandle): Integer;
+  external 'FindClose@kernel32.dll stdcall';
 function SafeDestTree(P: String; Depth: Integer; var N: Integer): Boolean;
-var F: TFindRec; C: String;
+var D: TNativeFindData; H: THandle; E,A: LongWord; J: Integer; Name: String;
 begin
-  Result := False;
-  if (Depth > 32) or (not SafeParts(P)) then Exit;
-  if DirExists(P) and FindFirst(P + '\*', F) then try
+  Result:=False;
+  if (Depth>32) or not SafeParts(P) then Exit;
+  A:=GetFileAttributesW(P);
+  if A=$FFFFFFFF then begin E:=DLLGetLastError; Result:=(E=2) or (E=3); Exit; end;
+  if (A and $10)=0 then Exit;
+  H:=FirstNative(P+'\*',D);
+  if H=THandle(-1) then begin E:=DLLGetLastError; Result:=(E=2) or (E=18); Exit; end;
+  try
     repeat
-      if (F.Name <> '.') and (F.Name <> '..') then begin
-        N := N+1; if (N>12000) or ((F.Attributes and $400)<>0) then Exit;
-        if ((F.Attributes and $10)<>0) then begin
-          C := P+'\'+F.Name; if not SafeDestTree(C,Depth+1,N) then Exit;
-        end;
+      Name:=''; for J:=0 to 259 do begin if D.EntryName[J]=#0 then Break; Name:=Name+D.EntryName[J]; end;
+      if (Name<>'.') and (Name<>'..') then begin
+        N:=N+1; if (N>12000) or ((D.Attr and $400)<>0) then Exit;
+        if (D.Attr and $10)<>0 then if not SafeDestTree(P+'\'+Name,Depth+1,N) then Exit;
       end;
-    until not FindNext(F);
-  finally FindClose(F); end;
-  Result := True;
+      if NextNative(H,D)=0 then begin E:=DLLGetLastError; Result:=E=18; Exit; end;
+    until False;
+  finally CloseNative(H); end;
+end;
+function SmallMarker(P: String; var Lines: TArrayOfString): Boolean;
+var H:THandle; Bytes:Int64;
+begin
+  Result:=False; if not SafeParts(P) then Exit;
+  // Keep a non-writable/non-replaceable read handle for the complete size check + parse.
+  H:=OpenExisting(P,$80000000,1,0,3,$00200000,0); if H=THandle(-1) then Exit;
+  try
+    if NativeSize(H,Bytes)=0 then Exit;
+    if (Bytes<1) or (Bytes>256) then Exit;
+    Result:=LoadStringsFromFile(P,Lines);
+  finally NativeClose(H); end;
+end;
+function CanRetireMarker(P:String):Boolean;
+var A:LongWord; H:THandle;
+begin
+  Result:=False; A:=GetFileAttributesW(P);
+  if (A=$FFFFFFFF) or ((A and ($400 or $10 or 1))<>0) then Exit;
+  // Open with DELETE access to check ACL/sharing; no delete-on-close flag and no mutation.
+  H:=OpenExisting(P,$00010000,7,0,3,$00200000,0); if H=THandle(-1) then Exit;
+  NativeClose(H); Result:=True;
 end;
 
+function SameRegisteredLocation: Boolean;
+var K,Root,Prev: String;
+begin
+  Result:=False;Root:=RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
+  K:='Software\Microsoft\Windows\CurrentVersion\Uninstall\' + '{' + '{#InstallGuid}' + '}_is1';
+  if RegKeyExists(HKCU64,K) then begin
+    if not RegQueryStringValue(HKCU64,K,'InstallLocation',Prev) then Exit;
+    if CompareText(RemoveBackslashUnlessRoot(Prev),Root)<>0 then Exit;
+  end;
+  if RegKeyExists(HKCU32,K) then begin
+    if not RegQueryStringValue(HKCU32,K,'InstallLocation',Prev) then Exit;
+    if CompareText(RemoveBackslashUnlessRoot(Prev),Root)<>0 then Exit;
+  end;
+  Result:=True;
+end;
 function IsInstalledHere: Boolean;
 var RegPath, Prev, Root: String;
 begin
@@ -175,24 +252,46 @@ begin
     end;
   end;
 end;
-function OwnedNested(Root: String): Boolean;
-var Marker: TArrayOfString; P: String;
+function IsDigest(S: String): Boolean;
+var I: Integer;
 begin
-  Result:=False; P:=Root+'\app\vantun-layout-v2.txt';
-  if not FileExists(P) or not SafeParts(P) then Exit;
-  if not LoadStringsFromFile(P,Marker) then Exit;
+  Result:=False; if Length(S)<>64 then Exit;
+  for I:=1 to 64 do if Pos(S[I],'0123456789abcdef')=0 then Exit;
+  Result:=True;
+end;
+function OwnedNested(Root: String): Boolean;
+var Marker: TArrayOfString; P, Legacy, Host, Pri, H: String; I: Integer;
+begin
+  Result:=False; P:=Root+'\app\vantun-layout-v3.txt'; Legacy:=Root+'\app\vantun-layout-v2.txt';
+  if FileExists(P) then begin
+    if not SmallMarker(P,Marker) then Exit;
+    if GetArrayLength(Marker)<>4 then Exit;
+    if Marker[0]<>'VANTUN-INSTALL-LAYOUT-3' then Exit;
+    for I:=1 to 3 do if not IsDigest(Marker[I]) then Exit;
+    Host:=Root+'\app\Vantun.exe'; Pri:=Root+'\app\Vantun.pri';
+    if not SafeParts(Host) or not SafeParts(Pri) or not FileExists(Host) or not FileExists(Pri) then Exit;
+    try H:=Lowercase(GetSHA256OfString(AnsiString('apphost-pri:'+Lowercase(GetSHA256OfFile(Host))+':'+Lowercase(GetSHA256OfFile(Pri))))); except Exit; end;
+    Result:=MatchFlatFile(Root+'\ZLV-Proxy.exe',Marker[1]) and
+      MatchFlatFile(Root+'\app\ZLV-Proxy.exe',Marker[2]) and (H=Marker[3]);
+    Exit;
+  end;
+  if DirExists(P) or FileExists(Root+'\app\Vantun.exe') or DirExists(Root+'\app\Vantun.exe') or
+     FileExists(Root+'\app\Vantun.pri') or DirExists(Root+'\app\Vantun.pri') then Exit;
+  if not FileExists(Legacy) or not SmallMarker(Legacy,Marker) or not CanRetireMarker(Legacy) then Exit;
   if GetArrayLength(Marker)<>2 then Exit;
-  if Marker[0]<>'VANTUN-INSTALL-LAYOUT-2' then Exit;
-  Result := MatchFlatFile(Root+'\ZLV-Proxy.exe',Lowercase(Marker[1])) and FileExists(Root+'\app\ZLV-Proxy.exe');
+  if (Marker[0]<>'VANTUN-INSTALL-LAYOUT-2') or not IsDigest(Marker[1]) then Exit;
+  Result:=MatchFlatFile(Root+'\ZLV-Proxy.exe',Marker[1]) and MatchFlatFile(Root+'\app\ZLV-Proxy.exe','{#LegacyV2HostHashes}');
+  if Result then V2MarkerBefore:=Lowercase(GetSHA256OfFile(Legacy));
 end;
 function CheckLayout: Boolean;
 var Root: String; N: Integer; Installed, Nested: Boolean;
 begin
-  Result:=False; MigrateFlat:=False; Root:=RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
+  Result:=False; MigrateFlat:=False; V2MarkerBefore:=''; Root:=RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
   if (Length(Root)<=3) or not SafeParts(Root) then Exit;
   N:=0;
   if not SafeDestTree(Root+'\app',0,N) or not SafeDestTree(Root+'\docs',0,N) then Exit;
   if not SafeParts(Root+'\ZLV-Proxy.exe') or not SafeParts(Root+'\{#AppName}.lnk') then Exit;
+  if DirExists(Root+'\ZLV-Proxy.exe') or DirExists(Root+'\{#AppName}.lnk') then Exit;
   Installed := IsInstalledHere; Nested := Installed and OwnedNested(Root);
   if Nested then begin Result:=True; Exit; end;
   // Never commandeer an unrecognized app/docs folder or collision with our root shortcut.
@@ -211,8 +310,15 @@ procedure CurStepChanged(CurStep: TSetupStep);
 var I,K: Integer; Root,Line,Rel,P,Parent: String;
 begin
   // Only after the new files, shortcuts and uninstall data were installed successfully.
-  if (CurStep<>ssPostInstall) or not MigrateFlat then Exit;
+  if CurStep<>ssPostInstall then Exit;
   Root:=RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
+  // Retire only the exact v2 receipt observed at preflight, and only after v3 is installed.
+  P:=Root+'\app\vantun-layout-v2.txt';
+  if IsDigest(V2MarkerBefore) then begin
+    if not MatchFlatFile(P,V2MarkerBefore) then RaiseException(CustomMessage('ReceiptCleanupFailed'));
+    if not DeleteFile(P) then RaiseException(CustomMessage('ReceiptCleanupFailed'));
+  end;
+  if not MigrateFlat then Exit;
   for I:=0 to GetArrayLength(LegacyLines)-1 do begin
     Line:=LegacyLines[I]; K:=Pos('|',Line);
     if K>1 then begin
@@ -273,6 +379,7 @@ end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
+  if not SameRegisteredLocation then begin Result:=CustomMessage('DifferentFolder'); Exit; end;
   Result := ClientBlockReason();
   if Result = '' then if not CheckLayout then Result := CustomMessage('CannotMigrate');
 end;

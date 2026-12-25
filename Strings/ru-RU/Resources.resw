@@ -388,7 +388,7 @@
     <value>Профиль системного прокси не должен содержать tun inbound. Режим TUN выбирается переключателем, который запускает приложение от администратора и очищает маршруты.</value>
   </data>
   <data name="ConfigProfile_ErrTunNameMismatch" xml:space="preserve">
-    <value>settings.name для tun inbound должен быть "{0}". Vantun удаляет маршруты адаптера с этим именем при отключении; другое имя оставит их в системе.</value>
+    <value>В профиле TUN для Vantun укажите settings.name = "{0}".</value>
   </data>
   <data name="ConfigProfile_WarnNoSystemProxyInbound" xml:space="preserve">
     <value>Нет socks/http inbound с фиксированным портом, поэтому системный прокси не будет настроен.</value>

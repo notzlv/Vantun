@@ -11,13 +11,15 @@ public sealed class InstallationLayoutTests
         public readonly string Root = Path.Combine(Path.GetTempPath(), "Vantun layout " + Guid.NewGuid().ToString("N"));
         public string App => Path.Combine(Root, "app");
         public string Marker => Path.Combine(App, InstallationLayout.MarkerName);
+        public string V3 => Path.Combine(App, InstallationLayout.BrandedMarkerName);
+        public string BrandedCore => Path.Combine(App, InstallationLayout.CanonicalClientName);
         public string Core => Path.Combine(App, InstallationLayout.ClientName);
         public string Shim => Path.Combine(Root, InstallationLayout.ClientName);
         public Fixture() { Directory.CreateDirectory(App); }
         public void Dispose()
         {
             // Delete only our four known synthetic paths; no recursive removals.
-            foreach (var p in new[] { Marker, Core, Shim }) File.Delete(p);
+            foreach (var p in new[] { V3, BrandedCore, Marker, Core, Shim }) File.Delete(p);
             Directory.Delete(App);
             Directory.Delete(Root);
         }
@@ -26,6 +28,26 @@ public sealed class InstallationLayoutTests
             string sha = Convert.ToHexString(SHA256.HashData(shim)).ToLowerInvariant();
             File.WriteAllText(Marker, InstallationLayout.Magic + newline + sha + newline, new UTF8Encoding(false));
         }
+    }
+
+    [Fact] public void BrandedTargetRetainsLegacyStartupAndImportPaths()
+    {
+        using var f = new Fixture();
+        byte[] shim = [3,1,4]; File.WriteAllBytes(f.Shim, shim);
+        var digest = Convert.ToHexString(SHA256.HashData(shim)).ToLowerInvariant();
+        File.WriteAllText(f.V3, InstallationLayout.BrandedMagic + "\r\n" + digest + "\r\n" + new string('a',64) + "\r\n" + new string('b',64) + "\r\n");
+        Assert.Equal(f.Shim, InstallationLayout.StartupExecutable(f.BrandedCore));
+        Assert.Equal(Path.Combine(f.Root, "Import"), InstallationLayout.PresetDirectory(f.App));
+        File.WriteAllBytes(f.Shim, [1]); Assert.Equal(f.BrandedCore, InstallationLayout.StartupExecutable(f.BrandedCore));
+    }
+
+    [Fact] public void MalformedV3ReceiptNeverFallsBackToValidOldMarker()
+    {
+        using var f = new Fixture();
+        File.WriteAllBytes(f.Shim, [9]); f.WriteMarker([9]);
+        File.WriteAllText(f.V3, InstallationLayout.BrandedMagic + "\nmalformed");
+        Assert.Equal(f.BrandedCore, InstallationLayout.StartupExecutable(f.BrandedCore));
+        Assert.Equal(Path.Combine(f.App, "Import"), InstallationLayout.PresetDirectory(f.App));
     }
 
     [Theory][InlineData("\n")][InlineData("\r\n")]

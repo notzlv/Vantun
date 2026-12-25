@@ -159,6 +159,7 @@
     <Version Condition="'$(Version)' == ''">1.1.0-beta.2</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Vantun</Product>
+    <AssemblyTitle>Vantun</AssemblyTitle>
     <Company>notzlv (fork of PhoenixNil XrayUI)</Company>
     <Description>A native Windows GUI client for the Xray core</Description>
     <Copyright>Copyright (c) PhoenixNil</Copyright>

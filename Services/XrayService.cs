@@ -295,7 +295,7 @@ namespace XrayUI.Services
                     XrayReadySignal.Outcome.Exited => "Exited",
                     _ => "TimedOut"
                 };
-                AppendLog($"[XrayUI] core readiness: {readyLabel} in {readyStopwatch.ElapsedMilliseconds} ms");
+                AppendLog($"[Vantun] core readiness: {readyLabel} in {readyStopwatch.ElapsedMilliseconds} ms");
 
                 if (outcome == XrayReadySignal.Outcome.Exited || _process.HasExited)
                 {

@@ -28,8 +28,12 @@ internal static class VantunCompatLauncher
     private static int Main(string[] args)
     {
         try {
+#if NESTED_COMPAT_LAUNCHER
+            string dir = AppDomain.CurrentDomain.BaseDirectory;
+#else
             string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "app");
-            string exe = Path.Combine(dir, "ZLV-Proxy.exe");
+#endif
+            string exe = Path.Combine(dir, "Vantun.exe");
             if (!File.Exists(exe)) throw new FileNotFoundException();
             var quoted = Array.ConvertAll(args, Quote);
             using (var p = Process.Start(new ProcessStartInfo {
@@ -37,7 +41,7 @@ internal static class VantunCompatLauncher
             })) { if (p == null) throw new InvalidOperationException(); }
             return 0; // do not wait for, elevate or take ownership of the client
         } catch (Exception) {
-            MessageBox.Show("Vantun could not start. Reinstall the client or open app\\ZLV-Proxy.exe.",
+            MessageBox.Show("Vantun could not start. Reinstall the client or open the Vantun shortcut.",
                 "Vantun", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
