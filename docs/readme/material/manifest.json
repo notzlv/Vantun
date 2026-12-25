@@ -1,0 +1,110 @@
+{
+  "project": "Google Material Design Icons",
+  "repository": "https://github.com/google/material-design-icons",
+  "commit": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7",
+  "family": "Material Icons Rounded",
+  "size": 24,
+  "license": "Apache-2.0",
+  "icons": [
+    {
+      "name": "article",
+      "source": "src/action/article/materialiconsround/24px.svg",
+      "sha256": "07aaa0412fdf536be68530ce14ce1e44befa142d4d83daea10f790bdebfb47b6"
+    },
+    {
+      "name": "auto_awesome",
+      "source": "src/image/auto_awesome/materialiconsround/24px.svg",
+      "sha256": "920925b40ca20aeb30072237f4be1c9dd32c811b048e9bf9f568f533026dce6a"
+    },
+    {
+      "name": "bug_report",
+      "source": "src/action/bug_report/materialiconsround/24px.svg",
+      "sha256": "4f1fdb2d6e4d21e2c4618cde50495d4f6c263e3f579bd3039641e06318094a93"
+    },
+    {
+      "name": "cloud_sync",
+      "source": "src/file/cloud_sync/materialiconsround/24px.svg",
+      "sha256": "c7ec2eb6c7b370fb224220433524fe14df3419ecfc4da741f5847c659a250d65"
+    },
+    {
+      "name": "code",
+      "source": "src/action/code/materialiconsround/24px.svg",
+      "sha256": "588fa98fc6d9755bedf9499b12510e8611b7944d8861d0377ef12a30f4930866"
+    },
+    {
+      "name": "collections",
+      "source": "src/image/collections/materialiconsround/24px.svg",
+      "sha256": "16eb7e6148bf991e7de965bdc971a0febb89106d783455b60317e755087571a9"
+    },
+    {
+      "name": "desktop_windows",
+      "source": "src/hardware/desktop_windows/materialiconsround/24px.svg",
+      "sha256": "ca038b03ea7ca18e052e1b635c4f1e9940e0df7edf83e1b027a04294bce9cc80"
+    },
+    {
+      "name": "download",
+      "source": "src/file/download/materialiconsround/24px.svg",
+      "sha256": "2a5b7e9769f5c9dbad819c838337c18cf82574df9a1872bac2c19af2f1875936"
+    },
+    {
+      "name": "forum",
+      "source": "src/communication/forum/materialiconsround/24px.svg",
+      "sha256": "32e13aed2b4c671a9f85be86d4f57f359ffd96dd23a0b82cbd35701151708d58"
+    },
+    {
+      "name": "gavel",
+      "source": "src/action/gavel/materialiconsround/24px.svg",
+      "sha256": "fe3db1f13973915a3ab7ea871891f191f5295415184857f1e731e1fcc1f37253"
+    },
+    {
+      "name": "hub",
+      "source": "src/communication/hub/materialiconsround/24px.svg",
+      "sha256": "7bca875a469e4ee654037e0bd83a77aab05a07fb484d045bf0cdfc382e393ab6"
+    },
+    {
+      "name": "layers",
+      "source": "src/maps/layers/materialiconsround/24px.svg",
+      "sha256": "8c7e0bed3646060475890a03824cf8213eb36c6318a611b7535ba1bc1007da35"
+    },
+    {
+      "name": "open_in_new",
+      "source": "src/action/open_in_new/materialiconsround/24px.svg",
+      "sha256": "b6c38504fdee2e789b80279216153487b8c9dff21a354dc510120251b0800b92"
+    },
+    {
+      "name": "palette",
+      "source": "src/image/palette/materialiconsround/24px.svg",
+      "sha256": "2b63469be9cdae9b250d533d25be336ac79f8d43d700463d071a0d30593a76c3"
+    },
+    {
+      "name": "public",
+      "source": "src/social/public/materialiconsround/24px.svg",
+      "sha256": "72c78a53fecb1e5c72d58cd63fa85fd6e2aa7c86a8bd98fed7847dfd5232e351"
+    },
+    {
+      "name": "route",
+      "source": "src/maps/route/materialiconsround/24px.svg",
+      "sha256": "9d78f073a5dfe8a0d3dd9ebf9b7449c20a1d1770671cf0d5b7faf7c1050ba4ef"
+    },
+    {
+      "name": "security",
+      "source": "src/hardware/security/materialiconsround/24px.svg",
+      "sha256": "ad63ced0d9469db336d172a3969dab86c707abf316b76ed71063db4c9713219c"
+    },
+    {
+      "name": "speed",
+      "source": "src/av/speed/materialiconsround/24px.svg",
+      "sha256": "611e0e7810c4371abf28ba017fbe9e892a3c7cf4994852f6a7ec313a5591c2e6"
+    },
+    {
+      "name": "translate",
+      "source": "src/action/translate/materialiconsround/24px.svg",
+      "sha256": "66b6676a29fb255c7c555bf1e6d897d9d2e451daecf04c210eaf2ac8739ea59c"
+    },
+    {
+      "name": "widgets",
+      "source": "src/device/widgets/materialiconsround/24px.svg",
+      "sha256": "627dcfb7dd93fa7548eca17e43e0ce71bc44071e6f8a60007c00f17ed43be507"
+    }
+  ]
+}

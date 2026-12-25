@@ -1,95 +1,65 @@
-**Русский** · [English](README.en.md)
+<p align="center"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: no-preference) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/hero-motion-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-reduced-motion: no-preference) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/hero-motion-sm-ru-light.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/hero-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/hero-sm-ru-light.svg"/><source media="(prefers-reduced-motion: no-preference) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/hero-motion-ru-dark.svg"/><source media="(prefers-reduced-motion: no-preference) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/hero-motion-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/hero-ru-dark.svg"/><img src="docs/readme/showcase/art/hero-ru-light.svg" width="100%" alt="Vantun · Пинг, подписки и проверка сайтов через свой сервер."/></picture></p>
 
-<h1 align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: no-preference) and (prefers-color-scheme: dark)" srcset="docs/readme/motion/hero-ru-dark.svg"/>
-    <source media="(prefers-reduced-motion: no-preference) and (prefers-color-scheme: light)" srcset="docs/readme/motion/hero-ru-light.svg"/>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-ru-dark.svg"/>
-    <img src="docs/readme/hero-ru-light.svg" alt="Vantun Beta 2. VPN-клиент для Windows на базе Xray-core." width="1040"/>
-  </picture>
-</h1>
+<p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/nav-0-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/nav-0-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/nav-0-ru-dark.svg"/><img src="docs/readme/showcase/art/nav-0-ru-light.svg" alt=""/></picture><a href="https://github.com/notzlv/Vantun/releases"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/nav-1-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/nav-1-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/nav-1-ru-dark.svg"/><img src="docs/readme/showcase/art/nav-1-ru-light.svg" alt="Релизы"/></picture></a><a href="https://github.com/PhoenixNil/XrayUI-dev"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/nav-2-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/nav-2-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/nav-2-ru-dark.svg"/><img src="docs/readme/showcase/art/nav-2-ru-light.svg" alt="XrayUI-dev"/></picture></a><a href="LICENSE"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/nav-3-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/nav-3-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/nav-3-ru-dark.svg"/><img src="docs/readme/showcase/art/nav-3-ru-light.svg" alt="Apache-2.0"/></picture></a><a href="README.en.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/nav-4-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/nav-4-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/nav-4-ru-dark.svg"/><img src="docs/readme/showcase/art/nav-4-ru-light.svg" alt="English"/></picture></a><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/nav-5-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/nav-5-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/nav-5-ru-dark.svg"/><img src="docs/readme/showcase/art/nav-5-ru-light.svg" alt=""/></picture></p>
 
-<p align="center">
-  <a href="https://github.com/notzlv/Vantun/releases/download/v1.1.0-beta.2/Vantun-1.1.0-beta.2-win-x64-Setup.exe"><img src="docs/readme/download-ru.svg" width="214" height="40" alt="Скачать для Windows x64"/></a>
-  <a href="https://t.me/notzlvv"><img src="docs/readme/telegram.svg" width="132" height="40" alt="Канал в Telegram"/></a>
-</p>
+<p align="center"><a href="https://github.com/notzlv/Vantun/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/v/release/notzlv/Vantun?include_prereleases&amp;style=for-the-badge&amp;label=%D0%92%D0%B5%D1%80%D1%81%D0%B8%D1%8F&amp;labelColor=282c32&amp;color=4b525e"/><img src="https://img.shields.io/github/v/release/notzlv/Vantun?include_prereleases&amp;style=for-the-badge&amp;label=%D0%92%D0%B5%D1%80%D1%81%D0%B8%D1%8F&amp;labelColor=e7e9ed&amp;color=424952" alt="Версия"/></picture></a>&nbsp;<a href="https://github.com/notzlv/Vantun/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/downloads/notzlv/Vantun/total?style=for-the-badge&amp;label=%D0%97%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8&amp;labelColor=282c32&amp;color=4b525e"/><img src="https://img.shields.io/github/downloads/notzlv/Vantun/total?style=for-the-badge&amp;label=%D0%97%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8&amp;labelColor=e7e9ed&amp;color=424952" alt="Загрузки"/></picture></a>&nbsp;<a href="https://github.com/notzlv/Vantun/stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/stars/notzlv/Vantun?style=for-the-badge&amp;label=%D0%97%D0%B2%D1%91%D0%B7%D0%B4%D1%8B&amp;labelColor=282c32&amp;color=4b525e"/><img src="https://img.shields.io/github/stars/notzlv/Vantun?style=for-the-badge&amp;label=%D0%97%D0%B2%D1%91%D0%B7%D0%B4%D1%8B&amp;labelColor=e7e9ed&amp;color=424952" alt="Звёзды"/></picture></a>&nbsp;<a href="https://github.com/notzlv/Vantun/actions/workflows/ci.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/actions/workflow/status/notzlv/Vantun/ci.yml?branch=main&amp;style=for-the-badge&amp;label=Windows%20CI&amp;labelColor=282c32&amp;color=4b525e"/><img src="https://img.shields.io/github/actions/workflow/status/notzlv/Vantun/ci.yml?branch=main&amp;style=for-the-badge&amp;label=Windows%20CI&amp;labelColor=e7e9ed&amp;color=424952" alt="Windows CI"/></picture></a></p>
 
-<p align="center"><a href="https://github.com/notzlv/Vantun/releases/tag/v1.1.0-beta.2">Что нового в Beta 2</a> · <a href="https://github.com/notzlv/Vantun/releases">Все выпуски</a></p>
+<p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/about-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/about-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/about-ru-dark.svg"/><img src="docs/readme/showcase/art/about-ru-light.svg" width="100%" alt="Главное в Vantun. 23 сервиса и свои HTTPS-адреса: проверка через выбранный сервер.. Четыре способа измерить задержку и пять профилей подбора узла.. TUN или системный прокси. Серверы и подписки добавляете вы."/></picture></p>
 
-Подключите свою подписку или добавьте ссылку на сервер. Vantun покажет, какие сайты отвечают через него, и поможет сравнить задержку до подключения. Серверы и подписки в комплект не входят.
+<p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/screens-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/screens-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/screens-ru-dark.svg"/><img src="docs/readme/showcase/art/screens-ru-light.svg" width="100%" alt="Скриншоты и темы · 4 темы · открыть крупнее"/></picture></p>
 
-## Как выглядит Vantun
+<p align="center"><a href="docs/readme/showcase/screen-ru-glass-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/theme-0-ru-dark.svg"/><img src="docs/readme/showcase/art/theme-0-ru-light.svg" width="412" alt="Liquid Glass · Светлая тема с прозрачным фоном."/></picture></a> <a href="docs/readme/showcase/screen-ru-material.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/theme-1-ru-dark.svg"/><img src="docs/readme/showcase/art/theme-1-ru-light.svg" width="412" alt="Material You · Оттенок интерфейса из акцента Windows."/></picture></a></p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/frame-ru-dark.png"/>
-  <img src="docs/readme/frame-ru-glass.png" alt="Главный экран Vantun: слева список серверов, справа статус подключения, задержка и карточки проверенных сайтов." width="1024"/>
-</picture>
+<p align="center"><a href="docs/readme/showcase/screen-ru-amoled.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/theme-2-ru-dark.svg"/><img src="docs/readme/showcase/art/theme-2-ru-light.svg" width="412" alt="AMOLED · Чёрный фон и тёмные элементы."/></picture></a> <a href="docs/readme/showcase/screen-ru-classic.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/theme-3-ru-dark.svg"/><img src="docs/readme/showcase/art/theme-3-ru-light.svg" width="412" alt="Классическая · Спокойная тёмная тема Windows."/></picture></a></p>
 
-Главный экран с демонстрационными серверами и результатами: [тёмная тема](docs/readme/screen-ru-dark.png) · [светлый Liquid Glass](docs/readme/screen-ru-glass.png).
+<p align="center"><small>На снимках демонстрационные серверы и результаты.</small></p>
 
-## Что умеет клиент
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/feature-0-ru-dark.svg"/><img src="docs/readme/showcase/art/feature-0-ru-light.svg" width="412" alt="Сервисы: 23 встроенные проверки; До 6 своих HTTPS-адресов; Пояснение результата по нажатию"/></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/feature-1-ru-dark.svg"/><img src="docs/readme/showcase/art/feature-1-ru-light.svg" width="412" alt="Пинг: GET и HEAD через выбранный узел; TCP и ICMP до самого сервера; Свой результат для каждого метода"/></picture></p>
 
-<p align="center">
-  <picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/readme/motion/card-sites-ru.svg"/><img src="docs/readme/card-sites-ru.svg" width="384" alt="23 сервиса: + свои HTTPS-адреса"/></picture>
-  <picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/readme/motion/card-ping-ru.svg"/><img src="docs/readme/card-ping-ru.svg" width="384" alt="4 метода: GET / HEAD / TCP / ICMP"/></picture>
-</p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/feature-2-ru-dark.svg"/><img src="docs/readme/showcase/art/feature-2-ru-light.svg" width="412" alt="Подбор сервера: Задержка и история стабильности; Измерение загрузки по запросу; Исключения и резервные узлы"/></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/feature-3-ru-dark.svg"/><img src="docs/readme/showcase/art/feature-3-ru-light.svg" width="412" alt="Подписки: Импорт подписки или ссылки; Поиск, избранное и сортировка; Старый список при ошибке обновления"/></picture></p>
 
-<p align="center">
-  <picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/readme/motion/card-routes-ru.svg"/><img src="docs/readme/card-routes-ru.svg" width="384" alt="5 профилей: Сравнение узлов"/></picture>
-  <picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/readme/motion/card-subs-ru.svg"/><img src="docs/readme/card-subs-ru.svg" width="384" alt="Подписки: Обновление из списка"/></picture>
-</p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/feature-4-ru-dark.svg"/><img src="docs/readme/showcase/art/feature-4-ru-light.svg" width="412" alt="Подключение: Режим TUN или системный прокси; Локальное хранение данных с DPAPI; Доступ из локальной сети по паролю"/></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/feature-5-ru-dark.svg"/><img src="docs/readme/showcase/art/feature-5-ru-light.svg" width="412" alt="Внешний вид: Liquid Glass, Material You и AMOLED; Узкий и широкий режимы окна; Уменьшение анимаций в настройках"/></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/wave-ru-dark.svg"/><img src="docs/readme/showcase/art/wave-ru-light.svg" width="100%" alt=""/></picture></p>
+
+<p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/install-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/install-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/install-ru-dark.svg"/><img src="docs/readme/showcase/art/install-ru-light.svg" width="100%" alt="Установка Vantun Windows 10 от сборки 19044 или Windows 11. Скачайте EXE. Для обновления сначала полностью закройте Vantun. Добавьте свою подписку или ссылку, выберите сервер и подключитесь."/></picture></p>
+
+<p align="center"><a href="https://github.com/notzlv/Vantun/releases/download/v1.1.0-beta.3/Vantun-1.1.0-beta.3-win-x64-Setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/btn-download-ru-dark.svg"/><img src="docs/readme/showcase/art/btn-download-ru-light.svg" width="304" alt="Скачать для Windows"/></picture></a> <a href="https://github.com/notzlv/Vantun/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/btn-all-ru-dark.svg"/><img src="docs/readme/showcase/art/btn-all-ru-light.svg" width="227" alt="Все релизы"/></picture></a></p>
+
+> Перед обновлением отключите VPN и закройте клиент, включая трей. Установщик не подписан: не отключайте защиту Windows.
+
+<p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/credits-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/credits-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/credits-ru-dark.svg"/><img src="docs/readme/showcase/art/credits-ru-light.svg" width="100%" alt="Благодарности и исходный код"/></picture></p>
+
+<p align="center"><a href="https://github.com/PhoenixNil/XrayUI-dev"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/credit-0-ru-dark.svg"/><img src="docs/readme/showcase/art/credit-0-ru-light.svg" width="412" alt="XrayUI-dev: Исходный проект клиента Vantun."/></picture></a> <a href="https://github.com/XTLS/Xray-core"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/credit-1-ru-dark.svg"/><img src="docs/readme/showcase/art/credit-1-ru-light.svg" width="412" alt="Xray-core: Сетевое ядро и поддержка протоколов."/></picture></a></p>
+
+<p align="center"><a href="https://github.com/microsoft/microsoft-ui-xaml"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/credit-2-ru-dark.svg"/><img src="docs/readme/showcase/art/credit-2-ru-light.svg" width="412" alt="WinUI 3: Нативный интерфейс для Windows."/></picture></a> <a href="release/README-SOURCE.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/credit-3-ru-dark.svg"/><img src="docs/readme/showcase/art/credit-3-ru-light.svg" width="412" alt="Сборка Vantun: Инструкция по сборке из исходников."/></picture></a></p>
 
 <details>
-<summary><strong>Подробнее о возможностях</strong></summary>
+<summary><strong>Сторонние компоненты и лицензии</strong></summary>
 
-- **Проверка сайтов.** Выберите из 23 сервисов или добавьте до шести своих HTTPS-адресов. Нажмите карточку: Vantun объяснит ответ и подскажет, что попробовать.
-- **Четыре способа измерить пинг.** GET и HEAD проверяют путь через прокси. TCP и ICMP измеряют связь с самим узлом. Результаты разных методов не смешиваются.
-- **Подбор сервера.** Пять профилей оценки помогают сравнить узлы по задержке и стабильности. Можно исключить сервер из подбора, не удаляя его из списка.
-- **Подписки и избранное.** Обновляйте выбранную подписку прямо из списка. Vantun запоминает группу и сортировку, а нужные серверы можно добавить в избранное.
+[Apache-2.0](LICENSE) · [Компоненты клиента](release/THIRD-PARTY-NOTICES.txt) · [Google Material Icons · Apache-2.0](docs/readme/material/LICENSE) · [Оформление README](docs/readme/showcase/SOURCES.md)
 
 </details>
+
+<details>
+<summary><strong>О подключении и проверках</strong></summary>
+
+Vantun не выдаёт VPN-серверы. Успешный HTTP-ответ не гарантирует вход в аккаунт или доступ ко всем функциям сайта. Для оценки задержки через прокси используйте GET или HEAD; TCP и ICMP измеряют доступность самого узла.
 
 **Профили:** VLESS, VMess, Shadowsocks, Trojan, Hysteria2, SOCKS, HTTP и WireGuard.
 
-**Оформление.** Liquid Glass, AMOLED, Material You с акцентом Windows, Графит, Фьорд и Терракота. Анимации можно уменьшить в настройках.
+- **Неясно:** сайт ответил, но ответ не подтверждает, что его функции работают.
+- **Переход:** сайт перенаправил запрос. Vantun не переходил по ссылке и не проверял конечную страницу.
+- **Ограничен:** сайт отклонил запрос. Без явного указания страницы нельзя определить, связано ли это со входом или регионом.
 
-## Установка
+[Скачать для Windows](https://github.com/notzlv/Vantun/releases/download/v1.1.0-beta.3/Vantun-1.1.0-beta.3-win-x64-Setup.exe) · [Релизы](https://github.com/notzlv/Vantun/releases) · [XrayUI-dev](https://github.com/PhoenixNil/XrayUI-dev) · [Apache-2.0](LICENSE) · [English](README.en.md)
 
-**Windows 10 (сборка 19044 и новее) или Windows 11, x64.**
-
-1. Скачайте [установщик Beta 2](https://github.com/notzlv/Vantun/releases/download/v1.1.0-beta.2/Vantun-1.1.0-beta.2-win-x64-Setup.exe). При обновлении сначала отключите VPN и полностью закройте Vantun, в том числе в трее.
-2. Запустите установщик. Для обновления установите новую версию поверх старой.
-3. В **Добавить** импортируйте подписку или ссылку на узел, выберите сервер и нажмите **Подключить**.
-
-> Установщик пока без цифровой подписи. Windows SmartScreen может показать предупреждение. Берите файл из официальных [Releases](https://github.com/notzlv/Vantun/releases); отключать защиту Windows не нужно.
-
-## Частые вопросы
-
-<details>
-<summary><strong>Что значат «Неясно», «Переход» и «Ограничен»?</strong></summary>
-
-«Неясно» означает, что проверка не подтвердила доступ. Например, стартовая страница Gemini ответила, но про чат это ничего не говорит. «Переход» означает, что сайт перенаправил запрос, а Vantun не проверял конечную страницу. «Ограничен» означает, что сайт отклонил запрос или потребовал вход либо проверку браузера. Выберите карточку, чтобы увидеть пояснение именно для этого ответа. Для проверки чата или входа откройте сервис в браузере через тот же сервер.
+[Код проекта и изменения](https://github.com/notzlv/Vantun/releases/tag/v1.1.0-beta.3) · [Методы проверки пинга](docs/PING-METHODS.md)
 
 </details>
 
-<details>
-<summary><strong>Какой метод пинга выбрать?</strong></summary>
+<p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/foot-0-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/foot-0-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/foot-0-ru-dark.svg"/><img src="docs/readme/showcase/art/foot-0-ru-light.svg" alt=""/></picture><a href="https://t.me/notzlvv"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/foot-1-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/foot-1-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/foot-1-ru-dark.svg"/><img src="docs/readme/showcase/art/foot-1-ru-light.svg" alt="Канал Vantun"/></picture></a><a href="https://github.com/notzlv/Vantun/issues"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/foot-2-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/foot-2-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/foot-2-ru-dark.svg"/><img src="docs/readme/showcase/art/foot-2-ru-light.svg" alt="Сообщить об ошибке"/></picture></a><a href="docs/ROADMAP.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/foot-3-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/foot-3-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/foot-3-ru-dark.svg"/><img src="docs/readme/showcase/art/foot-3-ru-light.svg" alt="План проекта"/></picture></a><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/foot-4-sm-ru-dark.svg"/><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="docs/readme/showcase/art/foot-4-sm-ru-light.svg"/><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/foot-4-ru-dark.svg"/><img src="docs/readme/showcase/art/foot-4-ru-light.svg" alt=""/></picture></p>
 
-Начните с GET: он измеряет время ответа контрольного сайта через прокси. Низкое значение TCP или ICMP само по себе не гарантирует, что сайт откроется. [Подробнее о замерах](docs/PING-METHODS.md).
+<p align="center"><sub>Не публикуйте ссылки на подписки, ключи и пароли в Issues.</sub></p>
 
-</details>
-
-<details>
-<summary><strong>Чем TUN отличается от системного прокси?</strong></summary>
-
-Системный прокси подходит для приложений, которые учитывают настройки Windows. TUN направляет трафик через виртуальный сетевой адаптер и подходит в том числе для программ, не использующих системный прокси. Для запуска TUN могут понадобиться права администратора.
-
-</details>
-
-## Проект
-
-Vantun основан на [XrayUI-dev](https://github.com/PhoenixNil/XrayUI-dev), использует [Xray-core](https://github.com/XTLS/Xray-core) и [WinUI 3](https://github.com/microsoft/microsoft-ui-xaml).
-
-[Все выпуски](https://github.com/notzlv/Vantun/releases) · [Сборка из исходников](release/README-SOURCE.md) · [Сообщить об ошибке](https://github.com/notzlv/Vantun/issues) · [План до 1.1.0](docs/ROADMAP.md)
-
-[Apache-2.0](LICENSE) · [Лицензии сторонних компонентов](release/THIRD-PARTY-NOTICES.txt). Не публикуйте ссылки на подписки, ключи и пароли в Issues.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/showcase/art/wave-ru-dark.svg"/><img src="docs/readme/showcase/art/wave-ru-light.svg" width="100%" alt=""/></picture></p>
