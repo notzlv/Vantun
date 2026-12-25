@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 270" width="1040" height="270" role="img" aria-labelledby="title desc">
+  <title id="title">Vantun · VPN-клиент для Windows</title>
+  <desc id="desc">Проверка сайтов и пинга через свой сервер.</desc>
+  <defs>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#cadbe4"/></pattern>
+    <clipPath id="edge"><rect x="1" y="1" width="1038" height="268" rx="38"/></clipPath>
+  <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#c7dfec"/><stop offset=".42" stop-color="#dfedf5"/><stop offset="1" stop-color="#bed9e7"/></linearGradient>
+  <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#ffffff" stop-opacity=".75"/><stop offset=".45" stop-color="#4886aa" stop-opacity=".26"/><stop offset="1" stop-color="#4886aa" stop-opacity=".53"/></linearGradient>
+  <linearGradient id="veil" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#ffffff" stop-opacity="0"/><stop offset=".65" stop-color="#ffffff" stop-opacity=".65"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+  <clipPath id="lens"><rect x="658" y="29" width="326" height="206" rx="46"/></clipPath></defs>
+  <g clip-path="url(#edge)">
+    <rect width="1040" height="270" fill="#eff5f8"/>
+    <path d="M676 0h364v270H555z" fill="url(#dots)"/>
+    <g><animateTransform attributeName="transform" type="translate" values="0 5;0 -2;0 0" calcMode="spline" keySplines=".2 .65 .28 1;.38 0 .25 1" keyTimes="0;.7;1" dur="2.6s" repeatCount="1" fill="freeze"/><rect x="644" y="28" width="321" height="205" rx="45" transform="rotate(-6 805 130)" fill="#77a6c8" fill-opacity=".13" stroke="#4886aa" stroke-opacity=".22" stroke-width="1.5"/>
+      <rect x="658" y="29" width="326" height="206" rx="46" fill="url(#panel)" stroke="url(#rim)" stroke-width="2"/>
+      <g clip-path="url(#lens)" fill="none"><path d="M614 121Q780-6 992 36" stroke="#ffffff" stroke-opacity=".12" stroke-width="25"/><path d="M702 247Q841 160 1028 139" stroke="#3781a7" stroke-opacity=".10" stroke-width="19"/></g><g clip-path="url(#lens)"><g opacity="0"><animate attributeName="opacity" values="0;.38;.22;0" keyTimes="0;.35;.65;1" dur="3.2s" repeatCount="1" fill="freeze"/><g><animateTransform attributeName="transform" type="translate" from="557 0" to="1240 0" calcMode="spline" keySplines=".33 .08 .42 .91" dur="3.2s" repeatCount="1" fill="freeze"/><path d="M0 -5h98l-136.74 268H-136.74z" fill="url(#veil)"/></g></g></g>
+    <g fill="none" stroke="#b7d3df" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M571 222h83l37-37h43l34-34"/><path d="M618 43h58l28 28h27"/><path d="M902 205h53l24 24h61"/>
+      <path d="M818 21v15m-8-8h16m137 134v14m-7-7h14" opacity=".9"/>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M704 63l79 132a11 11 0 0 0 19 0l76-130" stroke="#b7d3df" stroke-width="2"/>
+      <path d="M716 70l69 115a8 8 0 0 0 14 0l70-119" stroke="#08749c" stroke-width="9"/>
+      <path d="M738 68l49 82a6 6 0 0 0 11 0l34-57h25l18-30h67" stroke="#08749c" stroke-width="3"/>
+      <path d="M710 82h29m134-33h61" stroke="#b7cdd9" stroke-width="2"/>
+    </g>
+    <g fill="#eff5f8" stroke="#08749c" stroke-width="2"><circle cx="716" cy="70" r="7"/><circle cx="869" cy="66" r="6"/><circle cx="945" cy="63" r="5"/></g>
+<path d="M716 70l69 115a8 8 0 0 0 14 0l70-119" pathLength="100" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-dasharray="9 112" stroke-dashoffset="20" opacity="0"><animate attributeName="stroke-dashoffset" from="20" to="-112" dur="2.85s" calcMode="spline" keySplines=".3 .05 .4 .95" repeatCount="1" fill="freeze"/><animate attributeName="opacity" values="0;.8;.8;0" keyTimes="0;.2;.75;1" dur="2.85s" repeatCount="1" fill="freeze"/></path></g>
+    <g font-family="Segoe UI, Arial, sans-serif">
+      <rect x="43" y="35" width="79" height="25" rx="12.5" fill="#e3f0f5" stroke="#c4d6df"/>
+      <circle cx="56" cy="47.5" r="3" fill="#08749c"/><text x="65" y="52" font-size="12" font-weight="700" letter-spacing=".8" fill="#08749c">BETA 2</text>
+      <text x="135" y="52" font-size="13" font-weight="600" letter-spacing="2.3" fill="#365567">WINDOWS x64</text>
+      <text x="40" y="143" font-size="91" letter-spacing="-5" font-weight="700" fill="#142837">Vantun</text>
+      <text x="44" y="184" font-size="26" font-weight="600" fill="#142837">VPN-клиент для Windows</text>
+      <text x="45" y="219" font-size="19" fill="#365567">Проверка сайтов и пинга через свой сервер.</text>
+    </g>
+  </g>
+  <rect x="1" y="1" width="1038" height="268" rx="38" fill="none" stroke="#c4d6df" stroke-width="2"/>
+</svg>

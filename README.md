@@ -2,6 +2,8 @@
 
 <h1 align="center">
   <picture>
+    <source media="(prefers-reduced-motion: no-preference) and (prefers-color-scheme: dark)" srcset="docs/readme/motion/hero-ru-dark.svg"/>
+    <source media="(prefers-reduced-motion: no-preference) and (prefers-color-scheme: light)" srcset="docs/readme/motion/hero-ru-light.svg"/>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-ru-dark.svg"/>
     <img src="docs/readme/hero-ru-light.svg" alt="Vantun Beta 2. VPN-клиент для Windows на базе Xray-core." width="1040"/>
   </picture>
@@ -19,24 +21,33 @@
 ## Как выглядит Vantun
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/screen-ru-dark.png"/>
-  <img src="docs/readme/screen-ru-glass.png" alt="Главный экран Vantun: слева список серверов, справа статус подключения, задержка и карточки проверенных сайтов." width="1024"/>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/frame-ru-dark.png"/>
+  <img src="docs/readme/frame-ru-glass.png" alt="Главный экран Vantun: слева список серверов, справа статус подключения, задержка и карточки проверенных сайтов." width="1024"/>
 </picture>
 
 Главный экран с демонстрационными серверами и результатами: [тёмная тема](docs/readme/screen-ru-dark.png) · [светлый Liquid Glass](docs/readme/screen-ru-glass.png).
 
 ## Что умеет клиент
 
-<table>
-<tr>
-<td width="50%" valign="top"><img src="docs/readme/card-sites-ru.svg" width="100%" alt="23 сервиса: + свои HTTPS-адреса"/><br/><strong>Проверка сайтов</strong><p>Выберите из 23 сервисов или добавьте до шести своих HTTPS-адресов. Нажмите карточку: Vantun объяснит ответ и подскажет, что попробовать.</p></td>
-<td width="50%" valign="top"><img src="docs/readme/card-ping-ru.svg" width="100%" alt="4 метода: GET / HEAD / TCP / ICMP"/><br/><strong>Четыре способа измерить пинг</strong><p>GET и HEAD проверяют путь через прокси. TCP и ICMP измеряют связь с самим узлом. Результаты разных методов не смешиваются.</p></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><img src="docs/readme/card-routes-ru.svg" width="100%" alt="5 профилей: Сравнение узлов"/><br/><strong>Подбор сервера</strong><p>Пять профилей оценки помогают сравнить узлы по задержке и стабильности. Можно исключить сервер из подбора, не удаляя его из списка.</p></td>
-<td width="50%" valign="top"><img src="docs/readme/card-subs-ru.svg" width="100%" alt="Подписки: Обновление из списка"/><br/><strong>Подписки и избранное</strong><p>Обновляйте выбранную подписку прямо из списка. Vantun запоминает группу и сортировку, а нужные серверы можно добавить в избранное.</p></td>
-</tr>
-</table>
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/readme/motion/card-sites-ru.svg"/><img src="docs/readme/card-sites-ru.svg" width="384" alt="23 сервиса: + свои HTTPS-адреса"/></picture>
+  <picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/readme/motion/card-ping-ru.svg"/><img src="docs/readme/card-ping-ru.svg" width="384" alt="4 метода: GET / HEAD / TCP / ICMP"/></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/readme/motion/card-routes-ru.svg"/><img src="docs/readme/card-routes-ru.svg" width="384" alt="5 профилей: Сравнение узлов"/></picture>
+  <picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/readme/motion/card-subs-ru.svg"/><img src="docs/readme/card-subs-ru.svg" width="384" alt="Подписки: Обновление из списка"/></picture>
+</p>
+
+<details>
+<summary><strong>Подробнее о возможностях</strong></summary>
+
+- **Проверка сайтов.** Выберите из 23 сервисов или добавьте до шести своих HTTPS-адресов. Нажмите карточку: Vantun объяснит ответ и подскажет, что попробовать.
+- **Четыре способа измерить пинг.** GET и HEAD проверяют путь через прокси. TCP и ICMP измеряют связь с самим узлом. Результаты разных методов не смешиваются.
+- **Подбор сервера.** Пять профилей оценки помогают сравнить узлы по задержке и стабильности. Можно исключить сервер из подбора, не удаляя его из списка.
+- **Подписки и избранное.** Обновляйте выбранную подписку прямо из списка. Vantun запоминает группу и сортировку, а нужные серверы можно добавить в избранное.
+
+</details>
 
 **Профили:** VLESS, VMess, Shadowsocks, Trojan, Hysteria2, SOCKS, HTTP и WireGuard.
 

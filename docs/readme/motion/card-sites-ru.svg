@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="132" viewBox="0 0 440 132" role="img" aria-labelledby="title desc">
+  <title id="title">23 сервиса</title><desc id="desc">+ свои HTTPS-адреса</desc>
+  <defs>
+    <linearGradient id="glass" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#3d6067"/><stop offset=".43" stop-color="#183138"/><stop offset="1" stop-color="#183138"/></linearGradient>
+    <linearGradient id="cardEdge" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#9fe6d7" stop-opacity=".83"/><stop offset=".48" stop-color="#9fe6d7" stop-opacity=".26"/><stop offset="1" stop-color="#9fe6d7" stop-opacity=".48"/></linearGradient>
+    <clipPath id="pill"><rect x="1.4" y="1.4" width="437.2" height="129.2" rx="32"/></clipPath>
+    <linearGradient id="sweep"><stop stop-color="#9fe6d7" stop-opacity="0"/><stop offset=".65" stop-color="#9fe6d7" stop-opacity=".42"/><stop offset="1" stop-color="#9fe6d7" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect x="1.4" y="1.4" width="437.2" height="129.2" rx="32" fill="url(#glass)" stroke="url(#cardEdge)" stroke-width="2"/>
+  <g clip-path="url(#pill)"><path d="M282 148c35-58 45-105 170-139" stroke="#9fe6d7" stroke-opacity=".07" stroke-width="24" fill="none"/><rect x="317" y="18" width="97" height="96" rx="33" fill="#9fe6d7" fill-opacity=".06" stroke="#9fe6d7" stroke-opacity=".18"/></g>
+  <g clip-path="url(#pill)"><g opacity="0"><animate attributeName="opacity" values="0;.38;.22;0" keyTimes="0;.35;.65;1" dur="2.45s" repeatCount="1" fill="freeze"/><g><animateTransform attributeName="transform" type="translate" from="280 0" to="568 0" calcMode="spline" keySplines=".33 .08 .42 .91" dur="2.45s" repeatCount="1" fill="freeze"/><path d="M0 -5h64l-76.32000000000001 154H-76.32000000000001z" fill="url(#sweep)"/></g></g></g>
+  <g font-family="Segoe UI,Arial,sans-serif"><text x="24" y="31" font-size="12" fill="#9fe6d7" font-weight="700" letter-spacing="1.6">СОСТОЯНИЕ САЙТОВ</text><text x="23" y="79" font-size="39" fill="#f6fafc" font-weight="700" letter-spacing="-.8">23 сервиса</text><text x="24" y="108" font-size="17" fill="#d1dfe7">+ свои HTTPS-адреса</text></g>
+  <g><animateTransform attributeName="transform" type="translate" values="0 3;0 -1;0 0" calcMode="spline" keySplines=".2 .65 .28 1;.38 0 .25 1" keyTimes="0;.7;1" begin="0.00s" dur="1.8s" repeatCount="1" fill="freeze"/><g transform="translate(326 30)" stroke="#9fe6d7" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="64" height="46" rx="8"/><path d="M9 24h62m-54-6h1m6 0h1m-7 15h7m6 0h7m-20 10h7"/><circle cx="61" cy="48" r="13" fill="#183138"/><path d="m55 48 4 4 7-8"/></g></g>
+</svg>

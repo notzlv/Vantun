@@ -2,6 +2,8 @@
 
 <h1 align="center">
   <picture>
+    <source media="(prefers-reduced-motion: no-preference) and (prefers-color-scheme: dark)" srcset="docs/readme/motion/hero-en-dark.svg"/>
+    <source media="(prefers-reduced-motion: no-preference) and (prefers-color-scheme: light)" srcset="docs/readme/motion/hero-en-light.svg"/>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-en-dark.svg"/>
     <img src="docs/readme/hero-en-light.svg" alt="Vantun Beta 2. A Windows VPN client powered by Xray-core." width="1040"/>
   </picture>
@@ -19,24 +21,33 @@ Import your own subscription or server link. Vantun shows which sites respond th
 ## A look at Vantun
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/screen-en-dark.png"/>
-  <img src="docs/readme/screen-en-glass.png" alt="Vantun dashboard: the server list is on the left; connection details, latency and service checks are on the right." width="1024"/>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/frame-en-dark.png"/>
+  <img src="docs/readme/frame-en-glass.png" alt="Vantun dashboard: the server list is on the left; connection details, latency and service checks are on the right." width="1024"/>
 </picture>
 
 The dashboard with sample servers and results: [dark theme](docs/readme/screen-en-dark.png) · [light Liquid Glass](docs/readme/screen-en-glass.png).
 
 ## What you can do
 
-<table>
-<tr>
-<td width="50%" valign="top"><img src="docs/readme/card-sites-en.svg" width="100%" alt="23 services: + custom HTTPS addresses"/><br/><strong>Check the sites you use</strong><p>Choose from 23 services or add up to six HTTPS addresses of your own. Select a card to see what the response means and what to try next.</p></td>
-<td width="50%" valign="top"><img src="docs/readme/card-ping-en.svg" width="100%" alt="4 methods: GET / HEAD / TCP / ICMP"/><br/><strong>Measure latency four ways</strong><p>GET and HEAD measure the route through your proxy. TCP and ICMP test the node itself. Each method keeps its own results.</p></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><img src="docs/readme/card-routes-en.svg" width="100%" alt="5 profiles: Compare your nodes"/><br/><strong>Compare servers</strong><p>Five quality profiles help you compare nodes by latency and stability. Exclude a server from recommendations without deleting it from your list.</p></td>
-<td width="50%" valign="top"><img src="docs/readme/card-subs-en.svg" width="100%" alt="Subscriptions: Refresh from the list"/><br/><strong>Manage subscriptions</strong><p>Refresh the selected subscription from the server list. Keep favorites close; Vantun remembers your group and sort order.</p></td>
-</tr>
-</table>
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/readme/motion/card-sites-en.svg"/><img src="docs/readme/card-sites-en.svg" width="384" alt="23 services: + custom HTTPS addresses"/></picture>
+  <picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/readme/motion/card-ping-en.svg"/><img src="docs/readme/card-ping-en.svg" width="384" alt="4 methods: GET / HEAD / TCP / ICMP"/></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/readme/motion/card-routes-en.svg"/><img src="docs/readme/card-routes-en.svg" width="384" alt="5 profiles: Compare your nodes"/></picture>
+  <picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/readme/motion/card-subs-en.svg"/><img src="docs/readme/card-subs-en.svg" width="384" alt="Subscriptions: Refresh from the list"/></picture>
+</p>
+
+<details>
+<summary><strong>Features in detail</strong></summary>
+
+- **Check the sites you use.** Choose from 23 services or add up to six HTTPS addresses of your own. Select a card to see what the response means and what to try next.
+- **Measure latency four ways.** GET and HEAD measure the route through your proxy. TCP and ICMP test the node itself. Each method keeps its own results.
+- **Compare servers.** Five quality profiles help you compare nodes by latency and stability. Exclude a server from recommendations without deleting it from your list.
+- **Manage subscriptions.** Refresh the selected subscription from the server list. Keep favorites close; Vantun remembers your group and sort order.
+
+</details>
 
 **Profiles:** VLESS, VMess, Shadowsocks, Trojan, Hysteria2, SOCKS, HTTP and WireGuard.
 

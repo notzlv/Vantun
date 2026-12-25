@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="440" height="116" viewBox="0 0 440 116" role="img" aria-labelledby="title desc"><title id="title">Subscriptions</title><desc id="desc">Refresh from the list</desc><rect x=".8" y=".8" width="438.4" height="114.4" rx="13" fill="#352d3d" stroke="#65536f" stroke-width="1.6"/><g font-family="Segoe UI,Arial,sans-serif"><text x="20" y="24" font-size="12" fill="#ebc4e9" font-weight="700" letter-spacing="1.7">SERVER LIBRARY</text><text x="19" y="65" font-size="37" fill="#f6fafc" font-weight="700" letter-spacing="-.8">Subscriptions</text><text x="20" y="94" font-size="17" fill="#cbd9e1">Refresh from the list</text></g><g transform="translate(332 22)" stroke="#ebc4e9" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17 15h43a7 7 0 0 1 7 7v30m-5-33h-2"/><rect x="9" y="23" width="48" height="37" rx="6"/><path d="M19 34h25m-25 9h14"/><path d="M46 54a11 11 0 0 1 18-6l2 2m0-7v8h-8" fill="#352d3d"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="132" viewBox="0 0 440 132" role="img" aria-labelledby="title desc">
+  <title id="title">Subscriptions</title><desc id="desc">Refresh from the list</desc>
+  <defs>
+    <linearGradient id="glass" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#65536f"/><stop offset=".43" stop-color="#352d3d"/><stop offset="1" stop-color="#352d3d"/></linearGradient>
+    <linearGradient id="cardEdge" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#ebc4e9" stop-opacity=".83"/><stop offset=".48" stop-color="#ebc4e9" stop-opacity=".26"/><stop offset="1" stop-color="#ebc4e9" stop-opacity=".48"/></linearGradient>
+    <clipPath id="pill"><rect x="1.4" y="1.4" width="437.2" height="129.2" rx="32"/></clipPath>
+    <linearGradient id="sweep"><stop stop-color="#ebc4e9" stop-opacity="0"/><stop offset=".65" stop-color="#ebc4e9" stop-opacity=".42"/><stop offset="1" stop-color="#ebc4e9" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect x="1.4" y="1.4" width="437.2" height="129.2" rx="32" fill="url(#glass)" stroke="url(#cardEdge)" stroke-width="2"/>
+  <g clip-path="url(#pill)"><path d="M282 148c35-58 45-105 170-139" stroke="#ebc4e9" stroke-opacity=".07" stroke-width="24" fill="none"/><rect x="317" y="18" width="97" height="96" rx="33" fill="#ebc4e9" fill-opacity=".06" stroke="#ebc4e9" stroke-opacity=".18"/></g>
+
+  <g font-family="Segoe UI,Arial,sans-serif"><text x="24" y="31" font-size="12" fill="#ebc4e9" font-weight="700" letter-spacing="1.6">SERVER LIBRARY</text><text x="23" y="79" font-size="39" fill="#f6fafc" font-weight="700" letter-spacing="-.8">Subscriptions</text><text x="24" y="108" font-size="17" fill="#d1dfe7">Refresh from the list</text></g>
+  <g><g transform="translate(326 30)" stroke="#ebc4e9" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17 15h43a7 7 0 0 1 7 7v30m-5-33h-2"/><rect x="9" y="23" width="48" height="37" rx="6"/><path d="M19 34h25m-25 9h14"/><path d="M46 54a11 11 0 0 1 18-6l2 2m0-7v8h-8" fill="#352d3d"/></g></g>
+</svg>
