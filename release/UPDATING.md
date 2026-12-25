@@ -3,7 +3,7 @@
 The Windows installer uses a stable AppId. A newer installer will replace the old program files and preserve settings in the existing user profile. The installer refuses to start replacing files while Vantun is running; close this app voluntarily before installing a newer version. It never stops the VPN itself. No configuration is shipped.
 
 For release X.Y.Z:
-1. Build with the audited SDK and runtime, passing the exact release version (including any prerelease suffix) to dotnet publish, e.g. `-p:Version=1.1.0-beta.2`. Never use the smoke-test build.
+1. Build with the audited SDK and runtime, passing the exact release version (including any prerelease suffix) to dotnet publish, e.g. `-p:Version=1.1.0-beta.3`. Never use the smoke-test build.
 2. Test the actual published binaries and dry-run representative Xray configs. Review dependency vulnerabilities; update source notices.
 3. Pass Inno Setup the numeric AppVersion, plus the matching display and artifact versions from ReleaseIdentity.ps1. Keep the AppId and stable config directory unchanged. Test a clean install and an upgrade in a separate environment.
 4. Publish the installer, matching SHA-256, source, changelog, and required third-party notices together. Sign with a trusted code-signing certificate if available. A checksum posted on the same channel is for integrity; it does not replace a trusted signature.
@@ -11,7 +11,7 @@ For release X.Y.Z:
 
 ## Numbered release candidates
 
-Pass the numeric version and channel separately, e.g. `-Version 1.1.0 -Channel beta.2` for tag `v1.1.0-beta.2`. The app's InformationalVersion and installer display version must both say `1.1.0-beta.2`; numeric PE/assembly versions stay `1.1.0.0`. Numbered pre-release installers include the suffix in the filename, so beta.1 cannot overwrite beta.2. Legacy, unnumbered channels keep their existing filenames. When building by hand rather than with Build-Release.ps1, pass DisplayVersion and ArtifactVersion to ISCC as well as numeric AppVersion.
+Pass the numeric version and channel separately, e.g. `-Version 1.1.0 -Channel beta.3` for tag `v1.1.0-beta.3`. The app's InformationalVersion and installer display version must both say `1.1.0-beta.3`; numeric PE/assembly versions stay `1.1.0.0`. Numbered pre-release installers include the suffix in the filename, so beta.2 cannot overwrite beta.3. Legacy, unnumbered channels keep their existing filenames. When building by hand rather than with Build-Release.ps1, pass DisplayVersion and ArtifactVersion to ISCC as well as numeric AppVersion.
 
 A stable installation receives only stable release notifications. To join early builds explicitly, install a pre-release from the official Releases page. Notifications still do not download or execute any update.
 ## Installation layout
