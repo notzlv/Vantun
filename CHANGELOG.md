@@ -2,6 +2,8 @@
 
 ## [1.1.0-beta.1]
 
+- Keep runtime components in the app subdirectory, with a launcher in the installation root and documentation together; preserve existing local data and recognize known legacy program files.
+
 - Redesigned adaptive dashboard, settings categories, native selection and scrollbar, short page/hover transitions, and an accurate session timer.
 - Liquid Glass, AMOLED, Material You, Graphite, Fjord and Terracotta palettes; system-dependent transparency and an opaque fallback.
 - Active-connection latency retesting, separate measurement modes, selectable site checks and smart quality profiles.

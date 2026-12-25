@@ -33,6 +33,7 @@
     <Compile Include="..\Helpers\AppVersion.cs" Link="Prod\Helpers\AppVersion.cs" />
     <Compile Include="..\Services\SecureLocalConfig.cs" Link="Prod\Services\SecureLocalConfig.cs" />
     <Compile Include="..\Services\LanAccessPolicy.cs" Link="Prod\Services\LanAccessPolicy.cs" />
+    <Compile Include="..\Services\InstallationLayout.cs" Link="Prod\Services\InstallationLayout.cs" />
     <Compile Include="..\Services\VantunReleaseSelector.cs" Link="Prod\Services\VantunReleaseSelector.cs" />
     <Compile Include="..\Models\UpdateInfo.cs" Link="Prod\Models\UpdateInfo.cs" />
     <Compile Include="..\Models\ServerRowProjection.cs" Link="Prod\Models\ServerRowProjection.cs" />

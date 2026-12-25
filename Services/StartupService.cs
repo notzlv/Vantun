@@ -67,7 +67,7 @@ namespace XrayUI.Services
             {
                 if (string.IsNullOrEmpty(_exePath))
                     throw new InvalidOperationException("Cannot resolve exe path.");
-                RegisterTaskXml();
+                RegisterTaskXml(InstallationLayout.StartupExecutable(_exePath));
             }
             else
             {
@@ -75,7 +75,7 @@ namespace XrayUI.Services
             }
         }
 
-        private static void RegisterTaskXml()
+        private static void RegisterTaskXml(string exePath)
         {
             IntPtr service = CreateAndConnectService();
             try
@@ -84,7 +84,7 @@ namespace XrayUI.Services
                 try
                 {
                     IntPtr registered = TaskFolderRegisterTask(
-                        folder, TaskName, BuildTaskXml(),
+                        folder, TaskName, BuildTaskXml(exePath),
                         TASK_CREATE_OR_UPDATE, TASK_LOGON_INTERACTIVE_TOKEN);
                     Release(registered);
                 }
@@ -240,11 +240,11 @@ namespace XrayUI.Services
 
         // ── Task XML ──────────────────────────────────────────────────────────
 
-        private static string BuildTaskXml()
+        private static string BuildTaskXml(string exePath)
         {
             var sid        = WindowsIdentity.GetCurrent().User?.Value ?? "";
-            var exe        = SecurityElement.Escape(_exePath);
-            var workingDir = SecurityElement.Escape(Path.GetDirectoryName(_exePath) ?? "");
+            var exe        = SecurityElement.Escape(exePath);
+            var workingDir = SecurityElement.Escape(Path.GetDirectoryName(exePath) ?? "");
 
             // ExecutionTimeLimit=PT0S avoids Windows' 72h default killing the app
             // on long-running sessions. The other two Settings defaults (battery
