@@ -36,6 +36,21 @@ internal sealed class ResetRangeCollection<T> : ObservableCollection<T> where T:
         IReadOnlyList<T> selected,Func<T,string> id)
     {
         if(selected.Count==0 && primary==null) return (null,[]);
+        // The common one-row case does not need three hash tables and a list.
+        // Scan visible order: the first replacement with the saved ID still wins.
+        if(selected.Count<=1)
+        {
+            var key=id(primary??selected[0]);
+            if(selected.Count==0 || primary==null || string.Equals(id(selected[0]),key,StringComparison.Ordinal))
+            {
+                for(int i=0;i<visible.Count;i++)
+                {
+                    var row=visible[i];
+                    if(string.Equals(id(row),key,StringComparison.Ordinal)) return (row,[row]);
+                }
+                return (null,[]);
+            }
+        }
         var needed=selected.Select(id).ToHashSet(StringComparer.Ordinal);
         if(primary!=null) needed.Add(id(primary));
         var found=new Dictionary<string,T>(StringComparer.Ordinal);

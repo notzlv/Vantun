@@ -57,7 +57,7 @@ public partial class App
             var ms=new List<double>();
             for(int i=0;i<11;i++)
             {
-                int before=colorEvents;
+                int before=colorEvents, hotkeysBefore=vm.Personalize.FormattedHotkeys;
                 long start=Stopwatch.GetTimestamp();
                 vm.ControlPanel.ShowPersonalizeCommand.Execute(null);
                 host.UpdateLayout(); await PerfLowTurn(host);host.UpdateLayout();
@@ -66,7 +66,12 @@ public partial class App
                     view.FindName("Search") is not TextBox{IsLoaded:true} || vm.PersonalizeVisibility!=Visibility.Visible)
                     throw new InvalidOperationException("Settings did not become ready.");
                 lines.Add($"open={i}; ready_ms={F(ready)}; protocol_notices={colorEvents-before}");
-                if(i!=0)ms.Add(ready);
+                if(i!=0)
+                {
+                    ms.Add(ready);
+                    if(vm.Personalize.FormattedHotkeys!=hotkeysBefore)
+                        throw new InvalidOperationException("Warm settings open reformatted unchanged hotkeys.");
+                }
                 vm.GoBackCommand.Execute(null);host.UpdateLayout();await PerfLowTurn(host);
                 if(view.Visibility!=Visibility.Collapsed)throw new InvalidOperationException("Back did not hide settings.");
             }
@@ -98,7 +103,37 @@ public partial class App
                 encoder.SetPixelData(Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8,Windows.Graphics.Imaging.BitmapAlphaMode.Premultiplied,(uint)bmp.PixelWidth,(uint)bmp.PixelHeight,96,96,pixels);
                 await encoder.FlushAsync();
             }
+            if(viewReady.SearchTextsBuilt!=0) throw new InvalidOperationException("Cold settings open constructed search-only metadata.");
             await VerifyTabRevealsAsync(host,home,viewReady,category,vm,pageReveal,lines);
+            var search=(TextBox)viewReady.FindName("Search");
+            search.Text="DNS"; await PerfLowTurn(host);
+            var built=viewReady.SearchTextsBuilt;
+            int expected=((StackPanel)viewReady.FindName("Sections")).Children.OfType<FrameworkElement>().Count(x=>x.Tag is string);
+            if(built!=expected || expected==0) throw new InvalidOperationException("Settings search index did not correspond to the XAML wrappers.");
+            int passes=viewReady.SettingsFilterPasses,writes=viewReady.SectionVisibilityWrites;
+            search.Text="  dns "; await PerfLowTurn(host);
+            if(viewReady.SettingsFilterPasses!=passes || viewReady.SectionVisibilityWrites!=writes)
+                throw new InvalidOperationException("Equivalent settings query updated layout.");
+            search.Text="unknown-fixture"; await PerfLowTurn(host);
+            writes=viewReady.SectionVisibilityWrites;
+            search.Text="another-unknown-fixture"; await PerfLowTurn(host);
+            if(viewReady.SectionVisibilityWrites!=writes || viewReady.SearchTextsBuilt!=built)
+                throw new InvalidOperationException("Warm search rebuilt unchanged section metadata or visibility.");
+            search.Text=""; await PerfLowTurn(host);
+            // Process-local fake shortcut only; do not register keys or persist user settings.
+            var previous=GlobalHotkeyStore.GetCombo(GlobalHotkeyStore.RestoreId);
+            int hotkeys=vm.Personalize.FormattedHotkeys;
+            try
+            {
+                uint testKey=previous.Vk==0x4b?0x4cu:0x4bu;
+                GlobalHotkeyStore.SetCombo(GlobalHotkeyStore.RestoreId,GlobalHotkeyStore.ModControl,testKey);
+                vm.Personalize.LoadFromStore();
+                if(vm.Personalize.FormattedHotkeys!=hotkeys+1 ||
+                    vm.Personalize.HotkeyRestoreDisplay!=GlobalHotkeyStore.FormatDisplay(GlobalHotkeyStore.ModControl,testKey))
+                    throw new InvalidOperationException("External hotkey change was not displayed on reload.");
+            }
+            finally { GlobalHotkeyStore.SetCombo(GlobalHotkeyStore.RestoreId,previous.Mods,previous.Vk);vm.Personalize.LoadFromStore(); }
+            lines.Add($"PASS settings work counters: cold search docs=0; lazy docs={built}; warm extra docs=0; equivalent query passes=0; unchanged result wrapper writes=0; ten warm opens extra hotkey formats=0; changed external combo refreshed.");
             await Frame(900,650,0,"settings-preview-wide.png");
             await Frame(365,650,1,"settings-preview-narrow.png");
             vm.ServerList.Dispose();

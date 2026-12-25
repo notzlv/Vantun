@@ -95,7 +95,7 @@ public sealed partial class PersonalizeControl
         _syncCategories=true;
         try { CategoryRail.SelectedIndex=CategoryPicker.SelectedIndex=_categoryIndex; }
         finally { _syncCategories=false; }
-        CategoryHeading.Text=CategoryItems[_categoryIndex].Label;
+        // FilterInterfaceSections owns the heading, including global search.
         LayoutCategories(ActualWidth);
     }
     private void CategoryChanged(object sender,SelectionChangedEventArgs e)

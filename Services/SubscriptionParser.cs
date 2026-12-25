@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using XrayUI.Models;
 
 namespace XrayUI.Services
@@ -12,7 +15,22 @@ namespace XrayUI.Services
     /// </summary>
     public static class SubscriptionParser
     {
-        public static List<ServerEntry> Parse(string raw, bool requireComplete = false)
+        // Never capture the subscription entry, UI collection or settings service here. Only the
+        // response string crosses threads; ServerEntry instances remain unbound until await returns.
+        private static readonly SemaphoreSlim ParseSlots = new(2,2);
+        internal static async Task<List<ServerEntry>> ParseDetachedAsync(string raw,CancellationToken ct=default)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (raw.Length < 32 * 1024) return ParseCore(raw,true,ct);
+            if (raw.Length > SubscriptionDownloadLimits.MaxBodyBytes) throw new InvalidDataException("Subscription too large.");
+            await ParseSlots.WaitAsync(ct).ConfigureAwait(false);
+            try { return await Task.Run(()=>ParseCore(raw,true,ct),ct).ConfigureAwait(false); }
+            finally { ParseSlots.Release(); }
+        }
+
+        public static List<ServerEntry> Parse(string raw, bool requireComplete = false) =>
+            ParseCore(raw,requireComplete,CancellationToken.None);
+        private static List<ServerEntry> ParseCore(string raw, bool requireComplete, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(raw))
                 return [];
@@ -25,8 +43,11 @@ namespace XrayUI.Services
                 throw new DamagedSubscriptionException();
             bool unexpectedLine = false;
             var entries = new List<ServerEntry>();
-            foreach (var line in text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            using var reader = new StringReader(text);
+            while (reader.ReadLine() is string line)
             {
+                ct.ThrowIfCancellationRequested();
+                if (line.Length == 0) continue;
                 var row = line.Trim();
                 var entry = NodeLinkParser.Parse(row);
                 if (requireComplete && entry == null && row.Length != 0 && !row.StartsWith("#") && !row.StartsWith(";") && !row.StartsWith("//"))
@@ -67,6 +88,7 @@ namespace XrayUI.Services
 
             if (entries.Count > SubscriptionDownloadLimits.MaxNodes)
                 throw new System.IO.InvalidDataException("Too many subscription nodes.");
+            ct.ThrowIfCancellationRequested();
             return entries;
         }
 

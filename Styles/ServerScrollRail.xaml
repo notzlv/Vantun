@@ -1,0 +1,86 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Only merged in ServersListView. Keep the ScrollViewer, range model, wheel,
+         keyboard, native RepeatButtons/Thumb and items virtualization; only paint the rail.
+         All hit rectangles stay fixed on hover, and all state changes are instantaneous. -->
+    <ControlTemplate x:Key="ServerRailArrowTemplate" TargetType="RepeatButton">
+        <Grid Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal"/>
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters><Setter Target="Plate.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}"/></VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters><Setter Target="Plate.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}"/></VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters><Setter Target="Mark.Opacity" Value="0.50"/></VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border x:Name="Plate" CornerRadius="5" Margin="1"/>
+            <ContentPresenter x:Name="Mark" Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+    </ControlTemplate>
+    <ControlTemplate x:Key="ServerRailPageTemplate" TargetType="RepeatButton">
+        <Grid Background="Transparent"/>
+    </ControlTemplate>
+    <ControlTemplate x:Key="ServerRailThumbTemplate" TargetType="Thumb">
+        <Grid Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal"/>
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters><Setter Target="ThumbInk.Background" Value="{ThemeResource TextFillColorPrimaryBrush}"/></VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters><Setter Target="ThumbInk.Background" Value="{ThemeResource AccentTextFillColorPrimaryBrush}"/></VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters><Setter Target="ThumbInk.Background" Value="{ThemeResource TextFillColorDisabledBrush}"/></VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border x:Name="ThumbInk" CornerRadius="4" Width="8" Margin="0,2"
+                    Background="{ThemeResource TextFillColorSecondaryBrush}"/>
+        </Grid>
+    </ControlTemplate>
+    <Style x:Key="ServerVerticalRailStyle" TargetType="ScrollBar" BasedOn="{StaticResource DefaultScrollBarStyle}">
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="MinWidth" Value="24"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Grid x:Name="Root" Background="Transparent">
+                        <Grid x:Name="VerticalRoot" RowDefinitions="Auto,Auto,Auto,*,Auto" Background="Transparent">
+                            <Border Grid.RowSpan="5" CornerRadius="8" Margin="2,0"
+                                    Background="{ThemeResource SubtleFillColorSecondaryBrush}" IsHitTestVisible="False"/>
+                            <RepeatButton x:Name="VerticalSmallDecrease" Grid.Row="0" Width="24" Height="26"
+                                          IsTabStop="False" AllowFocusOnInteraction="False" Interval="60"
+                                          Template="{StaticResource ServerRailArrowTemplate}">
+                                <FontIcon x:Name="ServerArrowUp" FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE70E;"
+                                          FontSize="14" Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                          AutomationProperties.AccessibilityView="Raw"/>
+                            </RepeatButton>
+                            <RepeatButton x:Name="VerticalLargeDecrease" Grid.Row="1" Height="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsTabStop="False"
+                                          AllowFocusOnInteraction="False" Interval="60" Template="{StaticResource ServerRailPageTemplate}"/>
+                            <Thumb x:Name="VerticalThumb" Grid.Row="2" Width="24" MinHeight="36"
+                                   AutomationProperties.AccessibilityView="Raw" Template="{StaticResource ServerRailThumbTemplate}"/>
+                            <RepeatButton x:Name="VerticalLargeIncrease" Grid.Row="3" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsTabStop="False"
+                                          AllowFocusOnInteraction="False" Interval="60" Template="{StaticResource ServerRailPageTemplate}"/>
+                            <RepeatButton x:Name="VerticalSmallIncrease" Grid.Row="4" Width="24" Height="26"
+                                          IsTabStop="False" AllowFocusOnInteraction="False" Interval="60"
+                                          Template="{StaticResource ServerRailArrowTemplate}">
+                                <FontIcon x:Name="ServerArrowDown" FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE70D;"
+                                          FontSize="14" Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                          AutomationProperties.AccessibilityView="Raw"/>
+                            </RepeatButton>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

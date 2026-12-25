@@ -235,7 +235,20 @@ try {
     if(protectedServers.Contains("synthetic-server")) throw new Exception("Plaintext server data leaked");
     var restoredServers=Read("ReadServers",protectedServers);
     if(restoredServers.Item2 || !JsonNode.DeepEquals(JsonNode.Parse(servers),JsonNode.Parse(restoredServers.Item1))) throw new Exception("Servers roundtrip failed");
-    Console.WriteLine("OK trimmed DPAPI servers roundtrip");passed++;
+    // Use the exact compact source-generated metadata used for real server saves. Mutating a
+    // synthetic row after capture must not change the queued snapshot; no runtime-only fields.
+    var compact=(System.Text.Json.Serialization.Metadata.JsonTypeInfo)asm.GetType("XrayUI.Services.AppJsonSerializerContext",true)!.GetProperty("CompactServers",BindingFlags.NonPublic|BindingFlags.Static)!.GetValue(null)!;
+    var rows=(System.Collections.IList)Activator.CreateInstance(compact.Type)!;
+    var fixture=Node("socks"); rows.Add(fixture);
+    string snap=JsonSerializer.Serialize(rows,compact);
+    Set(fixture,"Name","edited-after-capture");
+    var protectedSnap=Protect("ProtectServers",snap);
+    var restoredSnap=Read("ReadServers",protectedSnap);
+    var round=JsonNode.Parse(restoredSnap.Item1)![0]!;
+    if(snap.Contains('\n') || protectedSnap.Contains("synthetic-test-secret") || restoredSnap.Item2 ||
+        round["Name"]?.GetValue<string>()!="SYNTHETIC-socks" || round["Password"]?.GetValue<string>()!="synthetic-test-secret" ||
+        round["IsActive"]!=null || round["LatencyMs"]!=null) throw new Exception("Compact staged server snapshot failed");
+    Console.WriteLine("OK trimmed DPAPI servers roundtrip and independent compact staged snapshot");passed++;
 } catch(Exception e){Console.WriteLine("FAIL trimmed DPAPI: "+(e.InnerException?.Message??e.Message));failed++;}
 Console.WriteLine($"Passed={passed} Failed={failed}");
 return failed==0 ? 0 : 1;

@@ -18,6 +18,7 @@ public partial class App
         var rows=Enumerable.Range(0,120).Select(i=>new ServerEntry{Id=$"demo-{i}",Name=$"Row {i:D3}",
             Protocol="socks",Host="example.invalid",Port=1080,LatencyMs=i<118?120-i:i==118?-1:null}).ToArray();
         vm.SeedPerformanceFixture(rows);
+        vm.SelectedServer=rows[80]; // persisted selection is intentionally far below the first page
         var view=new ServerListControl{ViewModel=vm,IsHitTestVisible=false};
         host.Children.Clear();host.RowDefinitions.Clear();host.Children.Add(view);
         var list=(ListView)view.FindName("ServersListView");
@@ -32,6 +33,7 @@ public partial class App
             }
         }
         await Settle();
+        await VerifyServerListPositionAsync(view,list,rows,Settle,log);
         await VerifyRowSelectionFramesAsync(host, view, list, rows, Settle, log);
         vm.SelectedServer=rows[48];await Settle();
         list.SelectedItems.Add(rows[50]);list.ScrollIntoView(rows[48],ScrollIntoViewAlignment.Leading);await Settle();

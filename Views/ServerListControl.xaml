@@ -291,6 +291,8 @@
         <Grid Grid.Row="4">
         <ListView
                   x:Name="ServersListView"
+                  Padding="0,0,28,8" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  views:ServerScrollRail.Enabled="True"
                   Margin="0,8,0,0"
                   ItemsSource="{x:Bind ViewModel.VisibleServers, Mode=OneWay}"
                   SelectedItem="{x:Bind ViewModel.ListSelection, Mode=TwoWay}"
@@ -306,7 +308,12 @@
             <ListView.Resources>
                 <!-- The same native presenter paints hover, selection and keyboard focus.
                      Do not draw a second card in the padded content area. -->
-                <CornerRadius x:Key="ListViewItemCornerRadius">8</CornerRadius>
+                <ResourceDictionary>
+                    <ResourceDictionary.MergedDictionaries>
+                        <ResourceDictionary Source="ms-appx:///Styles/ServerScrollRail.xaml" />
+                    </ResourceDictionary.MergedDictionaries>
+                    <CornerRadius x:Key="ListViewItemCornerRadius">8</CornerRadius>
+                </ResourceDictionary>
             </ListView.Resources>
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">

@@ -52,6 +52,7 @@ namespace XrayUI.Views
             {
                 ViewModel.SelectedServer = server;
                 sender.Text = server.Name;
+                QueueExplicitReveal(server);
             }
         }
 
@@ -60,6 +61,7 @@ namespace XrayUI.Views
             if (args.ChosenSuggestion is ServerEntry chosenServer && ViewModel.VisibleServers.Contains(chosenServer))
             {
                 ViewModel.SelectedServer = chosenServer;
+                QueueExplicitReveal(chosenServer);
                 return;
             }
 
@@ -77,119 +79,13 @@ namespace XrayUI.Views
             {
                 ViewModel.SelectedServer = match;
                 sender.Text = match.Name;
+                QueueExplicitReveal(match);
             }
         }
 
         private async void ServersListView_DragItemsCompleted(ListViewBase sender, DragItemsCompletedEventArgs args)
         {
             await ViewModel.SaveOrderAsync();
-        }
-
-        private bool _initialScrollDone;
-
-        private void ServersListView_Loaded(object sender, RoutedEventArgs e)
-        {
-            ViewModel.RevealSelectionRequested -= OnRevealSelectionRequested;
-            ViewModel.RevealSelectionRequested += OnRevealSelectionRequested;
-            ViewModel.VisibleResetStarting -= CaptureVisibleAnchor;
-            ViewModel.VisibleResetStarting += CaptureVisibleAnchor;
-            ViewModel.VisibleResetFinished -= RestoreVisibleList;
-            ViewModel.VisibleResetFinished += RestoreVisibleList;
-            Unloaded -= OnControlUnloaded;
-            Unloaded += OnControlUnloaded;
-            QueueInitialScroll();
-        }
-
-        private void OnControlUnloaded(object sender, RoutedEventArgs e)
-        {
-            ViewModel.RevealSelectionRequested -= OnRevealSelectionRequested;
-            ViewModel.VisibleResetStarting -= CaptureVisibleAnchor;
-            ViewModel.VisibleResetFinished -= RestoreVisibleList;
-            ++_visibleResetVersion;
-            _visibleAnchor=null;
-        }
-
-        private int _visibleResetVersion;
-        private string? _visibleAnchor;
-        private int _visibleAnchorIndex;
-        private void CaptureVisibleAnchor()
-        {
-            ++_visibleResetVersion;
-            _visibleAnchor=null;
-            if(ServersListView.ItemsPanelRoot is not ItemsStackPanel panel) return;
-            int i=panel.FirstVisibleIndex;
-            if(!_initialScrollDone && i<=0) return; // do not supersede startup reveal, but preserve manual scrolling without selection
-            if(i>=0 && i<ServersListView.Items.Count && ServersListView.Items[i] is ServerEntry anchor)
-            {
-                _visibleAnchor=anchor.Id; _visibleAnchorIndex=i;
-            }
-        }
-
-        private void RestoreVisibleList(System.Collections.Generic.IReadOnlyList<ServerEntry> kept)
-        {
-            var list=ServersListView;
-            if(kept.Count<=1) list.SelectedItem=kept.Count==0?null:kept[0];
-            else
-            {
-                list.SelectedItems.Clear();
-                // First item is the retained primary row; the rest are the prior multi-selection.
-                foreach(var row in kept) list.SelectedItems.Add(row);
-            }
-            var id=_visibleAnchor;_visibleAnchor=null;
-            if(id==null || list.Items.Count==0) return;
-            // Do not scroll on a no-op or when the viewport's first row did not actually move.
-            if(_visibleAnchorIndex<list.Items.Count && list.Items[_visibleAnchorIndex] is ServerEntry current && current.Id==id &&
-                list.ItemsPanelRoot is ItemsStackPanel panel && panel.FirstVisibleIndex==_visibleAnchorIndex) return;
-            var anchor=ViewModel.VisibleServers.FirstOrDefault(s=>s.Id==id);
-            if(anchor==null) return; // filtered/deleted: let the list choose a valid new viewport
-            var generation=_visibleResetVersion;
-            list.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,()=>
-            {
-                if(generation==_visibleResetVersion && list.IsLoaded)
-                    list.ScrollIntoView(anchor,ScrollIntoViewAlignment.Leading);
-            });
-        }
-
-        private void OnRevealSelectionRequested(object? sender, EventArgs e)
-        {
-            _initialScrollDone = false;
-            QueueInitialScroll();
-        }
-
-        private void ServersListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if(ViewModel==null || ViewModel.IsResettingVisible) return;
-            QueueInitialScroll();
-            ViewModel.SetSelectedServers(ServersListView.SelectedItems.OfType<ServerEntry>().ToArray());
-        }
-
-        private void QueueInitialScroll()
-        {
-            if (_initialScrollDone || ServersListView.SelectedItem is null)
-                return;
-
-            ServersListView.DispatcherQueue.TryEnqueue(
-                DispatcherQueuePriority.Low,
-                () =>
-                {
-                    // Startup can restore the selection before the virtualized list has
-                    // completed its first layout pass (more likely with Native AOT's
-                    // faster startup), where ScrollIntoView silently no-ops. Bail without
-                    // consuming the one-time scroll until the control is loaded and the
-                    // current item is known — the next Loaded/SelectionChanged retries.
-                    if (_initialScrollDone ||
-                        !ServersListView.IsLoaded ||
-                        ServersListView.SelectedItem is not { } selectedItem)
-                    {
-                        return;
-                    }
-
-                    ServersListView.UpdateLayout();
-                    ServersListView.ScrollIntoView(
-                        selectedItem,
-                        ScrollIntoViewAlignment.Leading);
-                    _initialScrollDone = true;
-                });
         }
 
         private void ActiveBadge_SizeChanged(object sender, SizeChangedEventArgs e)

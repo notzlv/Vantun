@@ -22,22 +22,24 @@ internal static class SubscriptionDownloadLimits
     {
         if (content.Headers.ContentLength is > MaxBodyBytes)
             throw new InvalidDataException("Subscription too large.");
-        using var stream = await content.ReadAsStreamAsync(ct);
+        using var stream = await content.ReadAsStreamAsync(ct).ConfigureAwait(false);
         using var output = new MemoryStream();
         var buffer = new byte[16384];
         while (true)
         {
-            var n = await stream.ReadAsync(buffer.AsMemory(), ct);
+            var n = await stream.ReadAsync(buffer.AsMemory(), ct).ConfigureAwait(false);
             if (n == 0) break;
             if (output.Length + n > MaxBodyBytes)
                 throw new InvalidDataException("Subscription too large.");
-            await output.WriteAsync(buffer.AsMemory(0, n), ct);
+            output.Write(buffer,0,n); // MemoryStream only; no disk or network IO.
         }
         if (content.Headers.ContentLength is long expected && output.Length != expected)
             throw new DamagedSubscriptionException();
-        using var bounded = new ByteArrayContent(output.ToArray());
+        // Reuse this owned stream's buffer with its exact logical length. Preserve HttpContent's
+        // BOM/charset semantics without allocating another entire response-sized array.
+        using var bounded = new ByteArrayContent(output.GetBuffer(),0,checked((int)output.Length));
         bounded.Headers.ContentType = content.Headers.ContentType;
-        return await bounded.ReadAsStringAsync(ct);
+        return await bounded.ReadAsStringAsync(ct).ConfigureAwait(false);
     }
 
     // Only the explicit manual server editor may opt out of certificate verification.

@@ -371,9 +371,22 @@ namespace XrayUI.ViewModels
         /// <summary>Resets the given hotkey back to unset. See <see cref="SetHotkey"/>.</summary>
         public void ClearHotkey(int id) => SetHotkey(id, 0, 0);
 
+        // A shortcut label depends on its stored pair and the fixed process locale.
+        // Re-read pairs on every visit, but format only values that actually changed.
+        private readonly (uint Mods,uint Vk)?[] _displayedCombos = new (uint,uint)?[3];
+#if ZLV_SMOKE_TEST
+        internal int FormattedHotkeys {get;private set;}
+#endif
         private void RefreshDisplay(int id)
         {
+            int index=id switch {GlobalHotkeyStore.ToggleId=>0,GlobalHotkeyStore.RestoreId=>1,GlobalHotkeyStore.RoutingId=>2,_=>-1};
+            if(index<0) return;
             var (mods, vk) = GlobalHotkeyStore.GetCombo(id);
+            if(_displayedCombos[index] is {} previous && previous==(mods,vk)) return;
+            _displayedCombos[index]=(mods,vk);
+#if ZLV_SMOKE_TEST
+            FormattedHotkeys++;
+#endif
             var text = GlobalHotkeyStore.FormatDisplay(mods, vk);
             var isSet = !string.IsNullOrEmpty(text);
             var display = isSet ? text : L.Personalize_HotkeyNotSet;

@@ -40,6 +40,10 @@ internal partial class AppJsonSerializerContext : JsonSerializerContext
         });
 
     public static JsonSerializerOptions WriteReadable => _writeReadable.Value;
+    // The server array lives inside an opaque DPAPI envelope; whitespace provides no readability.
+    private static readonly Lazy<JsonSerializerOptions> _compactServerWrite = new(() =>
+        new JsonSerializerOptions(WriteReadable) { WriteIndented = false });
+    internal static JsonTypeInfo<List<ServerEntry>> CompactServers => _compactServerWrite.Value.GetTypeInfo<List<ServerEntry>>();
 
     public static JsonTypeInfo<T> Readable<T>() =>
         WriteReadable.GetTypeInfo<T>();

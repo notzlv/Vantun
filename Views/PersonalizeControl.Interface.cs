@@ -46,37 +46,85 @@ public sealed partial class PersonalizeControl
         }
         finally { _syncingInterfaceControls=false; }
     }
+    // Cache the fixed wrappers, not the deferred editor bodies. Loc resolves text in
+    // the process locale; changing the language already requires restarting the app.
+    private sealed class FilterSection(FrameworkElement wrapper, string key)
+    {
+        internal readonly FrameworkElement Wrapper=wrapper;
+        internal readonly string Key=key, Category=SettingsSearch.CategoryOf(key);
+        internal readonly bool Basic=SettingsSearch.IsBasic(key);
+        internal string? SearchText, AdvancedTitle;
+        internal bool? Visible;
+    }
+    private readonly List<FilterSection> _filterSections=[];
+    private (string Query,string Category,bool Advanced)? _lastFilter;
+    private string? _resultsHeading;
+#if ZLV_SMOKE_TEST
+    internal int SearchTextsBuilt {get;private set;}
+    internal int SettingsFilterPasses {get;private set;}
+    internal int SectionVisibilityWrites {get;private set;}
+#endif
     private void FilterInterfaceSections()
     {
         if(Sections==null || Search==null || ViewModel==null)return;
         var query=Search.Text.Trim();
-        bool searching=query.Length!=0;
+        bool searching=query.Length!=0, advanced=ViewModel.AdvancedSettings;
         var category=CategoryItems[_categoryIndex];
+        if(_lastFilter is {} last && last.Category==category.Key && last.Advanced==advanced &&
+            string.Equals(last.Query,query,StringComparison.OrdinalIgnoreCase)) return;
+        bool modeChanged=_lastFilter?.Advanced!=advanced;
+        _lastFilter=(query,category.Key,advanced);
+        if(_filterSections.Count==0)
+            foreach(var element in Sections.Children)
+                if(element is FrameworkElement { Tag:string key } section) _filterSections.Add(new(section,key));
+        var terms=searching?SettingsSearch.Tokenize(query):Array.Empty<string>();
         SearchScopeHint.Visibility=searching?Visibility.Visible:Visibility.Collapsed;
-        CategoryHeading.Text=searching?Loc.GetString("SettingsCategory_Results"):category.Label;
+        CategoryHeading.Text=searching?(_resultsHeading??=Loc.GetString("SettingsCategory_Results")):category.Label;
+#if ZLV_SMOKE_TEST
+        SettingsFilterPasses++;
+#endif
         int visible=0;
-        var advanced=new List<string>();
-        foreach(var element in Sections.Children)
+        List<string>? advancedMatches=null;
+        foreach(var item in _filterSections)
         {
-            if(element is not FrameworkElement { Tag: string key } section)continue;
-            string group=SettingsSearch.CategoryOf(key);
-            var state=searching
-                ? SettingsSearch.Classify(key,Loc.GetString("Search_"+key)+" "+Loc.GetString("SettingsCategory_"+group),query,ViewModel.AdvancedSettings)
-                : group==category.Key && (ViewModel.AdvancedSettings || SettingsSearch.IsBasic(key))
-                    ? SettingsSectionState.Visible : SettingsSectionState.Hidden;
-            Deferred.Update(key,state==SettingsSectionState.Visible,ViewModel.AdvancedSettings);
-            section.Visibility=state==SettingsSectionState.Visible?Visibility.Visible:Visibility.Collapsed;
-            if(state==SettingsSectionState.Visible) visible++;
-            if(state==SettingsSectionState.AdvancedMatch)
+            bool matches=item.Category==category.Key;
+            if(searching)
             {
-                string name=Loc.GetString("SettingsMode_Section"+key);
-                advanced.Add(string.IsNullOrEmpty(name)?key:name);
+                if(item.SearchText==null)
+                {
+                    var group=Array.Find(CategoryItems, g=>g.Key==item.Category)!;
+                    item.SearchText=Loc.GetString("Search_"+item.Key)+" "+group.Label;
+#if ZLV_SMOKE_TEST
+                    SearchTextsBuilt++;
+#endif
+                }
+                matches=SettingsSearch.Matches(item.SearchText,terms);
+            }
+            bool show=matches && (advanced || item.Basic);
+            if(show) visible++;
+            if(searching && matches && !show)
+            {
+                item.AdvancedTitle??=Loc.GetString("SettingsMode_Section"+item.Key);
+                (advancedMatches??=[]).Add(string.IsNullOrEmpty(item.AdvancedTitle)?item.Key:item.AdvancedTitle);
+            }
+            if(item.Visible!=show || modeChanged) Deferred.Update(item.Key,show,advanced);
+            if(item.Visible!=show)
+            {
+                var v=show?Visibility.Visible:Visibility.Collapsed;
+                if(item.Wrapper.Visibility!=v)
+                {
+                    item.Wrapper.Visibility=v;
+#if ZLV_SMOKE_TEST
+                    SectionVisibilityWrites++;
+#endif
+                }
+                item.Visible=show;
             }
         }
-        AdvancedMatches.Visibility=advanced.Count==0?Visibility.Collapsed:Visibility.Visible;
-        AdvancedMatchesText.Text=advanced.Count==0?"":Loc.Format("SettingsMode_FoundAdvanced",string.Join(", ",advanced));
-        NoMatches.Visibility=visible==0 && advanced.Count==0?Visibility.Visible:Visibility.Collapsed;
-        SettingsScroller.ScrollTo(0,0);
+        AdvancedMatches.Visibility=advancedMatches==null?Visibility.Collapsed:Visibility.Visible;
+        AdvancedMatchesText.Text=advancedMatches==null?"":Loc.Format("SettingsMode_FoundAdvanced",string.Join(", ",advancedMatches));
+        NoMatches.Visibility=visible==0 && advancedMatches==null?Visibility.Visible:Visibility.Collapsed;
+        if(SettingsScroller.VerticalOffset!=0 || SettingsScroller.HorizontalOffset!=0) SettingsScroller.ScrollTo(0,0);
     }
     private async Task CommitInterfaceControlAsync(bool? advanced=null,bool? reduceMotion=null)
     {

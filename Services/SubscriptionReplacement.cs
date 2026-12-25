@@ -28,36 +28,11 @@ internal static class SubscriptionReplacement
         if (fresh.Count == 0) throw new DamagedSubscriptionException();
         foreach (var node in fresh) SubscriptionParser.ValidateNode(node);
 
-        var named = previous.GroupBy(s => (Key(s),s.Name)).ToDictionary(g => g.Key,g => new Queue<ServerEntry>(g));
-        var byEndpoint = previous.GroupBy(Key).ToDictionary(g => g.Key,g => new Queue<ServerEntry>(g));
-        var assigned = new HashSet<ServerEntry>();
-        var old = new ServerEntry?[fresh.Count];
-        // Reserve named matches first, so an earlier renamed alias cannot steal the ID
-        // or favourite of a later exact match when a provider reorders identical endpoints.
-        for (int i=0;i<fresh.Count;i++)
-            if (named.TryGetValue((Key(fresh[i]),fresh[i].Name),out var q) && q.TryDequeue(out var s))
-            {
-                old[i]=s; assigned.Add(s);
-            }
-        // A provider can rotate a password/transport setting without changing its named endpoint.
-        // Only use this weaker identity when the name+endpoint is unique on BOTH sides,
-        // after all exact identities have been assigned. Never guess from the name alone.
-        static (string,string,int,string) Label(ServerEntry s) => (Fold(s.Protocol),Fold(s.Host),s.Port,s.Name);
-        var oldLabels=previous.GroupBy(Label).Where(g=>g.Count()==1).ToDictionary(g=>g.Key,g=>g.Single());
-        var newLabels=fresh.GroupBy(Label).Where(g=>g.Count()==1).Select(g=>g.Key).ToHashSet();
-        for (int i=0;i<fresh.Count;i++)
-        {
-            var node=fresh[i];
-            if (old[i] == null && byEndpoint.TryGetValue(Key(node),out var q))
-                while (q.TryDequeue(out var candidate))
-                    if (assigned.Add(candidate)) { old[i]=candidate; break; }
-        }
+        var old=Match(previous,fresh);
         var ids = new HashSet<string>(StringComparer.Ordinal);
         for (int i=0;i<fresh.Count;i++)
         {
             var node=fresh[i];
-            if (old[i] == null && !string.IsNullOrWhiteSpace(node.Name) && newLabels.Contains(Label(node))
-                && oldLabels.TryGetValue(Label(node),out var unique) && assigned.Add(unique)) old[i]=unique;
             if (old[i] is not { } match) continue;
             if (!string.IsNullOrWhiteSpace(match.Id) && ids.Add(match.Id))
                 node.Id=match.Id;
@@ -74,5 +49,54 @@ internal static class SubscriptionReplacement
                 fresh[i]=live;
             }
         apply(fresh);
+    }
+
+    private static ServerEntry?[] Match(IReadOnlyList<ServerEntry> previous,List<ServerEntry> fresh)
+    {
+        var old=new ServerEntry?[fresh.Count];
+        // Same named endpoint in the same slot is the existing exact-match pass in FIFO
+        // order, including duplicate aliases. If *any* slot differs, use the full matcher.
+        if(previous.Count==0) return old;
+        if(previous.Count==fresh.Count)
+        {
+            int i=0;
+            while(i<fresh.Count && previous[i].Name==fresh[i].Name && Key(previous[i])==Key(fresh[i]))
+                i++;
+            if(i==fresh.Count) { for(i=0;i<fresh.Count;i++) old[i]=previous[i]; return old; }
+        }
+        var named = previous.GroupBy(s => (Key(s),s.Name)).ToDictionary(g => g.Key,g => new Queue<ServerEntry>(g));
+        int exactMatches=0;
+        var assigned = new HashSet<ServerEntry>();
+
+        // Reserve named matches first, so an earlier renamed alias cannot steal the ID
+        // or favourite of a later exact match when a provider reorders identical endpoints.
+        for (int i=0;i<fresh.Count;i++)
+            if (named.TryGetValue((Key(fresh[i]),fresh[i].Name),out var q) && q.TryDequeue(out var s))
+            {
+                old[i]=s; assigned.Add(s); exactMatches++;
+            }
+        if(exactMatches==fresh.Count) return old;
+        var byEndpoint = previous.GroupBy(Key).ToDictionary(g => g.Key,g => new Queue<ServerEntry>(g));
+        // A provider can rotate a password/transport setting without changing its named endpoint.
+        // Only use this weaker identity when the name+endpoint is unique on BOTH sides,
+        // after all exact identities have been assigned. Never guess from the name alone.
+        static (string,string,int,string) Label(ServerEntry s) => (Fold(s.Protocol),Fold(s.Host),s.Port,s.Name);
+        var oldLabels=previous.GroupBy(Label).Where(g=>g.Count()==1).ToDictionary(g=>g.Key,g=>g.Single());
+        var newLabels=fresh.GroupBy(Label).Where(g=>g.Count()==1).Select(g=>g.Key).ToHashSet();
+        for (int i=0;i<fresh.Count;i++)
+        {
+            var node=fresh[i];
+            if (old[i] == null && byEndpoint.TryGetValue(Key(node),out var q))
+                while (q.TryDequeue(out var candidate))
+                    if (assigned.Add(candidate)) { old[i]=candidate; break; }
+        }
+
+        for (int i=0;i<fresh.Count;i++)
+        {
+            var node=fresh[i];
+            if (old[i] == null && !string.IsNullOrWhiteSpace(node.Name) && newLabels.Contains(Label(node))
+                && oldLabels.TryGetValue(Label(node),out var unique) && assigned.Add(unique)) old[i]=unique;
+        }
+        return old;
     }
 }

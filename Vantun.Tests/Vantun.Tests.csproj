@@ -35,6 +35,7 @@
     <Compile Include="..\Services\LanAccessPolicy.cs" Link="Prod\Services\LanAccessPolicy.cs" />
     <Compile Include="..\Services\VantunReleaseSelector.cs" Link="Prod\Services\VantunReleaseSelector.cs" />
     <Compile Include="..\Models\UpdateInfo.cs" Link="Prod\Models\UpdateInfo.cs" />
+    <Compile Include="..\Models\ServerRowProjection.cs" Link="Prod\Models\ServerRowProjection.cs" />
     <Compile Include="..\Models\ResetRangeCollection.cs" Link="Prod\Models\ResetRangeCollection.cs" />
     <Compile Include="..\Models\ClientPreferences.cs" Link="Prod\Models\ClientPreferences.cs" />
     <Compile Include="..\Models\LatencyCache.cs" Link="Prod\Models\LatencyCache.cs" />

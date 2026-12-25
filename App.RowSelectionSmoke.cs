@@ -83,8 +83,7 @@ public partial class App
             host.RequestedTheme=ElementTheme.Dark;
             host.Background=new SolidColorBrush(Windows.UI.Color.FromArgb(255,32,32,32));
             rows[0].IsActive=true;
-            // Exercise the real one-shot startup reveal before sampling. The first
-            // selection intentionally scrolls to the leading edge, independently of hover.
+            // Exercise native selection before sampling the first two realized rows.
             view.ViewModel.SelectedServer=rows[0];await settle();
             view.ViewModel.SelectedServer=null;list.SelectedItems.Clear();await settle();
             var idle=Row(1);var active=Row(0);

@@ -34,17 +34,21 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $archive = Join-Path $env:RUNNER_TEMP 'Xray-windows-64.zip'
-          Invoke-WebRequest 'https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-windows-64.zip' -OutFile $archive
+          $manifest = Get-Content -LiteralPath release/xray-payload.json -Raw | ConvertFrom-Json
+          Invoke-WebRequest $manifest.archiveUrl -OutFile $archive
           $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($actual -ne '911102b2e68f91e38c44a54081657c25c586a1f4119a809b68e24c2e382a369d') { throw 'Xray archive SHA256 mismatch' }
+          if ($actual -ne $manifest.archiveSha256) { throw 'Xray archive SHA256 mismatch' }
           $payload = Join-Path $env:RUNNER_TEMP 'vantun-xray'
           Expand-Archive $archive -DestinationPath $payload
           New-Item -ItemType Directory -Force Assets/engine, Assets/rules | Out-Null
           Copy-Item "$payload/xray.exe", "$payload/wintun.dll" Assets/engine
           Copy-Item "$payload/geoip.dat", "$payload/geosite.dat" Assets/rules
+          ./release/Test-ReleasePayloadFixture.ps1 -KnownGoodRoot .
       - name: Build Windows x64 application
         shell: pwsh
         run: dotnet publish Vantun.csproj -c Release -r win-x64 -p:Platform=x64 -p:PublishAot=false -p:PublishTrimmed=true -p:WindowsAppSDKSelfContained=true -p:SelfContained=true -p:BuildingForCI=true -p:ZlvSmokeTest=false -p:DebugType=none -p:DebugSymbols=false -o bin/ci-publish
       - name: Validate generated Xray configurations (no live connection)
         shell: pwsh
-        run: dotnet run --project release/probe/Probe.csproj -c Release -- bin/ci-publish
+        run: |
+          ./release/Test-ReleasePayload.ps1 -Root bin/ci-publish -Published
+          dotnet run --project release/probe/Probe.csproj -c Release -- bin/ci-publish

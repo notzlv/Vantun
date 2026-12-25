@@ -162,6 +162,7 @@ namespace XrayUI.ViewModels
         private bool _scheduledRefreshRunning;
 
         public ObservableCollection<ServerGroupChip> GroupChips { get; } = new();
+        private readonly ServerRowProjection _rowProjection = new();
         private readonly ResetRangeCollection<ServerEntry> _visible = new();
         public ObservableCollection<ServerEntry> VisibleServers => _visible;
         internal bool IsResettingVisible { get; private set; }
@@ -217,6 +218,7 @@ namespace XrayUI.ViewModels
 
         partial void OnServersChanging(ObservableCollection<ServerEntry> oldValue, ObservableCollection<ServerEntry> newValue)
         {
+            _rowProjection.Invalidate();
             if (oldValue is not null)
                 oldValue.CollectionChanged -= OnServersCollectionChanged;
         }
@@ -630,6 +632,7 @@ namespace XrayUI.ViewModels
 
         private void OnServersCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
+            _rowProjection.Invalidate();
             if (_suppressRebuild) return;
             // Move events come from intra-group drag-reorder; membership is unchanged.
             if (e.Action == NotifyCollectionChangedAction.Move) return;
@@ -755,29 +758,18 @@ namespace XrayUI.ViewModels
         {
             var query=(SearchQuery??string.Empty).Trim();
             bool searching=query.Length!=0;
-            var suggestions=new List<ServerEntry>(searching ? MaxSearchSuggestions : 0);
-            var filtered=new List<ServerEntry>(Servers.Count);
-            var kind=SelectedChip?.Kind; var subscriptionId=SelectedChip?.SubscriptionId??"";
-            foreach(var server in Servers)
-            {
-                if(searching && (string.IsNullOrEmpty(server.Name) || !server.Name.Contains(query,StringComparison.OrdinalIgnoreCase))) continue;
-                if(kind==ServerGroupChip.ChipKind.Subscription && server.SubscriptionId!=subscriptionId ||
-                    kind==ServerGroupChip.ChipKind.Ungrouped && !string.IsNullOrEmpty(server.SubscriptionId) ||
-                    kind==ServerGroupChip.ChipKind.Favorites && !server.IsFavorite) continue;
-                if(searching && suggestions.Count<MaxSearchSuggestions) suggestions.Add(server); // scoped, stable source order
-                filtered.Add(server);
-            }
+            var scope=SelectedChip?.Kind;
+            var source=_rowProjection.Order(Servers);
+            var filtered=ServerRowProjection.Filter(source,query,scope==ServerGroupChip.ChipKind.Favorites,
+                scope==ServerGroupChip.ChipKind.Ungrouped,scope==ServerGroupChip.ChipKind.Subscription ? SelectedChip?.SubscriptionId??"" : null);
             _suggestionQuery=searching?query:null;
-            _suggestionRows=suggestions;
+            _suggestionRows=searching ? filtered.AsSpan(0,Math.Min(MaxSearchSuggestions,filtered.Length)).ToArray() : Array.Empty<ServerEntry>();
             IReadOnlyList<ServerEntry> ordered=SortMode switch
             {
-                ServerSortMode.Active when CanSortByActive => filtered.OrderBy(s=>s.IsActive?0:1).ToArray(),
+                ServerSortMode.Active when CanSortByActive => ServerRowProjection.ActiveFirst(filtered),
                 ServerSortMode.Protocol when SortDescending => filtered.OrderByDescending(s=>s.Protocol??"",StringComparer.OrdinalIgnoreCase).ToArray(),
                 ServerSortMode.Protocol => filtered.OrderBy(s=>s.Protocol??"",StringComparer.OrdinalIgnoreCase).ToArray(),
-                // Keep failures and missing values after real measurements in BOTH directions;
-                // OrderBy/ThenBy remain stable for ties.
-                ServerSortMode.Latency => filtered.OrderBy(s=>LatencySortBucket(s.LatencyMs))
-                    .ThenBy(s=>SortDescending && s.LatencyMs is >=0 ? -(long)s.LatencyMs.Value : s.LatencyMs??int.MaxValue).ToArray(),
+                ServerSortMode.Latency => ServerRowProjection.ByLatency(filtered,SortDescending),
                 _ => filtered
             };
             var primary=SelectedServer;
@@ -802,16 +794,6 @@ namespace XrayUI.ViewModels
             NotifyQualityCanRun();
             OnPropertyChanged(nameof(CanReorderInCurrentChip));
         }
-
-        // Latency sort ordering buckets: 0 = a real measurement (sorted by ms),
-        // 1 = failed/timeout (negative sentinel), 2 = never tested (null). Failures and
-        // untested both sink below real results, with untested last.
-        private static int LatencySortBucket(int? latencyMs) => latencyMs switch
-        {
-            null   => 2,
-            < 0    => 1,
-            _      => 0,
-        };
 
         /// <summary>
         /// Raised once whenever the known-subscription set changes — added, refreshed, renamed or
@@ -1364,7 +1346,7 @@ namespace XrayUI.ViewModels
                 return (null, error);
 
             List<ServerEntry> entries;
-            try { entries = SubscriptionParser.Parse(raw, requireComplete: true); }
+            try { entries = await SubscriptionParser.ParseDetachedAsync(raw); }
             catch (DamagedSubscriptionException) { return (null, Loc.GetString("Subscription_DamagedData")); }
             catch (System.IO.InvalidDataException) { return (null, Loc.GetString("Subscription_TooLarge")); }
             var hadPlaceholders = entries.RemoveAll(IsProviderPlaceholder) > 0;
@@ -1389,7 +1371,7 @@ namespace XrayUI.ViewModels
 
                 if (clashRaw != null)
                 {
-                    try { entries = SubscriptionParser.Parse(clashRaw, requireComplete: true); }
+                    try { entries = await SubscriptionParser.ParseDetachedAsync(clashRaw); }
                     catch (DamagedSubscriptionException) { return (null, Loc.GetString("Subscription_DamagedData")); }
                     catch (System.IO.InvalidDataException) { return (null, Loc.GetString("Subscription_TooLarge")); }
                     hadPlaceholders = entries.RemoveAll(IsProviderPlaceholder) > 0;

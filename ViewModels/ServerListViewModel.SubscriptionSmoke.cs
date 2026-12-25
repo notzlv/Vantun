@@ -42,8 +42,12 @@ public partial class ServerListViewModel
             var body = mode switch { "empty" => "", "malformed" => link+"\nvmess://e30=",
                 "removed" or "race" => "socks5://new.invalid:1080#Replacement", _ => link };
             List<ServerEntry> rows;
-            try { rows=SubscriptionParser.Parse(body,requireComplete:true); }
+            // Force the production detached parse threshold while keeping a single known node.
+            if(mode=="success") body="#"+new string('s',34000)+"\n"+body;
+            int ownerThread=Environment.CurrentManagedThreadId;
+            try { rows=await SubscriptionParser.ParseDetachedAsync(body); }
             catch (DamagedSubscriptionException) { return (null,"fixture: damaged"); }
+            if( Environment.CurrentManagedThreadId!=ownerThread) throw new InvalidOperationException("Detached parse did not return to the UI owner.");
             if (rows.Count==0) return (null,"fixture: empty");
             foreach(var row in rows) row.SubscriptionId=request.Id;
             return (rows,null);

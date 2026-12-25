@@ -398,7 +398,9 @@ namespace XrayUI.Services
         public async Task SaveServersAsync(IEnumerable<ServerEntry> servers, bool explicitlyReplaceUnreadable = false, bool requireWrite = false)
         {
             var serverList = servers as List<ServerEntry> ?? servers.ToList();
-            var json = SecureLocalConfig.ProtectServers(JsonSerializer.Serialize(serverList, AppJsonSerializerContext.Readable<List<ServerEntry>>()));
+            // Capture the mutable UI-owned rows synchronously *before* yielding. Only compact
+            // immutable JSON crosses threads; the same gate orders protection and atomic writes.
+            var snapshot = JsonSerializer.Serialize(serverList, AppJsonSerializerContext.CompactServers);
             await _writeGate.WaitAsync().ConfigureAwait(false);
             try
             {
@@ -411,6 +413,7 @@ namespace XrayUI.Services
 
                 if (_serverReadFailed && !explicitlyReplaceUnreadable)
                     throw new InvalidOperationException("Server data could not be restored; original file was not overwritten.");
+                var json = await Task.Run(()=>SecureLocalConfig.ProtectServers(snapshot)).ConfigureAwait(false);
                 await AtomicFile.WriteAllTextAsync(ServersFile, json).ConfigureAwait(false);
                 _serverReadFailed = false;
             }

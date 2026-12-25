@@ -18,6 +18,7 @@ $env:NUGET_PACKAGES=Join-Path $Toolchain 'nuget'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
 $identity = & (Join-Path $PSScriptRoot 'ReleaseIdentity.ps1') -Version $Version -Channel $Channel
 $semVersion = $identity.SemVer
+& (Join-Path $PSScriptRoot 'Test-ReleasePayload.ps1') -Root $root
 & $dotnet publish (Join-Path $root 'Vantun.csproj') -c Release -r win-x64 -p:Platform=x64 -p:PublishAot=false -p:PublishTrimmed=true -p:WindowsAppSDKSelfContained=true -p:SelfContained=true -p:BuildingForCI=true -p:ZlvSmokeTest=false -p:DebugType=none -p:DebugSymbols=false "-p:Version=$semVersion" "-p:Product=$Name" -o $PublishDir
 if($LASTEXITCODE){throw 'Publish failed.'}
 if ((Get-Item -LiteralPath (Join-Path $PublishDir 'ZLV-Proxy.exe')).VersionInfo.ProductVersion -cne $semVersion) { throw 'Published application version does not match the release tag.' }
@@ -25,6 +26,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README-RU.txt'),(Join-Path $PSS
 $licenseDest=Join-Path $PublishDir 'licenses'; New-Item -ItemType Directory -Force $licenseDest | Out-Null
 Get-ChildItem (Join-Path $PSScriptRoot 'licenses') -File | Copy-Item -Destination $licenseDest
 Copy-Item (Join-Path $PSScriptRoot 'licenses\NuGet-current') -Destination $licenseDest -Recurse
+& (Join-Path $PSScriptRoot 'Test-ReleasePayload.ps1') -Root $PublishDir -Published
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
 & $iscc "/DAppName=$Name" "/DAppVersion=$Version" "/DDisplayVersion=$semVersion" "/DArtifactVersion=$($identity.ArtifactVersion)" "/DPublishDir=$PublishDir" "/DReleaseOutput=$OutputDir" (Join-Path $PSScriptRoot 'Vantun.iss')
 if($LASTEXITCODE){throw 'Installer compilation failed.'}

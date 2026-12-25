@@ -28,7 +28,14 @@ internal static class SettingsSearch
 
     internal static bool Matches(string keywords, string query)
     {
-        foreach (var term in query.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        return Matches(keywords, Tokenize(query));
+    }
+
+    internal static string[] Tokenize(string query) => query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+    internal static bool Matches(string keywords, ReadOnlySpan<string> terms)
+    {
+        foreach (var term in terms)
             if (!keywords.Contains(term, StringComparison.OrdinalIgnoreCase)) return false;
         return true;
     }
