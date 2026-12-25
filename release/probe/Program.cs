@@ -168,10 +168,39 @@ foreach(var proto in new[]{"vless","vmess","ss","ss-chacha","trojan","hysteria2"
 try {
     var parser=asm.GetType("XrayUI.Services.SubscriptionParser",true)!;
     var yaml="proxies:\n  - name: synthetic-ss\n    type: ss\n    server: example.invalid\n    port: 443\n    cipher: aes-128-gcm\n    password: test\n";
-    var result=parser.GetMethod("Parse")!.Invoke(null,new object[]{yaml,true});
-    int count=(int)result!.GetType().GetProperty("Count")!.GetValue(result)!;
-    if(count==1){Console.WriteLine("OK trimmed YAML parser");passed++;}
-    else{Console.WriteLine($"FAIL YAML expected 1 got {count}");failed++;}
+    // This process has the full framework, whereas the app ships a trimmed CoreLib. Calling
+    // the app's pruned compiler-generated async state machine against the untrimmed interface
+    // is ABI-incompatible. Check the real wrapper signature and run the same synchronous core
+    // it calls for every payload. Separate WinUI coverage exercises its scheduling boundary.
+    const BindingFlags stat=BindingFlags.NonPublic|BindingFlags.Static;
+    var wrapper=parser.GetMethod("ParseDetachedAsync",stat,null,[typeof(string),typeof(CancellationToken)],null)
+        ?? throw new MissingMethodException(parser.FullName,"ParseDetachedAsync(string,CancellationToken)");
+    var core=parser.GetMethod("ParseCore",stat,null,[typeof(string),typeof(bool),typeof(CancellationToken)],null)
+        ?? throw new MissingMethodException(parser.FullName,"ParseCore(string,bool,CancellationToken)");
+    if (!wrapper.ReturnType.IsGenericType || wrapper.ReturnType.GetGenericTypeDefinition()!=typeof(Task<>) ||
+        wrapper.ReturnType.GetGenericArguments()[0]!=core.ReturnType)
+        throw new InvalidOperationException("Detached parse entry does not return the core's row list.");
+    System.Collections.IList ParseSubscription(string text)=>
+        (System.Collections.IList)(core.Invoke(null,[text,true,CancellationToken.None])
+            ?? throw new InvalidOperationException("Trimmed parser returned null."));
+    string padded="#"+new string('p',34000)+"\n"+yaml;
+    foreach(var text in new[]{yaml,padded})
+    {
+        var result=ParseSubscription(text);
+        if(result.Count!=1 || result[0] is not {} row ||
+           (string?)serverT.GetProperty("Name")?.GetValue(row)!="synthetic-ss" ||
+           (string?)serverT.GetProperty("Protocol")?.GetValue(row)!="ss" ||
+           (string?)serverT.GetProperty("Host")?.GetValue(row)!="example.invalid" ||
+           (int?)serverT.GetProperty("Port")?.GetValue(row)!=443 ||
+           (string?)serverT.GetProperty("Password")?.GetValue(row)!="test")
+            throw new InvalidOperationException("Trimmed YAML did not reproduce the expected synthetic SS node.");
+    }
+    bool rejected=false;
+    try { ParseSubscription(padded+"  - {name: broken, type: vless, server: example.invalid, port: 443}\n"); }
+    catch(TargetInvocationException e) when(e.InnerException?.GetType().FullName=="XrayUI.Services.DamagedSubscriptionException") { rejected=true; }
+    if(!rejected) throw new InvalidOperationException("Damaged large YAML was not rejected as a whole.");
+    Console.WriteLine("OK trimmed production YAML core: short/large payload, strict rejection, detached entry signature");passed++;
+
 }catch(Exception e){Console.WriteLine($"FAIL YAML: {e.InnerException?.Message??e.Message}");failed++;}
 var policy = asm.GetType("XrayUI.Services.CoreOutboundSettings",true)!;
 var unsupported = (bool)policy.GetMethod("IsSupported",BindingFlags.NonPublic|BindingFlags.Static)!.Invoke(null,new object?[]{"anytls"})!;
