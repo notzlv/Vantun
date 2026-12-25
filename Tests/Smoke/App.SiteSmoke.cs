@@ -68,6 +68,7 @@ public partial class App
                 await encoder.FlushAsync();
                 File.AppendAllText(log, $"PASS {filename}: {bitmap.PixelWidth}x{bitmap.PixelHeight}; site grid {site.ActualWidth:0}x{site.ActualHeight:0}\n");
             }
+            await VerifyServiceCardGeometryAsync(view,host,log);
             await Capture("site-dark.png", ElementTheme.Dark, 520);
             await Capture("site-light.png", ElementTheme.Light, 520);
             await Capture("site-narrow.png", ElementTheme.Dark, 300);
