@@ -34,7 +34,7 @@ internal static class VantunReleaseSelector
     internal static UpdateInfo? FindNewer(IEnumerable<GhRelease> items, Version installed, string installedTag)
     {
         // This fork is currently alpha. A stable version of the same number is newer.
-        int currentStage = 0, currentIteration = 0;
+        int currentStage = 3, currentIteration = 0; // Unknown installed labels fail closed to stable notifications.
         var synthetic = "v" + installedTag;
         if (TryParseTag(synthetic, out var actual, out var phase, out var round) && actual.Major == installed.Major && actual.Minor == installed.Minor && actual.Build == installed.Build)
         { currentStage = phase; currentIteration = round; }
@@ -45,6 +45,11 @@ internal static class VantunReleaseSelector
         {
             if (item.Draft || !TryParseTag(item.TagName, out var ver, out var stage, out var iter)) continue;
             if (item.Prerelease != (stage != 3)) continue;
+
+            // Installed stable is a stable channel, not just a rank within one version.
+            // Joining previews is an explicit manual install; an ordinary notification
+            // must never promote an alpha from a later development line to this user.
+            if (currentStage == 3 && item.Prerelease) continue;
             var candidate = (ver, stage, iter);
             if (candidate.CompareTo(rank) <= 0) continue;
             rank = candidate;

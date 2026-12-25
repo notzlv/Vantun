@@ -107,6 +107,10 @@ namespace XrayUI.ViewModels
             ControlPanel.RecordRouteHealth = ServerList.RecordQualityHealth;
             ControlPanel.ReadDashboardScore = ServerList.ReadDashboardScore;
             ControlPanel.ReadDashboardMethod = () => ServerList.LatencyTestMode;
+            ControlPanel.LivePingProbe = ServerList.MeasureSessionPingAsync;
+            ControlPanel.SaveLivePing = ServerList.SaveSessionPingAsync;
+            ServerList.LiveLatencyOwner = ControlPanel;
+            ServerDetail.LiveLatencyOwner = ControlPanel;
             ServerList.ServersChanged += (_, _) => _ = _jumpList.RefreshAsync(ServerList.Servers);
             ServerDetail.RecordDetailMeasurementAsync = ServerList.RecordDetailMeasurementAsync;
             ServerDetail.MeasureDetailAsync = ServerList.MeasureDetailAsync;
@@ -482,7 +486,10 @@ namespace XrayUI.ViewModels
                 SwitchToSelectedServerCommand.NotifyCanExecuteChanged();
             }
             else if (e.PropertyName == nameof(ServerListViewModel.LatencyTestMode))
+            {
+                ControlPanel.InvalidateLivePing();
                 ServerDetail.ProbeMethodChanged();
+            }
             else if (e.PropertyName == nameof(ServerListViewModel.CanRunSelectedServer))
             {
                 ControlPanel.NotifyStartStopStateChanged();

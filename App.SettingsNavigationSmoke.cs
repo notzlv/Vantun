@@ -36,6 +36,8 @@ public partial class App
                 s.PropertyChanged+=(_,e)=>{if(e.PropertyName==nameof(ServerEntry.Protocol))colorEvents++;};
                 vm.ServerList.Servers.Add(s); // no InitializeAsync: no disk, live profiles, tray or network
             }
+            var home=new Border(); host.Children.Add(home);
+            var pageReveal=new NavigationReveal();
             PersonalizeControl? view=null;
             vm.PropertyChanged+=(_,e)=>
             {
@@ -45,7 +47,11 @@ public partial class App
                     view=new(){ViewModel=vm.Personalize,Control=vm.ControlPanel,Servers=vm.ServerList};
                     host.Children.Add(view);
                 }
-                if(view!=null)view.Visibility=vm.PersonalizeVisibility;
+                if(view!=null)
+                {
+                    view.Visibility=vm.PersonalizeVisibility; home.Visibility=vm.MainContentVisibility;
+                    pageReveal.Enter(view.Visibility==Visibility.Visible ? view : home);
+                }
             };
             await PerfLowTurn(host);
             var ms=new List<double>();
@@ -92,6 +98,7 @@ public partial class App
                 encoder.SetPixelData(Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8,Windows.Graphics.Imaging.BitmapAlphaMode.Premultiplied,(uint)bmp.PixelWidth,(uint)bmp.PixelHeight,96,96,pixels);
                 await encoder.FlushAsync();
             }
+            await VerifyTabRevealsAsync(host,home,viewReady,category,vm,pageReveal,lines);
             await Frame(900,650,0,"settings-preview-wide.png");
             await Frame(365,650,1,"settings-preview-narrow.png");
             vm.ServerList.Dispose();

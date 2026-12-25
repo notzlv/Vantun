@@ -1803,7 +1803,7 @@
   <data name="Dash_Time.Text" xml:space="preserve"><value>В сеансе</value></data>
   <data name="Dash_CountryHint" xml:space="preserve"><value>Страна определяется по названию сервера, а не по выходному IP.</value></data>
   <data name="Dash_QualityHint" xml:space="preserve"><value>Сбалансированная оценка из недавних замеров через прокси, от 0 до 100. Прочерк означает, что данных нет.</value></data>
-  <data name="Dash_TimeHint" xml:space="preserve"><value>Длительность текущего сеанса, часы:минуты.</value></data>
+  <data name="Dash_TimeHint" xml:space="preserve"><value>Время текущего подключения: часы, минуты и секунды. При новом подключении отсчёт начинается заново.</value></data>
   <data name="ServerList_SortDescending.Text" xml:space="preserve"><value>По убыванию</value></data>
   <data name="Usage_Title.Text" xml:space="preserve"><value>Локальная статистика сеансов</value></data>
   <data name="Usage_Today" xml:space="preserve"><value>Сегодня (UTC): {0} · автовосстановлений: {1}</value></data>
@@ -1881,4 +1881,9 @@
   <data name="Search_SecuritySummary" xml:space="preserve"><value>Приватность защита пароль локальная сеть LAN хранение DPAPI</value></data>
   <data name="PreviewConnection_Disconnected" xml:space="preserve"><value>Не подключено</value></data>
   <data name="PreviewConnection_ModeLocked" xml:space="preserve"><value>Сначала отключитесь, чтобы сменить режим.</value></data>
+  <data name="LivePing_Action" xml:space="preserve"><value>Замерить</value></data>
+  <data name="LivePing_Menu" xml:space="preserve"><value>Проверить задержку подключения</value></data>
+  <data name="LivePing_SessionHint" xml:space="preserve"><value>Проверить активное подключение через его локальный прокси ({1}): {0}. Учитываются правила маршрутизации.</value></data>
+  <data name="LivePing_EndpointHint" xml:space="preserve"><value>Проверить узел активного сервера ({1}): {0}. Это не время запроса через туннель.</value></data>
+  <data name="LivePing_RowFeedback" xml:space="preserve"><value>Задержка сеанса · {0}: {1}</value></data>
 </root>

@@ -68,6 +68,8 @@ public partial class MainViewModel
     // WM_POWERBROADCAST is observed only; do not handle/veto Windows power transitions.
     internal void UsagePowerEvent(int powerEvent)
     {
+        // Independent, in-memory display clock even when the optional usage ledger is unavailable.
+        ControlPanel.XrayService?.SessionDuration.Power(powerEvent);
         if(_usage==null || Volatile.Read(ref _usageStopped)!=0)return;
         if(powerEvent==4) // PBT_APMSUSPEND
         {

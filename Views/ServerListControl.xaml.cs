@@ -272,9 +272,13 @@ namespace XrayUI.Views
             var server = ViewModel.SelectedServer;
             bool StillTarget() => server != null && ReferenceEquals(ViewModel.SelectedServer, server) && !ViewModel.HasMultipleSelectedServers;
 
-            var testLatencyItem = CreateMenuItem(L.ServerList_TestNodeLatency, "\uF42F");
+            var live = ViewModel.LiveLatencyOwner;
+            bool activeTarget = live != null && server != null && ReferenceEquals(live.ActiveServer,server);
+            var testLatencyItem = CreateMenuItem(activeTarget ? Loc.GetString("LivePing_Menu") : L.ServerList_TestNodeLatency, "\uF42F");
+            if(activeTarget) ToolTipService.SetToolTip(testLatencyItem,live!.LivePingHint);
+            AutomationProperties.SetAutomationId(testLatencyItem,"NodeLatencyAction");
             testLatencyItem.IsEnabled = server is not null && ViewModel.CanTestServerLatency(server);
-            testLatencyItem.Click += (_, _) => { if(StillTarget() && ViewModel.CanTestServerLatency(server!)) ViewModel.TestServerLatencyCommand.Execute(server); };
+            testLatencyItem.Click += (_, _) => { if(StillTarget() && (!activeTarget || ReferenceEquals(live!.ActiveServer,server)) && ViewModel.CanTestServerLatency(server!)) ViewModel.TestServerLatencyCommand.Execute(server); };
 
             var isFavorite = server?.IsFavorite == true;
             var favoriteItem = CreateMenuItem(

@@ -71,7 +71,7 @@ public partial class App
             Assert(nav.Visibility==Visibility.Collapsed && shell.ShowsConnection && viewport.Visibility==Visibility.Visible, "Wide panes missing.");
             Assert(list.ActualHeight>=440 && list.ActualHeight<=590 && list.ActualWidth>300, "Server list did not get a finite viewport.");
             Assert(((TextBlock)controls.FindName("CountryMetric")).Text!="—" && ((TextBlock)controls.FindName("PingMetric")).Text.Contains("42") &&
-                   ((TextBlock)controls.FindName("QualityMetric")).Text=="75/100" && ((TextBlock)controls.FindName("TimeMetric")).Text=="00:03", "Incorrect session metrics.");
+                   ((TextBlock)controls.FindName("QualityMetric")).Text=="75/100" && ((TextBlock)controls.FindName("TimeMetric")).Text=="00:03:51", "Incorrect session metrics.");
             var technical=(Expander)detail.FindName("TechnicalDetails");
             Assert(!technical.IsExpanded,"Technical details must start collapsed."); technical.IsExpanded=true; technical.IsExpanded=false;
             var targetCaption=(TextBlock)detail.FindName("ServiceTargetCaption");
@@ -80,6 +80,7 @@ public partial class App
             Assert(targetCaption.Text.Contains("Amsterdam") && panelVm.ActiveServer==node && panelVm.IsRunning,"A preview selection switched or mislabeled the live session.");
             detail.ViewModel.SelectedServer=node; await Task.Yield();
             detail.PaintSiteSmokeSamples();
+            await VerifyLiveSessionPingAsync(controls,list,detail,node,path);
             await Capture("dashboard-wide-dark.png");
             // A taller, wider viewport makes the entire service grid readable in the README
             // without altering the existing wide/compact/short layout assertions.
@@ -104,7 +105,10 @@ public partial class App
             Assert(nav.Visibility==Visibility.Visible && shell.ShowsConnection && viewport.Visibility==Visibility.Collapsed, "Compact navigation missing.");
             Assert(((Border)shell.FindName("ConnectionHolder")).ActualWidth<=409, "Connection pane overflow.");
             await Capture("dashboard-compact-light.png");
+            await VerifySessionDurationAsync(controls,panelVm,path);
+            int priorPaneReveals=shell.PaneReveal.Starts;
             ((RadioButton)shell.FindName("ServersTab")).IsChecked=true; await Task.Delay(100);
+            if(shell.PaneReveal.CanRun(viewport)) Assert(shell.PaneReveal.Starts==priorPaneReveals+1,"Compact tab reveal was not started.");
             Assert(!shell.ShowsConnection && viewport.Visibility==Visibility.Visible && ReferenceEquals(list.ViewModel.SelectedServer,node),"Compact navigation lost selection.");
             canvas.Height=shell.Height=235; await Task.Delay(150);
             shell.UpdateLayout();

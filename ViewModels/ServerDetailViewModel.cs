@@ -38,6 +38,7 @@ namespace XrayUI.ViewModels
             ResetAiUnlockDisplay();
         }
 
+        internal ControlPanelViewModel? LiveLatencyOwner { get; set; }
         internal Func<ServerEntry, string, int, Task>? RecordDetailMeasurementAsync { get; set; }
         internal Func<ServerEntry, ServerEntry[], string, CancellationToken, Task<int>>? MeasureDetailAsync { get; set; }
         internal Func<string> CurrentProbeMode { get; set; } = () => "real";
@@ -587,6 +588,13 @@ namespace XrayUI.ViewModels
             try
             {
                 var token = cts.Token;
+                if(LiveLatencyOwner is {} live && ReferenceEquals(live.ActiveServer,server))
+                {
+                    if(live.MeasureLivePingCommand.CanExecute(null)) await live.MeasureLivePingCommand.ExecuteAsync(null);
+                    if(IsCurrentLatencyTest(version,cts,server)) LatencyText =
+                        ReferenceEquals(live.ActiveServer,server) ? live.LivePingMetric ?? L.ServerDetail_NotTested : L.ServerDetail_NotTested;
+                    return;
+                }
                 // Snapshot on the UI thread: the probe reads it off-thread to resolve a chain's
                 // current entry hop, and the live collection is only safe to read here.
                 var allServers = GetAllServers().ToArray();

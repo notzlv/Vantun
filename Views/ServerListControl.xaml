@@ -303,13 +303,26 @@
                   SelectionMode="Extended"
                   ScrollViewer.VerticalScrollBarVisibility="Auto">
 
+            <ListView.Resources>
+                <!-- The same native presenter paints hover, selection and keyboard focus.
+                     Do not draw a second card in the padded content area. -->
+                <CornerRadius x:Key="ListViewItemCornerRadius">8</CornerRadius>
+            </ListView.Resources>
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                    <Setter Property="Margin" Value="0,2" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                    <Setter Property="UseSystemFocusVisuals" Value="True" />
+                </Style>
+            </ListView.ItemContainerStyle>
+
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="models:ServerEntry">
-                    <Grid Background="Transparent"
+                    <Grid x:Name="ServerRowHitSurface" Background="Transparent" Padding="16,6,12,6"
                           ContextRequested="ServerItem_ContextRequested"
                           DoubleTapped="ServerItem_DoubleTapped">
-                        <Border BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                BorderThickness="1" CornerRadius="8" Margin="0,2" Padding="9,5">
                         <StackPanel Orientation="Vertical" Spacing="2">
                             <Grid VerticalAlignment="Center">
                                 <Grid.ColumnDefinitions>
@@ -327,7 +340,7 @@
                                            TextTrimming="CharacterEllipsis" />
                                 </Grid>
 
-                                <Border motion:MotionEffect.Kind="Badge" Background="{ThemeResource ControlFillColorDefaultBrush}" BorderBrush="{ThemeResource SystemFillColorSuccessBrush}" BorderThickness="1"
+                                <Border x:Name="ServerRowActiveBadge" motion:MotionEffect.Kind="Badge" Background="{ThemeResource ControlFillColorDefaultBrush}" BorderBrush="{ThemeResource SystemFillColorSuccessBrush}" BorderThickness="1"
                                         CornerRadius="3"
                                         Padding="6,2"
                                         Visibility="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
@@ -399,7 +412,6 @@
                                               AutomationProperties.Name="{x:Bind views:ServerListControl.TestingLatencyName, Mode=OneTime}" />
                             </Grid>
                         </StackPanel>
-                        </Border>
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>

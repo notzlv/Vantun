@@ -4,6 +4,12 @@
 #ifndef AppVersion
 #define AppVersion "1.0.4"
 #endif
+#ifndef DisplayVersion
+#define DisplayVersion AppVersion
+#endif
+#ifndef ArtifactVersion
+#define ArtifactVersion AppVersion
+#endif
 #ifndef PublishDir
 #define PublishDir "..\publish"
 #endif
@@ -14,7 +20,7 @@
 [Setup]
 AppId={{E9222E66-B741-4A77-9F4E-5E863AD2C430}
 AppName={#AppName}
-AppVersion={#AppVersion}
+AppVersion={#DisplayVersion}
 AppPublisher=notzlv
 AppPublisherURL=https://github.com/notzlv/Vantun
 DefaultDirName={localappdata}\Programs\{#AppName}
@@ -26,7 +32,7 @@ ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0.19044
 OutputDir={#ReleaseOutput}
-OutputBaseFilename={#AppName}-{#AppVersion}-win-x64-Setup
+OutputBaseFilename={#AppName}-{#ArtifactVersion}-win-x64-Setup
 SetupIconFile=..\Assets\Icons\output.ico
 UninstallDisplayIcon={app}\ZLV-Proxy.exe
 UninstallDisplayName={#AppName}
@@ -40,6 +46,7 @@ AllowCancelDuringInstall=yes
 SetupLogging=yes
 Uninstallable=yes
 VersionInfoVersion={#AppVersion}.0
+VersionInfoProductTextVersion={#DisplayVersion}
 VersionInfoCompany=notzlv
 VersionInfoDescription={#AppName} Installer
 VersionInfoProductName={#AppName}

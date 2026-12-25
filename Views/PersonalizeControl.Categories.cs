@@ -63,6 +63,10 @@ public sealed partial class PersonalizeControl
         new("Subscriptions","\uE71B"), new("Security","\uEA18"), new("More","\uE713")
     ];
     public string CategoryLabel => Loc.GetString("SettingsCategory_Label");
+    private readonly NavigationReveal _categoryReveal=new();
+#if ZLV_SMOKE_TEST
+    internal NavigationReveal CategoryReveal=>_categoryReveal;
+#endif
     private int _categoryIndex;
     private bool _syncCategories;
     private (bool Wide, bool Tiny)? _lastLayout;
@@ -98,11 +102,13 @@ public sealed partial class PersonalizeControl
     {
         if(_syncCategories || _modeVm==null || sender is not Selector select ||
            select.SelectedIndex<0 || select.SelectedIndex>=CategoryItems.Length) return;
+        bool changed=_categoryIndex!=select.SelectedIndex;
         _categoryIndex=select.SelectedIndex;
         InitializeCategoryNavigation();
         // Choosing a section intentionally exits global search; typing never resets selection.
         if(Search.Text.Length!=0) Search.Text=string.Empty;
         else FilterInterfaceSections();
+        if(changed && IsLoaded) _categoryReveal.Enter(SettingsScroller);
     }
     private void MotionBodyLoaded(object sender,RoutedEventArgs e)=>SyncInterfaceControls();
     public string LanPreferenceText(bool allowed)=>Loc.GetString(allowed?"SettingsCategory_LanAllowed":"SettingsCategory_LanOff");

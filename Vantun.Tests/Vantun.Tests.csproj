@@ -46,6 +46,7 @@
     <Compile Include="..\Services\SiteSelectionIdentity.cs" Link="Prod\Services\SiteSelectionIdentity.cs" />
     <Compile Include="..\Services\ProbeGroups.cs" Link="Prod\Services\ProbeGroups.cs" />
     <Compile Include="..\Services\SettingsSearch.cs" Link="Prod\Services\SettingsSearch.cs" />
+    <Compile Include="..\Models\CoreSessionDuration.cs" Link="Prod\Models\CoreSessionDuration.cs" />
     <Compile Include="..\Helpers\MotionPolicy.cs" Link="Prod\Helpers\MotionPolicy.cs" />
     <Compile Include="..\Services\ConnectionChecks.cs" Link="Prod\Services\ConnectionChecks.cs" />
     <Compile Include="..\Services\RecoveryPolicy.cs" Link="Prod\Services\RecoveryPolicy.cs" />

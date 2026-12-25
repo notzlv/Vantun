@@ -23,6 +23,7 @@ public sealed partial class PersonalizeControl
     }
     private void InterfaceView_Unloaded(object sender, RoutedEventArgs e)
     {
+        _categoryReveal.Stop();
         if (_modeVm!=null) _modeVm.PropertyChanged-=InterfaceViewModelChanged;
         _modeVm=null;
     }

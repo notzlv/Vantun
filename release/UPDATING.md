@@ -8,3 +8,9 @@ For release X.Y.Z:
 3. Run Inno Setup with `/DAppVersion=X.Y.Z`. Keep the AppId and stable config directory unchanged. Test a clean install and an upgrade in a separate environment.
 4. Publish the installer, matching SHA-256, source, changelog, and required third-party notices together. Sign with a trusted code-signing certificate if available. A checksum posted on the same channel is for integrity; it does not replace a trusted signature.
 5. The current updater opens the official Vantun release page and never installs software. A future automatic update system must use an authenticated signed manifest, verify hashes and platform/architecture, and ask before replacing or restarting the application. Do not enable the upstream project's update feed: its packages are not for this fork.
+
+## Numbered release candidates
+
+Pass the numeric version and channel separately, e.g. `-Version 1.1.0 -Channel beta.1` for tag `v1.1.0-beta.1`. The app's InformationalVersion and installer display version must both say `1.1.0-beta.1`; numeric PE/assembly versions stay `1.1.0.0`. Numbered pre-release installers include the suffix in the filename, so beta.1 cannot overwrite beta.2. Legacy, unnumbered channels keep their existing filenames. When building by hand rather than with Build-Release.ps1, pass DisplayVersion and ArtifactVersion to ISCC as well as numeric AppVersion.
+
+A stable installation receives only stable release notifications. To join early builds explicitly, install a pre-release from the official Releases page. Notifications still do not download or execute any update.

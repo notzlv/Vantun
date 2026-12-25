@@ -995,6 +995,24 @@ namespace XrayUI.ViewModels
             if (server is null || !CanTestServerLatency(server))
                 return;
 
+            if (LiveLatencyOwner is {} live && ReferenceEquals(live.ActiveServer,server))
+            {
+                if(!live.MeasureLivePingCommand.CanExecute(null)) return;
+                // The connection pane may not be visible on a narrow Servers tab. Show the
+                // actual session sample here too, without turning a routed result into a node benchmark.
+                var busy=Loc.Format("LivePing_RowFeedback",server.Name,L.ServerDetail_Testing);
+                ToolbarRefreshFeedback=busy; server.IsTestingLatency=true; NotifyQualityCanRun();
+                try { await live.MeasureLivePingCommand.ExecuteAsync(null); }
+                finally
+                {
+                    server.IsTestingLatency=false; NotifyQualityCanRun();
+                    // A simultaneous subscription refresh owns its own feedback, don't overwrite it.
+                    if(ToolbarRefreshFeedback==busy) ToolbarRefreshFeedback=
+                        ReferenceEquals(live.ActiveServer,server) && live.LivePingMetric is {} sample
+                        ? Loc.Format("LivePing_RowFeedback",server.Name,sample) : string.Empty;
+                }
+                return;
+            }
             var mode = LatencyTestMode;
             server.IsTestingLatency = true;
             NotifyQualityCanRun();
@@ -1021,6 +1039,7 @@ namespace XrayUI.ViewModels
         // the Start button's own gate.
         public bool CanTestServerLatency(ServerEntry server) =>
             !server.IsTestingLatency
+            && !(LiveLatencyOwner is {} live && ReferenceEquals(live.ActiveServer,server) && !live.CanMeasureLivePing)
             && !IsTestingLatencies && !SmartEvaluationRunning
             && CanRunServer(server);
 

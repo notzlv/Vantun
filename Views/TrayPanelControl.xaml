@@ -140,7 +140,16 @@
               RowDefinitions="Auto,Auto"
               ColumnSpacing="16"
               RowSpacing="2">
-            <TextBlock Grid.ColumnSpan="2"
+            <Button x:Name="TrayLivePing" Grid.Column="1" HorizontalAlignment="Right" MinHeight="24" MaxWidth="130" Padding="5,2" CornerRadius="6"
+                    AutomationProperties.AutomationId="TrayMeasureActiveLatency"
+                    Command="{x:Bind ViewModel.LivePingCommand}" Visibility="{x:Bind ViewModel.IsConnected, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                    AutomationProperties.Name="{x:Bind ViewModel.LivePingHint, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind ViewModel.LivePingHint, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Viewbox Width="15" Height="15"><PathIcon Data="{StaticResource FluentPulsePath}" Width="20" Height="20"/></Viewbox>
+                    <TextBlock Text="{x:Bind ViewModel.LivePingCaption, Mode=OneWay}" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <TextBlock VerticalAlignment="Center"
                        Style="{StaticResource BodyStrongTextBlockStyle}"
                        TextTrimming="CharacterEllipsis"
                        Text="{x:Bind ViewModel.ServerName, Mode=OneWay}" />

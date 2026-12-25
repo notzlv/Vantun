@@ -65,23 +65,24 @@
                 <TextBlock Text="{x:Bind ViewModel.RoutingModeText, Mode=OneWay}" FontSize="13" FontWeight="SemiBold"/>
             </StackPanel>
         </Grid>
-        <Grid x:Name="SessionMetrics" Grid.Row="3" Visibility="Collapsed" ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
-            <StackPanel Grid.Column="0" Spacing="2">
-                <TextBlock x:Name="CountryLabel" x:Uid="Dash_Country" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                <TextBlock x:Name="CountryMetric" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LabeledBy="{Binding ElementName=CountryLabel}"/>
-            </StackPanel>
-            <StackPanel Grid.Column="1" Spacing="2">
-                <TextBlock x:Name="PingLabel" x:Uid="Dash_Ping" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                <TextBlock x:Name="PingMetric" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LabeledBy="{Binding ElementName=PingLabel}"/>
-            </StackPanel>
-            <StackPanel Grid.Column="2" Spacing="2">
-                <TextBlock x:Name="QualityLabel" x:Uid="Dash_Quality" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                <TextBlock x:Name="QualityMetric" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LabeledBy="{Binding ElementName=QualityLabel}"/>
-            </StackPanel>
-            <StackPanel Grid.Column="3" Spacing="2">
-                <TextBlock x:Name="TimeLabel" x:Uid="Dash_Time" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                <TextBlock x:Name="TimeMetric" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LabeledBy="{Binding ElementName=TimeLabel}"/>
-            </StackPanel>
+        <Grid x:Name="SessionMetrics" Grid.Row="3" Visibility="Collapsed" RowDefinitions="Auto,Auto" ColumnDefinitions="*,*,*,Auto" ColumnSpacing="8" RowSpacing="2">
+            <TextBlock x:Name="CountryLabel" x:Uid="Dash_Country" Grid.Column="0" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+            <Button x:Name="ActiveLatencyButton" Grid.Column="1" AutomationProperties.AutomationId="MeasureActiveSessionLatency"
+                    AutomationProperties.Name="{x:Bind ViewModel.LivePingHint, Mode=OneWay}"
+                    ToolTipService.ToolTip="{x:Bind ViewModel.LivePingHint, Mode=OneWay}"
+                    Command="{x:Bind ViewModel.MeasureLivePingCommand}" HorizontalAlignment="Left" VerticalAlignment="Center" MinWidth="0"
+                    Padding="5,2" MinHeight="24" CornerRadius="6">
+                <StackPanel motion:HoverLift.Enabled="True" Orientation="Horizontal" Spacing="5">
+                    <Viewbox Width="15" Height="15"><PathIcon Data="{StaticResource FluentPulsePath}" Width="20" Height="20"/></Viewbox>
+                    <TextBlock x:Name="PingLabel" x:Uid="Dash_Ping" FontSize="12"/>
+                </StackPanel>
+            </Button>
+            <TextBlock x:Name="QualityLabel" x:Uid="Dash_Quality" Grid.Column="2" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+            <TextBlock x:Name="TimeLabel" x:Uid="Dash_Time" Grid.Column="3" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+            <TextBlock x:Name="CountryMetric" Grid.Row="1" Grid.Column="0" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LabeledBy="{Binding ElementName=CountryLabel}"/>
+            <TextBlock x:Name="PingMetric" Grid.Row="1" Grid.Column="1" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LabeledBy="{Binding ElementName=PingLabel}"/>
+            <TextBlock x:Name="QualityMetric" Grid.Row="1" Grid.Column="2" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LabeledBy="{Binding ElementName=QualityLabel}"/>
+            <TextBlock x:Name="TimeMetric" Grid.Row="1" Grid.Column="3" FontWeight="SemiBold" TextWrapping="NoWrap" Typography.NumeralAlignment="Tabular" AutomationProperties.LabeledBy="{Binding ElementName=TimeLabel}"/>
         </Grid>
     </Grid>
 </UserControl>

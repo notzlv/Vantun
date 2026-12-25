@@ -180,7 +180,7 @@
             <Grid VerticalAlignment="Stretch">
 
                 <!-- Main view: server detail + control panel -->
-                <ScrollViewer Visibility="{x:Bind ViewModel.MainContentVisibility, Mode=OneWay}"
+                <ScrollViewer x:Name="DashboardHome" Visibility="{x:Bind ViewModel.MainContentVisibility, Mode=OneWay}"
                               HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                   <StackPanel Spacing="12">
                     <Border Grid.Row="0" Background="{ThemeResource LayerFillColorDefaultBrush}"

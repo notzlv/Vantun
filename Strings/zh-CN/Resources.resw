@@ -1827,7 +1827,7 @@
   <data name="Dash_Time.Text" xml:space="preserve"><value>连接时长</value></data>
   <data name="Dash_CountryHint" xml:space="preserve"><value>根据节点名称推断，并非出口 IP 所在地。</value></data>
   <data name="Dash_QualityHint" xml:space="preserve"><value>根据近期代理检测计算的均衡评分（0 至 100）。横线表示暂无数据。</value></data>
-  <data name="Dash_TimeHint" xml:space="preserve"><value>本次会话持续时间，小时:分钟。</value></data>
+  <data name="Dash_TimeHint" xml:space="preserve"><value>当前连接的时长（时:分:秒）；重新连接后从零开始。</value></data>
   <data name="ServerList_SortDescending.Text" xml:space="preserve"><value>降序</value></data>
   <data name="Usage_Title.Text" xml:space="preserve"><value>本地会话统计</value></data>
   <data name="Usage_Today" xml:space="preserve"><value>今天（UTC）：{0} · 自动恢复：{1}</value></data>
@@ -1905,4 +1905,9 @@
   <data name="Search_SecuritySummary" xml:space="preserve"><value>隐私 安全 密码 局域网 LAN 存储 DPAPI</value></data>
   <data name="PreviewConnection_Disconnected" xml:space="preserve"><value>未连接</value></data>
   <data name="PreviewConnection_ModeLocked" xml:space="preserve"><value>请先断开连接，再切换模式。</value></data>
+  <data name="LivePing_Action" xml:space="preserve"><value>测量</value></data>
+  <data name="LivePing_Menu" xml:space="preserve"><value>测试当前连接延迟</value></data>
+  <data name="LivePing_SessionHint" xml:space="preserve"><value>通过本地代理测量当前连接（{1}）：{0}。遵循当前路由规则。</value></data>
+  <data name="LivePing_EndpointHint" xml:space="preserve"><value>测量当前服务器端点（{1}）：{0}。这不是隧道请求延迟。</value></data>
+  <data name="LivePing_RowFeedback" xml:space="preserve"><value>会话延迟 · {0}：{1}</value></data>
 </root>

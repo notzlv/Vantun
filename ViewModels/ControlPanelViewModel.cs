@@ -84,7 +84,7 @@ namespace XrayUI.ViewModels
         [NotifyPropertyChangedFor(nameof(ConnectionHeading))]
         public partial bool IsReapplying { get; private set; }
 
-        partial void OnIsReapplyingChanged(bool value) { NotifyStartStopStateChanged(); NotifyDashboardPresentation(); }
+        partial void OnIsReapplyingChanged(bool value) { InvalidateLivePing(); NotifyStartStopStateChanged(); NotifyDashboardPresentation(); }
 
         /// <summary>Inverse of <see cref="IsReapplying"/> for x:Bind IsEnabled targets
         /// (x:Bind doesn't support expression negation).</summary>
@@ -152,7 +152,6 @@ namespace XrayUI.ViewModels
         {
             if (value) _dashboardFailed = false;
             NotifyDashboardPresentation();
-            TrackSessionClock(value);
             MonitorSession();
             StartStopButtonContent = value ? L.ControlPanel_Stop : L.ControlPanel_Start;
             StartStopButtonChecked = value;

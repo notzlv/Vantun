@@ -37,6 +37,9 @@ public sealed partial class ServerListViewModel
     public Visibility ToolbarFeedbackVisibility => string.IsNullOrEmpty(ToolbarRefreshFeedback)
         ? Visibility.Collapsed : Visibility.Visible;
 
+#if ZLV_SMOKE_TEST
+    internal void ClearLivePingSmokeFeedback()=>ToolbarRefreshFeedback=string.Empty;
+#endif
     private void NotifyToolbarState()
     {
         OnPropertyChanged(nameof(ToolbarRefreshHint));

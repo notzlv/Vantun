@@ -31,7 +31,9 @@ public partial class App
                 await ready.Task.WaitAsync(TimeSpan.FromSeconds(5));host.UpdateLayout();
             }
         }
-        await Settle();vm.SelectedServer=rows[48];await Settle();
+        await Settle();
+        await VerifyRowSelectionFramesAsync(host, view, list, rows, Settle, log);
+        vm.SelectedServer=rows[48];await Settle();
         list.SelectedItems.Add(rows[50]);list.ScrollIntoView(rows[48],ScrollIntoViewAlignment.Leading);await Settle();
         if(!vm.HasMultipleSelectedServers || list.SelectedItems.Count!=2) throw new InvalidOperationException("Synthetic multiselect not established");
         int first=((ItemsStackPanel)list.ItemsPanelRoot).FirstVisibleIndex;

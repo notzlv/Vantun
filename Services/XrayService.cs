@@ -32,6 +32,7 @@ namespace XrayUI.Services
         private static readonly TimeSpan StartupReadyCap = TimeSpan.FromSeconds(3);
 
         private Process? _process;
+        internal XrayUI.Models.CoreSessionDuration SessionDuration { get; } = new();
 
         private StringBuilder _startupLog = new();
         private bool _collectStartupLog;
@@ -250,6 +251,8 @@ namespace XrayUI.Services
                     StartInfo = CreateCoreStartInfo(),
                     EnableRaisingEvents = true
                 };
+                var clockOwner=_process;
+                SessionDuration.Starting(clockOwner);
                 var readySignal = XrayReadySignal.Attach(_process);
 
                 _process.OutputDataReceived += (_, e) =>
@@ -310,6 +313,7 @@ namespace XrayUI.Services
                 }
 
                 StopStartupLogCapture();
+                SessionDuration.Confirm(clockOwner); // same successful/liveness gate as RunningChanged(true)
                 RouteTest = config.RouteTest;
                 RunningChanged?.Invoke(this, true);
                 return true;
@@ -342,6 +346,7 @@ namespace XrayUI.Services
                 return;
             }
 
+            SessionDuration.End(_process);
             _process.Exited -= OnProcessExited;
             RouteTest = null;
 
@@ -401,6 +406,7 @@ namespace XrayUI.Services
                 return;
             }
 
+            SessionDuration.End(process);
             process.Exited -= OnProcessExited;
             _process = null;
             RouteTest = null;
@@ -447,6 +453,7 @@ namespace XrayUI.Services
 
         private void OnProcessExited(object? sender, EventArgs e)
         {
+            SessionDuration.End(sender);
             if (!ReferenceEquals(sender, _process)) return;
             RouteTest = null;
             AppendLog(L.XrayLog_ProcessExited);

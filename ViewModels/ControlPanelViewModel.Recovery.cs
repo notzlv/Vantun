@@ -36,6 +36,7 @@ public partial class ControlPanelViewModel
 
     private void MonitorSession()
     {
+        InvalidateLivePing();
         _monitor?.Cancel();
         _monitor = null;
         _healthText = null;

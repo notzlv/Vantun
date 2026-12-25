@@ -40,6 +40,7 @@ namespace XrayUI
         // returns to maximized instead of the plain windowed size.
         private bool _restoreMaximizedOnExpand;
         private bool _personalizeRealized;
+        private readonly NavigationReveal _pageReveal=new();
         private readonly LaunchKind _launchKind;
         private bool StartMinimized => _launchKind == LaunchKind.Boot;
         // Set when we parked the window off-screen at startup; cleared after
@@ -688,6 +689,7 @@ namespace XrayUI
             FullModePanel.PaneChanged-=UpdateDashboardRendering;
             CancelUiResourceRelease();
             ViewModel.StopSubscriptionRefreshScheduler();
+            _pageReveal.Stop();
             ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
             _rootElement.ActualThemeChanged -= OnRootElementActualThemeChanged;
             _windowMessageMonitor.WindowMessageReceived -= OnWindowMessageReceived;
@@ -722,22 +724,22 @@ namespace XrayUI
                 return;
             }
 
-            if (e.PropertyName == nameof(MainViewModel.PersonalizeVisibility) && ViewModel.PersonalizeVisibility == Visibility.Visible) FullModePanel.ShowConnection();
-            if (e.PropertyName == nameof(MainViewModel.PersonalizeVisibility)) UpdateDashboardRendering();
-            if (_personalizeRealized) return;
             if (e.PropertyName != nameof(MainViewModel.PersonalizeVisibility)) return;
-            if (ViewModel.PersonalizeVisibility != Visibility.Visible) return;
-
-            _personalizeRealized = true;
-            // Set ViewModel before adding to the visual tree so that, when the
-            // host fires Loading, the UserControl's x:Bind initializers see a
-            // non-null ViewModel and bind correctly the first time.
-            PersonalizeHost.Children.Add(new Views.PersonalizeControl
+            bool settings=ViewModel.PersonalizeVisibility==Visibility.Visible;
+            if(settings) FullModePanel.ShowConnection();
+            UpdateDashboardRendering();
+            if(settings && !_personalizeRealized)
             {
-                ViewModel = ViewModel.Personalize,
-                Control = ViewModel.ControlPanel,
-                Servers = ViewModel.ServerList,
-            });
+                _personalizeRealized=true;
+                // Keep lazy creation and all edit/selection state on subsequent visits.
+                PersonalizeHost.Children.Add(new Views.PersonalizeControl
+                {
+                    ViewModel=ViewModel.Personalize, Control=ViewModel.ControlPanel, Servers=ViewModel.ServerList
+                });
+            }
+            if(!_isHiddenToTray && !ViewModel.IsMiniMode && AppWindow.IsVisible)
+                _pageReveal.Enter(settings ? PersonalizeHost : DashboardHome);
+            else _pageReveal.Stop();
         }
 
         private void OnWindowMessageReceived(object? sender, WindowMessageEventArgs e)

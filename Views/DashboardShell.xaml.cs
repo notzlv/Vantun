@@ -1,11 +1,16 @@
 using System;
+using XrayUI.Helpers;
 
 namespace XrayUI.Views;
 
 // Wide: both panes stay visible. Narrow: show one full-width pane without rebuilding either view.
 public sealed partial class DashboardShell : UserControl
 {
-    public DashboardShell() { InitializeComponent(); }
+    private readonly NavigationReveal _paneReveal=new();
+#if ZLV_SMOKE_TEST
+    internal NavigationReveal PaneReveal=>_paneReveal;
+#endif
+    public DashboardShell() { InitializeComponent(); Unloaded+=(_,_)=>_paneReveal.Stop(); }
     public UIElement ServerPane { get => ServerHolder.Child; set => ServerHolder.Child = value; }
     public UIElement ConnectionPane { get => ConnectionHolder.Child; set => ConnectionHolder.Child = value; }
     internal event Action? PaneChanged;
@@ -22,11 +27,15 @@ public sealed partial class DashboardShell : UserControl
     private void OnTab(object sender, RoutedEventArgs e)
     {
         if (_sync || Panes == null) return;
-        _connection = ReferenceEquals(sender, ConnectionTab);
+        bool next=ReferenceEquals(sender,ConnectionTab);
+        bool navigating=IsLoaded && next!=_connection && PanesNav.Visibility==Visibility.Visible;
+        _connection=next;
         ApplyLayout(ActualWidth);
+        if(navigating) _paneReveal.Enter(next ? ConnectionHolder : ServerViewport);
     }
     internal void ShowConnection()
     {
+        _paneReveal.Stop(); // parent performs the settings-page reveal, never both
         _connection = true;
         ApplyLayout(ActualWidth);
     }
@@ -34,6 +43,7 @@ public sealed partial class DashboardShell : UserControl
     {
         if (Panes == null || width <= 0) return;
         bool compact = width < 800;
+        if(!compact && PanesNav.Visibility==Visibility.Visible) _paneReveal.Stop();
         bool wasVisible=ShowsConnection;
         _sync = true;
         try

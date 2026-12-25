@@ -51,6 +51,9 @@ namespace XrayUI.ViewModels
         public bool ShowsRunning => _main.TrayShowsRunning;
 
         public bool IsConnected => Panel.IsRunning;
+        public IAsyncRelayCommand LivePingCommand => Panel.MeasureLivePingCommand;
+        public string LivePingCaption => Panel.LivePingCaption;
+        public string LivePingHint => Panel.LivePingHint;
 
         private bool CanToggleConnection() => Panel.CanStartStop;
 
@@ -169,6 +172,10 @@ namespace XrayUI.ViewModels
                     OnPropertyChanged(nameof(IsBusy));
                     NotifyStatusChanged();
                     break;
+                case nameof(ControlPanelViewModel.LivePingCaption):
+                    OnPropertyChanged(nameof(LivePingCaption)); break;
+                case nameof(ControlPanelViewModel.LivePingHint):
+                    OnPropertyChanged(nameof(LivePingHint)); break;
                 case nameof(ControlPanelViewModel.CanStartStop):
                     ToggleConnectionCommand.NotifyCanExecuteChanged();
                     break;
