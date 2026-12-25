@@ -23,6 +23,9 @@ public sealed partial class ServerDetailControl
             ViewModel.SaveSitePreferences=(ids,urls)=>{writes++;persisted=new(){VisibleSiteIds=ids,CustomSiteUrls=urls};return Task.FromResult(true);};
             await LoadSiteCatalogAsync();
             if(!_sitePrefsReady || _siteTargets.Length!=9) throw new InvalidOperationException("Expected nine initial site cards");
+            bool oldHit=IsHitTestVisible;
+            try { IsHitTestVisible=true;await _siteChips[0].VerifyHelpSmokeAsync(log); }
+            finally { IsHitTestVisible=oldHit; }
             ContentDialogResult Preview(ContentDialog dialog,TextBox input,StackPanel rows,Action add)
             {
                 if(dialog.Content is not ScrollViewer || rows.Children.Count!=23) throw new InvalidOperationException("Expected all built-in choices");

@@ -72,6 +72,15 @@ public partial class App
             Assert(list.ActualHeight>=440 && list.ActualHeight<=590 && list.ActualWidth>300, "Server list did not get a finite viewport.");
             Assert(((TextBlock)controls.FindName("CountryMetric")).Text!="—" && ((TextBlock)controls.FindName("PingMetric")).Text.Contains("42") &&
                    ((TextBlock)controls.FindName("QualityMetric")).Text=="75/100" && ((TextBlock)controls.FindName("TimeMetric")).Text=="00:03:51", "Incorrect session metrics.");
+            var fixtureLanguage = Environment.GetCommandLineArgs();
+            var expectedCountry = Array.Exists(fixtureLanguage, a => a == "--fixture-lang=ru-RU") ? "Германия" :
+                Array.Exists(fixtureLanguage, a => a == "--fixture-lang=en-US") ? "Germany" : null;
+            if (expectedCountry != null)
+            {
+                var countryText = ((TextBlock)controls.FindName("CountryMetric")).Text;
+                Assert(countryText == expectedCountry, "Country not localized for the selected interface language.");
+                File.AppendAllText(path, $"PASS country display in explicit UI locale: {countryText}. Synthetic Germany node.\n");
+            }
             var technical=(Expander)detail.FindName("TechnicalDetails");
             Assert(!technical.IsExpanded,"Technical details must start collapsed."); technical.IsExpanded=true; technical.IsExpanded=false;
             var targetCaption=(TextBlock)detail.FindName("ServiceTargetCaption");

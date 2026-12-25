@@ -2,7 +2,14 @@
 #define AppName "Vantun"
 #endif
 #ifndef AppVersion
-#define AppVersion "1.0.4"
+#define AppVersion "1.1.0"
+  // Default only: explicit release inputs below retain their original precedence.
+  #ifndef DisplayVersion
+    #define DisplayVersion AppVersion + "-beta.1"
+  #endif
+  #ifndef ArtifactVersion
+    #define ArtifactVersion DisplayVersion
+  #endif
 #endif
 #ifndef DisplayVersion
 #define DisplayVersion AppVersion

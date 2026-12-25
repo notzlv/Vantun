@@ -153,12 +153,10 @@
     <ApplicationIcon>Assets\Icons\output.ico</ApplicationIcon>
   </PropertyGroup>
 
-  <!-- Version & PE metadata. SignPath's artifact configuration enforces
-       ProductName ("XrayUI-dev") and ProductVersion on both signed exes, so the
-       two must match what updater-rs/build.rs writes. The SDK otherwise appends
-       "+<commit sha>" to ProductVersion, which the updater does not carry. -->
+  <!-- Current Vantun fallback; release builds can supply -p:Version. Keep the
+       exact SemVer in PE ProductVersion (no appended commit SHA). -->
   <PropertyGroup>
-    <Version Condition="'$(Version)' == ''">1.0.4-alpha</Version>
+    <Version Condition="'$(Version)' == ''">1.1.0-beta.1</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Vantun</Product>
     <Company>notzlv (fork of PhoenixNil XrayUI)</Company>

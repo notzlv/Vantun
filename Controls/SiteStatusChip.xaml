@@ -32,10 +32,11 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border x:Name="Plate" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+    <Grid x:Name="ChipLayout" RowDefinitions="Auto,Auto" KeyDown="ChipLayout_KeyDown">
+    <Button x:Name="Plate" Click="ShowHelp_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" MinWidth="0" UseSystemFocusVisuals="True" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"
             CornerRadius="10" Padding="8,5" MinHeight="44">
-        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalAlignment="Center">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" VerticalAlignment="Center">
             <Border x:Name="IconWell" Width="32" Height="32" CornerRadius="16" VerticalAlignment="Center" HighContrastAdjustment="None"
                     Background="{ThemeResource SiteIconWellBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
@@ -43,7 +44,7 @@
                        AutomationProperties.AccessibilityView="Raw" />
             </Border>
             <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
-                <TextBlock x:Name="ServiceName" FontSize="13" FontWeight="SemiBold"
+                <TextBlock x:Name="ServiceName" AutomationProperties.AccessibilityView="Raw" FontSize="13" FontWeight="SemiBold"
                            TextTrimming="CharacterEllipsis" MaxLines="1" />
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
                     <Ellipse x:Name="Dot" Width="7" Height="7" VerticalAlignment="Center"
@@ -53,6 +54,9 @@
                                TextWrapping="Wrap" AutomationProperties.AccessibilityView="Raw" />
                 </Grid>
             </StackPanel>
+            <FontIcon x:Name="HelpCue" Grid.Column="2" Glyph="&#xE946;" FontSize="13" VerticalAlignment="Center"
+                      AutomationProperties.AccessibilityView="Raw" Visibility="Collapsed" />
         </Grid>
-    </Border>
+    </Button>
+    </Grid>
 </UserControl>

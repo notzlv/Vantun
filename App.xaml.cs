@@ -39,7 +39,11 @@ namespace XrayUI
             // Must run before InitializeComponent — the XAML resource loader caches the
             // current locale at first touch, and that happens during component init.
 #if ZLV_SMOKE_TEST
-            if (IsPerformanceSmoke || IsSettingsNavSmoke) LanguageHelper.ApplyOverride("ru-RU");
+            var fixtureArgs = Environment.GetCommandLineArgs();
+            // Explicit and isolated UI language fixtures. Production never recognizes these flags.
+            if (IsSiteCardSmoke && Array.Exists(fixtureArgs, a => a == "--fixture-lang=ru-RU")) LanguageHelper.ApplyOverride("ru-RU");
+            else if (IsSiteCardSmoke && Array.Exists(fixtureArgs, a => a == "--fixture-lang=en-US")) LanguageHelper.ApplyOverride("en-US");
+            else if (IsPerformanceSmoke || IsSettingsNavSmoke) LanguageHelper.ApplyOverride("ru-RU");
             else
 #endif
             ApplyPersistedLanguageOverride();

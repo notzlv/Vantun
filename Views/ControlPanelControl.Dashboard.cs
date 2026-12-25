@@ -1,6 +1,6 @@
 using System;
 using System.ComponentModel;
-using System.Globalization;
+using XrayUI.Helpers;
 using Microsoft.UI.Dispatching;
 using XrayUI.Models;
 using XrayUI.Services;
@@ -75,10 +75,7 @@ public sealed partial class ControlPanelControl
         AttachSessionNode(active ? server : null);
         SessionMetrics.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
         if (!active || server == null) { _sessionTimer.Stop(); if(!ViewModel.IsRunning) TimeMetric.Text=CoreSessionDuration.Format(null); return; }
-        var code = CountryFlag.Code(server.Name);
-        string country = code?.ToUpperInvariant() ?? "—";
-        try { if (code != null) country = new RegionInfo(country).DisplayName; } catch (ArgumentException) { }
-        CountryMetric.Text = country;
+        CountryMetric.Text = CountryFlag.RegionLabel(CountryFlag.Code(server.Name), Loc.GetString);
         var method = ViewModel.ReadDashboardMethod() switch { "head" => "HEAD", "connect" => "TCP", "icmp" => "ICMP", _ => "GET" };
         PingMetric.Text = ViewModel.LivePingMetric ?? (server.HasLatency ? $"{server.LatencyText} · {method}" : "—");
         var quality = ViewModel.ReadDashboardScore(server);

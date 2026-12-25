@@ -35,3 +35,5 @@ Site identifiers: local vector artwork derived from Simple Icons 14.0.0, https:/
 Expanded catalog: Gmail, OpenAI (OpenAI API), WhatsApp, GitLab, npm, Docker (Docker Hub), Instagram, X, Spotify, Netflix, Twitch, Steam and Epic Games use paths from the same Simple Icons release, with theme-specific colors. Grok and custom sites use original generic chat/site symbols, not official logos.
 
 Microsoft Fluent System Icons (MIT): selected 20px regular SVG paths, upstream commit acc9fdaa5aa29883ff9acf9b5c944c18d2eb7331, https://github.com/microsoft/fluentui-system-icons. Copyright (c) Microsoft Corporation. See licenses/LICENSE-Fluent-System-Icons-MIT.txt.
+
+Country and territory display names: Unicode CLDR 48.0, distributed by Node.js Intl.DisplayNames (ICU 78.3). Copyright © 2004-2025 Unicode, Inc. Unicode-3.0: licenses/LICENSE-CLDR.txt; https://github.com/unicode-org/cldr/tree/release-48.

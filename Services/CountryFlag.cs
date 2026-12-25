@@ -45,6 +45,18 @@ internal static class CountryFlag
         }
         return null;
     }
+    // Presentation only: lookup uses the same WinUI resource language/fallback as
+    // all other labels, not Windows region, the endpoint locale or thread culture.
+    // Only known bundled flag codes may be passed to the resource loader.
+    internal static string RegionLabel(string? code, Func<string, string?> lookup)
+    {
+        if (code is not { Length: 2 } || !char.IsAsciiLetter(code[0]) || !char.IsAsciiLetter(code[1]))
+            return "—";
+        string id = code.ToUpperInvariant();
+        if (!Valid(id.ToLowerInvariant())) return id;
+        string? name = lookup("RegionName_" + id);
+        return string.IsNullOrWhiteSpace(name) ? id : name;
+    }
     internal static string Display(string? name) =>
         string.IsNullOrEmpty(name) ? "" : Emoji.Replace(name,"",1).Trim();
 }

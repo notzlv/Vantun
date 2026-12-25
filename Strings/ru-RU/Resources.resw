@@ -1686,13 +1686,13 @@
   <data name="Health_Port" xml:space="preserve"><value>Порт занят. Закройте приложение, занявшее его, или выберите другой локальный порт в настройках.</value></data>
   <data name="Sites_Title.Text" xml:space="preserve"><value>Состояние сервисов</value></data>
   <data name="Sites_Run" xml:space="preserve"><value>Проверить</value></data>
-  <data name="Sites_Help" xml:space="preserve"><value>Проверяются главные страницы сервисов без входа в аккаунт.</value></data>
-  <data name="Sites_Result" xml:space="preserve"><value>Отклик без явных ограничений: {0} из {1} · {2}. Подробности при наведении.</value></data>
-  <data name="Sites_Available" xml:space="preserve"><value>Главная страница ответила. Вход в аккаунт и функции сервиса не проверялись.</value></data>
-  <data name="Sites_Restricted" xml:space="preserve"><value>Требуется вход или сайт ограничивает доступ. Причина может не зависеть от региона.</value></data>
-  <data name="Sites_Redirect" xml:space="preserve"><value>Перенаправление, доступ не подтверждён</value></data>
-  <data name="Sites_Unclear" xml:space="preserve"><value>Доступ не подтверждён</value></data>
-  <data name="Sites_Failed" xml:space="preserve"><value>Ошибка соединения или тайм-аут</value></data>
+  <data name="Sites_Help" xml:space="preserve"><value>Проверка идёт без входа в аккаунт. Выберите карточку, чтобы узнать, что означает результат.</value></data>
+  <data name="Sites_Result" xml:space="preserve"><value>Ответ без явных ограничений: {0} из {1} · {2}. Выберите карточку для пояснения.</value></data>
+  <data name="Sites_Available" xml:space="preserve"><value>Проверяемая страница ответила без явных ограничений. Вход и функции сервиса не проверялись.</value></data>
+  <data name="Sites_Restricted" xml:space="preserve"><value>Сайт ответил, но отклонил этот запрос. Этот ответ не показывает, связано ли это со входом или регионом.</value></data>
+  <data name="Sites_Redirect" xml:space="preserve"><value>Сайт направил запрос на другую страницу. Vantun не переходил по ссылке и не проверял конечную страницу.</value></data>
+  <data name="Sites_Unclear" xml:space="preserve"><value>Сайт ответил, но по этому ответу нельзя определить, работают ли его функции.</value></data>
+  <data name="Sites_Failed" xml:space="preserve"><value>Vantun не получил ответ от сайта через проверяемый сервер.</value></data>
   <data name="Sites_Challenge" xml:space="preserve"><value>Сайт запросил проверку браузера. Доступ к сервису не подтверждён.</value></data>
   <data name="Sites_Elapsed" xml:space="preserve"><value>{0} мс</value></data>
   <data name="Sites_Idle" xml:space="preserve"><value>Не проверен</value></data>
@@ -1798,6 +1798,265 @@
   <data name="Dash_ServersTab.Content" xml:space="preserve"><value>Серверы</value></data>
   <data name="Dash_ConnectionTab.Content" xml:space="preserve"><value>Подключение</value></data>
   <data name="Dash_Technical.Header" xml:space="preserve"><value>Параметры узла</value></data>
+  <!-- BEGIN CLDR 48.0 region labels (release/generate-region-names.mjs) -->
+  <data name="RegionName_AD" xml:space="preserve"><value>Андорра</value></data>
+  <data name="RegionName_AE" xml:space="preserve"><value>ОАЭ</value></data>
+  <data name="RegionName_AF" xml:space="preserve"><value>Афганистан</value></data>
+  <data name="RegionName_AG" xml:space="preserve"><value>Антигуа и Барбуда</value></data>
+  <data name="RegionName_AI" xml:space="preserve"><value>Ангилья</value></data>
+  <data name="RegionName_AL" xml:space="preserve"><value>Албания</value></data>
+  <data name="RegionName_AM" xml:space="preserve"><value>Армения</value></data>
+  <data name="RegionName_AO" xml:space="preserve"><value>Ангола</value></data>
+  <data name="RegionName_AQ" xml:space="preserve"><value>Антарктида</value></data>
+  <data name="RegionName_AR" xml:space="preserve"><value>Аргентина</value></data>
+  <data name="RegionName_AS" xml:space="preserve"><value>Американское Самоа</value></data>
+  <data name="RegionName_AT" xml:space="preserve"><value>Австрия</value></data>
+  <data name="RegionName_AU" xml:space="preserve"><value>Австралия</value></data>
+  <data name="RegionName_AW" xml:space="preserve"><value>Аруба</value></data>
+  <data name="RegionName_AX" xml:space="preserve"><value>Аландские о-ва</value></data>
+  <data name="RegionName_AZ" xml:space="preserve"><value>Азербайджан</value></data>
+  <data name="RegionName_BA" xml:space="preserve"><value>Босния и Герцеговина</value></data>
+  <data name="RegionName_BB" xml:space="preserve"><value>Барбадос</value></data>
+  <data name="RegionName_BD" xml:space="preserve"><value>Бангладеш</value></data>
+  <data name="RegionName_BE" xml:space="preserve"><value>Бельгия</value></data>
+  <data name="RegionName_BF" xml:space="preserve"><value>Буркина-Фасо</value></data>
+  <data name="RegionName_BG" xml:space="preserve"><value>Болгария</value></data>
+  <data name="RegionName_BH" xml:space="preserve"><value>Бахрейн</value></data>
+  <data name="RegionName_BI" xml:space="preserve"><value>Бурунди</value></data>
+  <data name="RegionName_BJ" xml:space="preserve"><value>Бенин</value></data>
+  <data name="RegionName_BL" xml:space="preserve"><value>Сен-Бартелеми</value></data>
+  <data name="RegionName_BM" xml:space="preserve"><value>Бермудские о-ва</value></data>
+  <data name="RegionName_BN" xml:space="preserve"><value>Бруней</value></data>
+  <data name="RegionName_BO" xml:space="preserve"><value>Боливия</value></data>
+  <data name="RegionName_BQ" xml:space="preserve"><value>Бонэйр, Синт-Эстатиус и Саба</value></data>
+  <data name="RegionName_BR" xml:space="preserve"><value>Бразилия</value></data>
+  <data name="RegionName_BS" xml:space="preserve"><value>Багамы</value></data>
+  <data name="RegionName_BT" xml:space="preserve"><value>Бутан</value></data>
+  <data name="RegionName_BV" xml:space="preserve"><value>о-в Буве</value></data>
+  <data name="RegionName_BW" xml:space="preserve"><value>Ботсвана</value></data>
+  <data name="RegionName_BY" xml:space="preserve"><value>Беларусь</value></data>
+  <data name="RegionName_BZ" xml:space="preserve"><value>Белиз</value></data>
+  <data name="RegionName_CA" xml:space="preserve"><value>Канада</value></data>
+  <data name="RegionName_CC" xml:space="preserve"><value>Кокосовые о-ва</value></data>
+  <data name="RegionName_CD" xml:space="preserve"><value>Конго - Киншаса</value></data>
+  <data name="RegionName_CF" xml:space="preserve"><value>Центрально-Африканская Республика</value></data>
+  <data name="RegionName_CG" xml:space="preserve"><value>Конго - Браззавиль</value></data>
+  <data name="RegionName_CH" xml:space="preserve"><value>Швейцария</value></data>
+  <data name="RegionName_CI" xml:space="preserve"><value>Кот-д’Ивуар</value></data>
+  <data name="RegionName_CK" xml:space="preserve"><value>о-ва Кука</value></data>
+  <data name="RegionName_CL" xml:space="preserve"><value>Чили</value></data>
+  <data name="RegionName_CM" xml:space="preserve"><value>Камерун</value></data>
+  <data name="RegionName_CN" xml:space="preserve"><value>Китай</value></data>
+  <data name="RegionName_CO" xml:space="preserve"><value>Колумбия</value></data>
+  <data name="RegionName_CP" xml:space="preserve"><value>о-в Клиппертон</value></data>
+  <data name="RegionName_CR" xml:space="preserve"><value>Коста-Рика</value></data>
+  <data name="RegionName_CU" xml:space="preserve"><value>Куба</value></data>
+  <data name="RegionName_CV" xml:space="preserve"><value>Кабо-Верде</value></data>
+  <data name="RegionName_CW" xml:space="preserve"><value>Кюрасао</value></data>
+  <data name="RegionName_CX" xml:space="preserve"><value>о-в Рождества</value></data>
+  <data name="RegionName_CY" xml:space="preserve"><value>Кипр</value></data>
+  <data name="RegionName_CZ" xml:space="preserve"><value>Чехия</value></data>
+  <data name="RegionName_DE" xml:space="preserve"><value>Германия</value></data>
+  <data name="RegionName_DG" xml:space="preserve"><value>Диего-Гарсия</value></data>
+  <data name="RegionName_DJ" xml:space="preserve"><value>Джибути</value></data>
+  <data name="RegionName_DK" xml:space="preserve"><value>Дания</value></data>
+  <data name="RegionName_DM" xml:space="preserve"><value>Доминика</value></data>
+  <data name="RegionName_DO" xml:space="preserve"><value>Доминиканская Республика</value></data>
+  <data name="RegionName_DZ" xml:space="preserve"><value>Алжир</value></data>
+  <data name="RegionName_EC" xml:space="preserve"><value>Эквадор</value></data>
+  <data name="RegionName_EE" xml:space="preserve"><value>Эстония</value></data>
+  <data name="RegionName_EG" xml:space="preserve"><value>Египет</value></data>
+  <data name="RegionName_EH" xml:space="preserve"><value>Западная Сахара</value></data>
+  <data name="RegionName_ER" xml:space="preserve"><value>Эритрея</value></data>
+  <data name="RegionName_ES" xml:space="preserve"><value>Испания</value></data>
+  <data name="RegionName_ET" xml:space="preserve"><value>Эфиопия</value></data>
+  <data name="RegionName_EU" xml:space="preserve"><value>Европейский союз</value></data>
+  <data name="RegionName_FI" xml:space="preserve"><value>Финляндия</value></data>
+  <data name="RegionName_FJ" xml:space="preserve"><value>Фиджи</value></data>
+  <data name="RegionName_FK" xml:space="preserve"><value>Фолклендские о-ва</value></data>
+  <data name="RegionName_FM" xml:space="preserve"><value>Федеративные Штаты Микронезии</value></data>
+  <data name="RegionName_FO" xml:space="preserve"><value>Фарерские о-ва</value></data>
+  <data name="RegionName_FR" xml:space="preserve"><value>Франция</value></data>
+  <data name="RegionName_GA" xml:space="preserve"><value>Габон</value></data>
+  <data name="RegionName_GB" xml:space="preserve"><value>Великобритания</value></data>
+  <data name="RegionName_GD" xml:space="preserve"><value>Гренада</value></data>
+  <data name="RegionName_GE" xml:space="preserve"><value>Грузия</value></data>
+  <data name="RegionName_GF" xml:space="preserve"><value>Французская Гвиана</value></data>
+  <data name="RegionName_GG" xml:space="preserve"><value>Гернси</value></data>
+  <data name="RegionName_GH" xml:space="preserve"><value>Гана</value></data>
+  <data name="RegionName_GI" xml:space="preserve"><value>Гибралтар</value></data>
+  <data name="RegionName_GL" xml:space="preserve"><value>Гренландия</value></data>
+  <data name="RegionName_GM" xml:space="preserve"><value>Гамбия</value></data>
+  <data name="RegionName_GN" xml:space="preserve"><value>Гвинея</value></data>
+  <data name="RegionName_GP" xml:space="preserve"><value>Гваделупа</value></data>
+  <data name="RegionName_GQ" xml:space="preserve"><value>Экваториальная Гвинея</value></data>
+  <data name="RegionName_GR" xml:space="preserve"><value>Греция</value></data>
+  <data name="RegionName_GS" xml:space="preserve"><value>Южная Георгия и Южные Сандвичевы о-ва</value></data>
+  <data name="RegionName_GT" xml:space="preserve"><value>Гватемала</value></data>
+  <data name="RegionName_GU" xml:space="preserve"><value>Гуам</value></data>
+  <data name="RegionName_GW" xml:space="preserve"><value>Гвинея-Бисау</value></data>
+  <data name="RegionName_GY" xml:space="preserve"><value>Гайана</value></data>
+  <data name="RegionName_HK" xml:space="preserve"><value>Гонконг (САР)</value></data>
+  <data name="RegionName_HM" xml:space="preserve"><value>о-ва Херд и Макдональд</value></data>
+  <data name="RegionName_HN" xml:space="preserve"><value>Гондурас</value></data>
+  <data name="RegionName_HR" xml:space="preserve"><value>Хорватия</value></data>
+  <data name="RegionName_HT" xml:space="preserve"><value>Гаити</value></data>
+  <data name="RegionName_HU" xml:space="preserve"><value>Венгрия</value></data>
+  <data name="RegionName_IC" xml:space="preserve"><value>Канарские о-ва</value></data>
+  <data name="RegionName_ID" xml:space="preserve"><value>Индонезия</value></data>
+  <data name="RegionName_IE" xml:space="preserve"><value>Ирландия</value></data>
+  <data name="RegionName_IL" xml:space="preserve"><value>Израиль</value></data>
+  <data name="RegionName_IM" xml:space="preserve"><value>о-в Мэн</value></data>
+  <data name="RegionName_IN" xml:space="preserve"><value>Индия</value></data>
+  <data name="RegionName_IO" xml:space="preserve"><value>Британская территория в Индийском океане</value></data>
+  <data name="RegionName_IQ" xml:space="preserve"><value>Ирак</value></data>
+  <data name="RegionName_IR" xml:space="preserve"><value>Иран</value></data>
+  <data name="RegionName_IS" xml:space="preserve"><value>Исландия</value></data>
+  <data name="RegionName_IT" xml:space="preserve"><value>Италия</value></data>
+  <data name="RegionName_JE" xml:space="preserve"><value>Джерси</value></data>
+  <data name="RegionName_JM" xml:space="preserve"><value>Ямайка</value></data>
+  <data name="RegionName_JO" xml:space="preserve"><value>Иордания</value></data>
+  <data name="RegionName_JP" xml:space="preserve"><value>Япония</value></data>
+  <data name="RegionName_KE" xml:space="preserve"><value>Кения</value></data>
+  <data name="RegionName_KG" xml:space="preserve"><value>Киргизия</value></data>
+  <data name="RegionName_KH" xml:space="preserve"><value>Камбоджа</value></data>
+  <data name="RegionName_KI" xml:space="preserve"><value>Кирибати</value></data>
+  <data name="RegionName_KM" xml:space="preserve"><value>Коморы</value></data>
+  <data name="RegionName_KN" xml:space="preserve"><value>Сент-Китс и Невис</value></data>
+  <data name="RegionName_KP" xml:space="preserve"><value>КНДР</value></data>
+  <data name="RegionName_KR" xml:space="preserve"><value>Республика Корея</value></data>
+  <data name="RegionName_KW" xml:space="preserve"><value>Кувейт</value></data>
+  <data name="RegionName_KY" xml:space="preserve"><value>о-ва Кайман</value></data>
+  <data name="RegionName_KZ" xml:space="preserve"><value>Казахстан</value></data>
+  <data name="RegionName_LA" xml:space="preserve"><value>Лаос</value></data>
+  <data name="RegionName_LB" xml:space="preserve"><value>Ливан</value></data>
+  <data name="RegionName_LC" xml:space="preserve"><value>Сент-Люсия</value></data>
+  <data name="RegionName_LI" xml:space="preserve"><value>Лихтенштейн</value></data>
+  <data name="RegionName_LK" xml:space="preserve"><value>Шри-Ланка</value></data>
+  <data name="RegionName_LR" xml:space="preserve"><value>Либерия</value></data>
+  <data name="RegionName_LS" xml:space="preserve"><value>Лесото</value></data>
+  <data name="RegionName_LT" xml:space="preserve"><value>Литва</value></data>
+  <data name="RegionName_LU" xml:space="preserve"><value>Люксембург</value></data>
+  <data name="RegionName_LV" xml:space="preserve"><value>Латвия</value></data>
+  <data name="RegionName_LY" xml:space="preserve"><value>Ливия</value></data>
+  <data name="RegionName_MA" xml:space="preserve"><value>Марокко</value></data>
+  <data name="RegionName_MC" xml:space="preserve"><value>Монако</value></data>
+  <data name="RegionName_MD" xml:space="preserve"><value>Молдова</value></data>
+  <data name="RegionName_ME" xml:space="preserve"><value>Черногория</value></data>
+  <data name="RegionName_MF" xml:space="preserve"><value>Сен-Мартен</value></data>
+  <data name="RegionName_MG" xml:space="preserve"><value>Мадагаскар</value></data>
+  <data name="RegionName_MH" xml:space="preserve"><value>Маршалловы о-ва</value></data>
+  <data name="RegionName_MK" xml:space="preserve"><value>Северная Македония</value></data>
+  <data name="RegionName_ML" xml:space="preserve"><value>Мали</value></data>
+  <data name="RegionName_MM" xml:space="preserve"><value>Мьянма (Бирма)</value></data>
+  <data name="RegionName_MN" xml:space="preserve"><value>Монголия</value></data>
+  <data name="RegionName_MO" xml:space="preserve"><value>Макао (САР)</value></data>
+  <data name="RegionName_MP" xml:space="preserve"><value>Северные Марианские о-ва</value></data>
+  <data name="RegionName_MQ" xml:space="preserve"><value>Мартиника</value></data>
+  <data name="RegionName_MR" xml:space="preserve"><value>Мавритания</value></data>
+  <data name="RegionName_MS" xml:space="preserve"><value>Монтсеррат</value></data>
+  <data name="RegionName_MT" xml:space="preserve"><value>Мальта</value></data>
+  <data name="RegionName_MU" xml:space="preserve"><value>Маврикий</value></data>
+  <data name="RegionName_MV" xml:space="preserve"><value>Мальдивы</value></data>
+  <data name="RegionName_MW" xml:space="preserve"><value>Малави</value></data>
+  <data name="RegionName_MX" xml:space="preserve"><value>Мексика</value></data>
+  <data name="RegionName_MY" xml:space="preserve"><value>Малайзия</value></data>
+  <data name="RegionName_MZ" xml:space="preserve"><value>Мозамбик</value></data>
+  <data name="RegionName_NA" xml:space="preserve"><value>Намибия</value></data>
+  <data name="RegionName_NC" xml:space="preserve"><value>Новая Каледония</value></data>
+  <data name="RegionName_NE" xml:space="preserve"><value>Нигер</value></data>
+  <data name="RegionName_NF" xml:space="preserve"><value>о-в Норфолк</value></data>
+  <data name="RegionName_NG" xml:space="preserve"><value>Нигерия</value></data>
+  <data name="RegionName_NI" xml:space="preserve"><value>Никарагуа</value></data>
+  <data name="RegionName_NL" xml:space="preserve"><value>Нидерланды</value></data>
+  <data name="RegionName_NO" xml:space="preserve"><value>Норвегия</value></data>
+  <data name="RegionName_NP" xml:space="preserve"><value>Непал</value></data>
+  <data name="RegionName_NR" xml:space="preserve"><value>Науру</value></data>
+  <data name="RegionName_NU" xml:space="preserve"><value>Ниуэ</value></data>
+  <data name="RegionName_NZ" xml:space="preserve"><value>Новая Зеландия</value></data>
+  <data name="RegionName_OM" xml:space="preserve"><value>Оман</value></data>
+  <data name="RegionName_PA" xml:space="preserve"><value>Панама</value></data>
+  <data name="RegionName_PC" xml:space="preserve"><value>PC</value></data>
+  <data name="RegionName_PE" xml:space="preserve"><value>Перу</value></data>
+  <data name="RegionName_PF" xml:space="preserve"><value>Французская Полинезия</value></data>
+  <data name="RegionName_PG" xml:space="preserve"><value>Папуа — Новая Гвинея</value></data>
+  <data name="RegionName_PH" xml:space="preserve"><value>Филиппины</value></data>
+  <data name="RegionName_PK" xml:space="preserve"><value>Пакистан</value></data>
+  <data name="RegionName_PL" xml:space="preserve"><value>Польша</value></data>
+  <data name="RegionName_PM" xml:space="preserve"><value>Сен-Пьер и Микелон</value></data>
+  <data name="RegionName_PN" xml:space="preserve"><value>о-ва Питкэрн</value></data>
+  <data name="RegionName_PR" xml:space="preserve"><value>Пуэрто-Рико</value></data>
+  <data name="RegionName_PS" xml:space="preserve"><value>Палестинские территории</value></data>
+  <data name="RegionName_PT" xml:space="preserve"><value>Португалия</value></data>
+  <data name="RegionName_PW" xml:space="preserve"><value>Палау</value></data>
+  <data name="RegionName_PY" xml:space="preserve"><value>Парагвай</value></data>
+  <data name="RegionName_QA" xml:space="preserve"><value>Катар</value></data>
+  <data name="RegionName_RE" xml:space="preserve"><value>Реюньон</value></data>
+  <data name="RegionName_RO" xml:space="preserve"><value>Румыния</value></data>
+  <data name="RegionName_RS" xml:space="preserve"><value>Сербия</value></data>
+  <data name="RegionName_RU" xml:space="preserve"><value>Россия</value></data>
+  <data name="RegionName_RW" xml:space="preserve"><value>Руанда</value></data>
+  <data name="RegionName_SA" xml:space="preserve"><value>Саудовская Аравия</value></data>
+  <data name="RegionName_SB" xml:space="preserve"><value>Соломоновы о-ва</value></data>
+  <data name="RegionName_SC" xml:space="preserve"><value>Сейшельские о-ва</value></data>
+  <data name="RegionName_SD" xml:space="preserve"><value>Судан</value></data>
+  <data name="RegionName_SE" xml:space="preserve"><value>Швеция</value></data>
+  <data name="RegionName_SG" xml:space="preserve"><value>Сингапур</value></data>
+  <data name="RegionName_SH" xml:space="preserve"><value>о-в Св. Елены</value></data>
+  <data name="RegionName_SI" xml:space="preserve"><value>Словения</value></data>
+  <data name="RegionName_SJ" xml:space="preserve"><value>Шпицберген и Ян-Майен</value></data>
+  <data name="RegionName_SK" xml:space="preserve"><value>Словакия</value></data>
+  <data name="RegionName_SL" xml:space="preserve"><value>Сьерра-Леоне</value></data>
+  <data name="RegionName_SM" xml:space="preserve"><value>Сан-Марино</value></data>
+  <data name="RegionName_SN" xml:space="preserve"><value>Сенегал</value></data>
+  <data name="RegionName_SO" xml:space="preserve"><value>Сомали</value></data>
+  <data name="RegionName_SR" xml:space="preserve"><value>Суринам</value></data>
+  <data name="RegionName_SS" xml:space="preserve"><value>Южный Судан</value></data>
+  <data name="RegionName_ST" xml:space="preserve"><value>Сан-Томе и Принсипи</value></data>
+  <data name="RegionName_SV" xml:space="preserve"><value>Сальвадор</value></data>
+  <data name="RegionName_SX" xml:space="preserve"><value>Синт-Мартен</value></data>
+  <data name="RegionName_SY" xml:space="preserve"><value>Сирия</value></data>
+  <data name="RegionName_SZ" xml:space="preserve"><value>Эсватини</value></data>
+  <data name="RegionName_TC" xml:space="preserve"><value>Тёркс и Кайкос</value></data>
+  <data name="RegionName_TD" xml:space="preserve"><value>Чад</value></data>
+  <data name="RegionName_TF" xml:space="preserve"><value>Французские Южные территории</value></data>
+  <data name="RegionName_TG" xml:space="preserve"><value>Того</value></data>
+  <data name="RegionName_TH" xml:space="preserve"><value>Таиланд</value></data>
+  <data name="RegionName_TJ" xml:space="preserve"><value>Таджикистан</value></data>
+  <data name="RegionName_TK" xml:space="preserve"><value>Токелау</value></data>
+  <data name="RegionName_TL" xml:space="preserve"><value>Восточный Тимор</value></data>
+  <data name="RegionName_TM" xml:space="preserve"><value>Туркменистан</value></data>
+  <data name="RegionName_TN" xml:space="preserve"><value>Тунис</value></data>
+  <data name="RegionName_TO" xml:space="preserve"><value>Тонга</value></data>
+  <data name="RegionName_TR" xml:space="preserve"><value>Турция</value></data>
+  <data name="RegionName_TT" xml:space="preserve"><value>Тринидад и Тобаго</value></data>
+  <data name="RegionName_TV" xml:space="preserve"><value>Тувалу</value></data>
+  <data name="RegionName_TW" xml:space="preserve"><value>Тайвань</value></data>
+  <data name="RegionName_TZ" xml:space="preserve"><value>Танзания</value></data>
+  <data name="RegionName_UA" xml:space="preserve"><value>Украина</value></data>
+  <data name="RegionName_UG" xml:space="preserve"><value>Уганда</value></data>
+  <data name="RegionName_UM" xml:space="preserve"><value>Внешние малые о-ва (США)</value></data>
+  <data name="RegionName_UN" xml:space="preserve"><value>Организация Объединенных Наций</value></data>
+  <data name="RegionName_US" xml:space="preserve"><value>Соединенные Штаты</value></data>
+  <data name="RegionName_UY" xml:space="preserve"><value>Уругвай</value></data>
+  <data name="RegionName_UZ" xml:space="preserve"><value>Узбекистан</value></data>
+  <data name="RegionName_VA" xml:space="preserve"><value>Ватикан</value></data>
+  <data name="RegionName_VC" xml:space="preserve"><value>Сент-Винсент и Гренадины</value></data>
+  <data name="RegionName_VE" xml:space="preserve"><value>Венесуэла</value></data>
+  <data name="RegionName_VG" xml:space="preserve"><value>Виргинские о-ва (Великобритания)</value></data>
+  <data name="RegionName_VI" xml:space="preserve"><value>Виргинские о-ва (США)</value></data>
+  <data name="RegionName_VN" xml:space="preserve"><value>Вьетнам</value></data>
+  <data name="RegionName_VU" xml:space="preserve"><value>Вануату</value></data>
+  <data name="RegionName_WF" xml:space="preserve"><value>Уоллис и Футуна</value></data>
+  <data name="RegionName_WS" xml:space="preserve"><value>Самоа</value></data>
+  <data name="RegionName_XK" xml:space="preserve"><value>Косово</value></data>
+  <data name="RegionName_XX" xml:space="preserve"><value>XX</value></data>
+  <data name="RegionName_YE" xml:space="preserve"><value>Йемен</value></data>
+  <data name="RegionName_YT" xml:space="preserve"><value>Майотта</value></data>
+  <data name="RegionName_ZA" xml:space="preserve"><value>Южно-Африканская Республика</value></data>
+  <data name="RegionName_ZM" xml:space="preserve"><value>Замбия</value></data>
+  <data name="RegionName_ZW" xml:space="preserve"><value>Зимбабве</value></data>
+  <!-- END CLDR region labels -->
   <data name="Dash_Country.Text" xml:space="preserve"><value>Страна</value></data>
   <data name="Dash_Ping.Text" xml:space="preserve"><value>Задержка</value></data>
   <data name="Dash_Quality.Text" xml:space="preserve"><value>Качество</value></data>
@@ -1887,4 +2146,23 @@
   <data name="LivePing_SessionHint" xml:space="preserve"><value>Проверить активное подключение через его локальный прокси ({1}): {0}. Учитываются правила маршрутизации.</value></data>
   <data name="LivePing_EndpointHint" xml:space="preserve"><value>Проверить узел активного сервера ({1}): {0}. Это не время запроса через туннель.</value></data>
   <data name="LivePing_RowFeedback" xml:space="preserve"><value>Задержка сеанса · {0}: {1}</value></data>
+  <data name="Sites_StatusResponded" xml:space="preserve"><value>Страница ответила</value></data>
+  <data name="Sites_HintIdle" xml:space="preserve"><value>Для этой карточки ещё нет результата.</value></data>
+  <data name="Sites_HintServerError" xml:space="preserve"><value>Сайт или промежуточный сервер вернул ошибку. Это не обязательно проблема VPN.</value></data>
+  <data name="Sites_HintDns" xml:space="preserve"><value>Не удалось определить адрес сайта по имени.</value></data>
+  <data name="Sites_HintTls" xml:space="preserve"><value>Не удалось установить защищённое соединение с сайтом.</value></data>
+  <data name="Sites_HintTimeout" xml:space="preserve"><value>Сайт не ответил за время проверки. Это не означает, что он постоянно недоступен.</value></data>
+  <data name="Sites_HintRefused" xml:space="preserve"><value>Соединение было отклонено до получения ответа сайта.</value></data>
+  <data name="Sites_ActionIdle" xml:space="preserve"><value>Выберите сервер и нажмите «Проверить» над карточками.</value></data>
+  <data name="Sites_ActionChallenge" xml:space="preserve"><value>Откройте сайт в браузере через тот же сервер и пройдите проверку, если она появится.</value></data>
+  <data name="Sites_ActionGeminiShell" xml:space="preserve"><value>Откройте Gemini через тот же сервер и попробуйте отправить сообщение в чате.</value></data>
+  <data name="Sites_ActionSignIn" xml:space="preserve"><value>Откройте официальный сайт или приложение через тот же сервер и войдите там, если нужно.</value></data>
+  <data name="Sites_ActionRegion" xml:space="preserve"><value>Посмотрите в справке Gemini, доступен ли сервис в вашем регионе.</value></data>
+  <data name="Sites_ActionPublic" xml:space="preserve"><value>Проверьте адрес: нужен общедоступный HTTPS-сайт. Если адрес верный, повторите проверку позже.</value></data>
+  <data name="Sites_ActionRetryLater" xml:space="preserve"><value>Подождите немного, затем нажмите «Проверить» ещё раз.</value></data>
+  <data name="Sites_ActionAvailable" xml:space="preserve"><value>Если важно проверить конкретную функцию, откройте её через тот же сервер.</value></data>
+  <data name="Sites_ActionBrowser" xml:space="preserve"><value>Откройте сайт в браузере через тот же сервер и посмотрите, какая страница появится.</value></data>
+  <data name="Sites_ActionDns" xml:space="preserve"><value>Проверьте адрес сайта и повторите попытку. Если не открываются и другие сайты, проверьте настройки DNS.</value></data>
+  <data name="Sites_ActionTls" xml:space="preserve"><value>Проверьте дату и время Windows. Если браузер тоже предупреждает о сертификате, не игнорируйте предупреждение.</value></data>
+  <data name="Sites_ActionConnection" xml:space="preserve"><value>Повторите проверку. Если ответа снова нет, проверьте другой сайт через тот же сервер.</value></data>
 </root>
