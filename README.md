@@ -90,6 +90,6 @@
 
 Vantun основан на [XrayUI-dev](https://github.com/PhoenixNil/XrayUI-dev), использует [Xray-core](https://github.com/XTLS/Xray-core) и [WinUI 3](https://github.com/microsoft/microsoft-ui-xaml).
 
-[Все выпуски](https://github.com/notzlv/Vantun/releases) · [Сборка из исходников](release/README-SOURCE.md) · [Сообщить об ошибке](https://github.com/notzlv/Vantun/issues)
+[Все выпуски](https://github.com/notzlv/Vantun/releases) · [Сборка из исходников](release/README-SOURCE.md) · [Сообщить об ошибке](https://github.com/notzlv/Vantun/issues) · [План до 1.1.0](docs/ROADMAP.md)
 
 [Apache-2.0](LICENSE) · [Лицензии сторонних компонентов](release/THIRD-PARTY-NOTICES.txt). Не публикуйте ссылки на подписки, ключи и пароли в Issues.

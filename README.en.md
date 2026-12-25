@@ -90,6 +90,6 @@ System proxy mode works with apps that follow Windows proxy settings. TUN routes
 
 Vantun is based on [XrayUI-dev](https://github.com/PhoenixNil/XrayUI-dev), with [Xray-core](https://github.com/XTLS/Xray-core) for networking and [WinUI 3](https://github.com/microsoft/microsoft-ui-xaml) for the interface.
 
-[All releases](https://github.com/notzlv/Vantun/releases) · [Build from source](release/README-SOURCE.md) · [Report an issue](https://github.com/notzlv/Vantun/issues)
+[All releases](https://github.com/notzlv/Vantun/releases) · [Build from source](release/README-SOURCE.md) · [Report an issue](https://github.com/notzlv/Vantun/issues) · [Roadmap to 1.1.0 (Russian)](docs/ROADMAP.md)
 
 [Apache-2.0](LICENSE) · [Third-party notices](release/THIRD-PARTY-NOTICES.txt). Never include subscription links, keys or passwords in Issues.
